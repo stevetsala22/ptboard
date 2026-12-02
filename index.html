@@ -9471,8 +9471,14 @@ function GymJoinGate({user,profile,reloadProfile}){
         const expMs=data.expiresAt&&data.expiresAt.toMillis?data.expiresAt.toMillis():0;
         if(expMs&&expMs<Date.now()){setState({status:'expired'});return;}
         if(data.status!=='active'){setState({status:'invalid'});return;}
-        // Gia' membro?
+        // Gia' membro? Il profilo puo' avere ancora gymId anche se il titolare l'ha rimosso
+        // (il titolare non puo' scrivere il profilo del PT): conta solo l'elenco membri della
+        // palestra, che e' leggibile solo dai membri. Se la lettura fallisce, non e' membro.
+        let giaMembro=false;
         if(profile.gymId===data.gymId){
+          try{const gs=await fbDb.collection('gyms').doc(data.gymId).get();giaMembro=gs.exists&&((gs.data().members||[]).indexOf(user.uid)!==-1);}catch(eM){giaMembro=false;}
+        }
+        if(giaMembro){
           // Marca come visitato: forza lastSpace='gym'
           try{await fbSaveUserProfile(user.uid,{lastSpace:'gym'});}catch(e){}
           try{sessionStorage.removeItem('ptb_pending_join');}catch(e){}
@@ -9600,7 +9606,17 @@ function App(){
           applyGymTheme(g);
           p._gymDoc=g; // tenuto in RAM, non serializzato altrove
         }
-      }catch(e){ console.warn('[gym] load gym doc error:', e); }
+      }catch(e){
+        console.warn('[gym] load gym doc error:', e);
+        // permission-denied = non e' piu' membro (rimosso dal titolare): torna allo spazio PT
+        // e pulisci il proprio profilo, cosi' puo' rientrare con un nuovo codice invito.
+        // Altri errori (rete) non toccano niente.
+        if(e&&e.code==='permission-denied'){
+          const restanti=userSpaces(p).filter(function(x){return x!=='gym';});
+          p.lastSpace='pt';p.spaces=restanti.length?restanti:['pt'];delete p.gymId;delete p.gymRole;
+          try{await fbSaveUserProfile(u.uid,{lastSpace:'pt',spaces:p.spaces,gymId:firebase.firestore.FieldValue.delete(),gymRole:firebase.firestore.FieldValue.delete()});}catch(e2){}
+        }
+      }
     }
     setProfile(p);
   };
