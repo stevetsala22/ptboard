@@ -176,6 +176,7 @@ anonima in `share.html` (link `/s/xxx`). Hosting GitHub Pages dal repo
 - **Cookie e tracciamenti**: `cookie-consent.js` (landing, app, blog) mostra il banner e carica Google Analytics e Meta Pixel SOLO dopo "Accetta". Prima del consenso `gtag`/`fbq` sono funzioni vuote. Scelta in `localStorage.ptboard_cookies_consent` ('all' / 'necessary'); riapertura con `window.ptCookieSettings()` (link "Preferenze cookie" nel footer della landing, "Cookie" nella barra laterale dell'app). Mai rimettere gli script di GA/Pixel direttamente nelle pagine.
 - **Piano gratuito**: finita la prova (o scaduto un piano pagato, `plan:'blocked'` con `planExpiredAt`) il PT entra comunque con `gratuito=true` (calcolato nel gate di `App`): `addClient` si ferma a `CLIENTI_GRATIS` (3) clienti, i clienti oltre i primi 3 mostrano un riquadro "Passa a Pro" al posto della scheda, banner in alto. Restano bloccati dal Paywall: Spazio Palestra senza piano e `blocked` messo a mano dall'admin (senza `planExpiredAt`).
 - **Crescita**: "Invita un collega" (`InvitaModal`, link `landing.html?ref=<uid>`; `?ref` salvato in `localStorage.ptb_ref` da landing e dalla testa di `index.html`; alla registrazione `campoInvito()` scrive `invitatoDa` nel profilo). Premio manuale nel pannello admin: bottone "Premia" (+33 giorni all'invitato e all'invitante, `referralPremiato:true`). Pannello admin "Andamento · ultimi 7 giorni" (nuovi, attivi da `users.lastSeenAt`, % paganti, invitati); `lastSeenAt` scritto al massimo ogni 12 ore. Link cliente: firma "Scheda creata con PT Board · crea le tue schede gratis" (`#ptbFirma`), sostituita da un link neutro per le palestre.
+- **Piu' palestre per PT**: `users/{uid}.gyms=[{id,nome,ruolo}]` + `gymId`/`gymRole` = palestra attiva (`palestreUtente(p)` ricostruisce l'elenco anche dai profili vecchi con solo `gymId`). Selettore in barra laterale: PT + una voce per palestra; cambiare palestra salva il profilo e ricarica la pagina. "🏋️ Entra in una palestra" (codice → `ptb_pending_join` + reload → flusso di join). "Esci da questa palestra" (non per il titolare) usa la regola (D) delle Firestore rules; senza la regola pubblicata toglie solo dal proprio elenco. Al login, se una palestra non e' piu' leggibile (rimosso), viene tolta dall'elenco.
 - **Unirsi a una palestra** (`confirmJoin`): MAI leggere `gyms/{gymId}` prima di essere membri (le regole lo vietano → permission-denied per tutti). L'update usa `arrayUnion` su `members` e i campi `memberRoles.<uid>` / `memberInfo.<uid>` (regola C), senza `gymClean` sull'oggetto con i FieldValue.
 - **Landing e accesso**: su `/` chi non e' collegato (nessun `localStorage.ptboard_uid`) va a `/landing.html`, salvo arrivo da una pagina del sito (referrer), app installata (PWA standalone), `?login=1`, `?join=`, `?gym=1`. I link "Accedi"/"App" del sito puntano a `/?login=1`; logo e "Torna al sito" a `/landing.html`. Il logout usa `esciVersoLanding()` (signOut + landing; nella PWA resta il login). Non togliere `ptboard_uid` dal login: e' il segnale "collegato".
 - **sw.js precache obsoleto**: `sw.js` fa precache di `/landing.html`. Dopo una modifica a `landing.html`, bump `const CACHE='ptboard-v##'` altrimenti l'app serve la versione in cache fino alla naturale invalidazione.
@@ -312,6 +313,19 @@ service cloud.firestore {
                     && get(/databases/$(database)/documents/gymInvites/$(request.resource.data.joinCode)).data.gymId == gymId
                     && get(/databases/$(database)/documents/gymInvites/$(request.resource.data.joinCode)).data.status == 'active'
                     && get(/databases/$(database)/documents/gymInvites/$(request.resource.data.joinCode)).data.expiresAt > request.time;
+
+      // (D) Un PT (non il titolare) esce da solo dalla palestra: toglie SOLO se stesso da
+      // members / memberRoles / memberInfo. Nient'altro cambia.
+      allow update: if request.auth != null
+                    && request.auth.uid in resource.data.members
+                    && request.auth.uid != resource.data.ownerUid
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['members','memberRoles','memberInfo'])
+                    && request.resource.data.ownerUid == resource.data.ownerUid
+                    && !(request.auth.uid in request.resource.data.members)
+                    && request.resource.data.members.size() == resource.data.members.size() - 1
+                    && request.resource.data.memberRoles.diff(resource.data.memberRoles).affectedKeys().hasOnly([request.auth.uid])
+                    && request.resource.data.memberInfo.diff(resource.data.memberInfo).affectedKeys().hasOnly([request.auth.uid]);
 
       allow delete: if request.auth != null
                     && resource.data.ownerUid == request.auth.uid;

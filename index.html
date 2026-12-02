@@ -175,6 +175,14 @@ const fbLoadStrict=async(uid)=>{
 // Vedi docs/GYM_PLAN.md v2.
 const userSpaces=(p)=>(p&&Array.isArray(p.spaces)&&p.spaces.length)?p.spaces:['pt'];
 const userLastSpace=(p)=>(p&&p.lastSpace)||'pt';
+// Piu' palestre per lo stesso PT: p.gyms=[{id,nome,ruolo}], p.gymId/p.gymRole = palestra attiva.
+// I profili vecchi hanno solo gymId: la palestra viene ricostruita da li'.
+const palestreUtente=(p)=>{
+  var l=(p&&Array.isArray(p.gyms))?p.gyms.filter(function(g){return g&&g.id;}).map(function(g){return {id:g.id,nome:g.nome||'',ruolo:g.ruolo||'trainer'};}):[];
+  if(p&&p.gymId&&!l.some(function(g){return g.id===p.gymId;})) l.unshift({id:p.gymId,nome:(p._gymDoc&&p._gymDoc.nome)||'',ruolo:p.gymRole||'trainer'});
+  if(p&&p.gymId&&p._gymDoc&&p._gymDoc.nome) l=l.map(function(g){return g.id===p.gymId&&!g.nome?{id:g.id,nome:p._gymDoc.nome,ruolo:g.ruolo}:g;});
+  return l;
+};
 const isGymOwner=(p)=>p&&p.gymRole==='owner'&&!!p.gymId;
 // Obiettivi multipli (max 3): legge p.obiettivi (array) o fallback a [p.obiettivo].
 // Il primo e' il PRIMARIO: guida motore scheda + nutrizione. Gli altri sono
@@ -1425,7 +1433,7 @@ const LANGS={
     inLabel:'in',pointsLabel:'punti',advancedFrom:'Avanzato da',advancedTo:'a',
     assessmentHistory:'Storico Valutazioni',assessmentNum:'Valutazione',
     // Programma settimana
-    weekAdapt:'Adattamento',weekProgress:'Progressione',weekPeak:'Picco',spDelete:'Elimina',spDeleteConfirm:'Eliminare "{nome}" dalle schede pronte? Le schede già assegnate ai clienti non cambiano.',spDeleted:'Scheda eliminata',spHiddenN:'Schede eliminate: {n}',spRestore:'Ripristina',spSaveErr:'Non salvato: controlla la connessione e riprova.',spDestTitle:'A chi mandi la scheda?',spDestMine:'I miei clienti',spDestGym:'Clienti di {nome}',spGymLoadErr:'Clienti della palestra non caricati: controlla la connessione.',tutStep:'Passo {n} di {t}',spMenu:'Schede pronte',spTip:'Schede pronte da preparatore (solo admin)',spIntro:'Schede scritte a mano, pronte da assegnare ai tuoi clienti o da scaricare come file da importare.',spAssign:'Assegna a clienti',spDownload:'Scarica file',spPreview:'Anteprima',spHide:'Chiudi anteprima',spEmpty:'Nessuna scheda pronta.',spExercises:'{n} esercizi',weekCheck:'Verifica',gpWeek4NoteA:'Consolidamento: stessa scheda, ripeti i test per misurare i progressi.',progW4A:'W4 — VERIFICA · Stessa scheda e stessi carichi della settimana prima · Ripeti i test per misurare i progressi · {note}',weekDeload:'Deload',
+    weekAdapt:'Adattamento',weekProgress:'Progressione',weekPeak:'Picco',spDelete:'Elimina',spDeleteConfirm:'Eliminare "{nome}" dalle schede pronte? Le schede già assegnate ai clienti non cambiano.',spDeleted:'Scheda eliminata',spHiddenN:'Schede eliminate: {n}',spRestore:'Ripristina',spSaveErr:'Non salvato: controlla la connessione e riprova.',spDestTitle:'A chi mandi la scheda?',spDestMine:'I miei clienti',spDestGym:'Clienti di {nome}',spGymLoadErr:'Clienti della palestra non caricati: controlla la connessione.',tutStep:'Passo {n} di {t}',gymEnterMenu:'🏋️ Entra in una palestra',gymEnterTitle:'Entra in una palestra',gymEnterHint:'Scrivi il codice invito di 6 caratteri che ti ha dato il titolare della palestra. Le palestre in cui lavori già restano.',gymEnterPh:'Es. AB12CD',gymEnterGo:'Continua',gymLeaveBtn:'Esci da questa palestra',gymLeaveConfirm:'Uscire da {nome}? Non vedrai più i suoi clienti. Per rientrare servirà un nuovo codice invito.',gymLeftToast:'Sei uscito da {nome}',gymLeftPartial:'Palestra tolta dal tuo elenco. Il titolare ti vede ancora nel Team finché non ti rimuove.',spMenu:'Schede pronte',spTip:'Schede pronte da preparatore (solo admin)',spIntro:'Schede scritte a mano, pronte da assegnare ai tuoi clienti o da scaricare come file da importare.',spAssign:'Assegna a clienti',spDownload:'Scarica file',spPreview:'Anteprima',spHide:'Chiudi anteprima',spEmpty:'Nessuna scheda pronta.',spExercises:'{n} esercizi',weekCheck:'Verifica',gpWeek4NoteA:'Consolidamento: stessa scheda, ripeti i test per misurare i progressi.',progW4A:'W4 — VERIFICA · Stessa scheda e stessi carichi della settimana prima · Ripeti i test per misurare i progressi · {note}',weekDeload:'Deload',
     lblWeek:'Settimana',
     // Generazione scheda
     generateWorkout:'⚡ Genera scheda allenamento',
@@ -2275,7 +2283,7 @@ const LANGS={
     inLabel:'in',pointsLabel:'points',advancedFrom:'Advanced from',advancedTo:'to',
     assessmentHistory:'Assessment History',assessmentNum:'Assessment',
     // Programma settimana
-    weekAdapt:'Adaptation',weekProgress:'Progression',weekPeak:'Peak',spDelete:'Delete',spDeleteConfirm:'Delete "{nome}" from the ready-made plans? Plans already assigned to clients do not change.',spDeleted:'Plan deleted',spHiddenN:'Deleted plans: {n}',spRestore:'Restore',spSaveErr:'Not saved: check your connection and try again.',spDestTitle:'Who do you send the plan to?',spDestMine:'My clients',spDestGym:'{nome} clients',spGymLoadErr:'Gym clients not loaded: check your connection.',tutStep:'Step {n} of {t}',spMenu:'Ready-made plans',spTip:'Ready-made plans by a coach (admin only)',spIntro:'Hand-written plans, ready to assign to your clients or to download as an import file.',spAssign:'Assign to clients',spDownload:'Download file',spPreview:'Preview',spHide:'Hide preview',spEmpty:'No ready-made plans.',spExercises:'{n} exercises',weekCheck:'Check-in',gpWeek4NoteA:'Consolidation: same plan, repeat the tests to measure progress.',progW4A:'W4 — CHECK-IN · Same plan and same loads as the week before · Repeat the tests to measure progress · {note}',weekDeload:'Deload',
+    weekAdapt:'Adaptation',weekProgress:'Progression',weekPeak:'Peak',spDelete:'Delete',spDeleteConfirm:'Delete "{nome}" from the ready-made plans? Plans already assigned to clients do not change.',spDeleted:'Plan deleted',spHiddenN:'Deleted plans: {n}',spRestore:'Restore',spSaveErr:'Not saved: check your connection and try again.',spDestTitle:'Who do you send the plan to?',spDestMine:'My clients',spDestGym:'{nome} clients',spGymLoadErr:'Gym clients not loaded: check your connection.',tutStep:'Step {n} of {t}',gymEnterMenu:'🏋️ Join a gym',gymEnterTitle:'Join a gym',gymEnterHint:'Type the 6-character invite code the gym owner gave you. The gyms you already work in stay.',gymEnterPh:'E.g. AB12CD',gymEnterGo:'Continue',gymLeaveBtn:'Leave this gym',gymLeaveConfirm:'Leave {nome}? You will no longer see its clients. A new invite code is needed to come back.',gymLeftToast:'You left {nome}',gymLeftPartial:'Gym removed from your list. The owner still sees you in the Team until they remove you.',spMenu:'Ready-made plans',spTip:'Ready-made plans by a coach (admin only)',spIntro:'Hand-written plans, ready to assign to your clients or to download as an import file.',spAssign:'Assign to clients',spDownload:'Download file',spPreview:'Preview',spHide:'Hide preview',spEmpty:'No ready-made plans.',spExercises:'{n} exercises',weekCheck:'Check-in',gpWeek4NoteA:'Consolidation: same plan, repeat the tests to measure progress.',progW4A:'W4 — CHECK-IN · Same plan and same loads as the week before · Repeat the tests to measure progress · {note}',weekDeload:'Deload',
     lblWeek:'Week',
     // Generazione scheda
     generateWorkout:'⚡ Generate training plan',
@@ -3125,7 +3133,7 @@ const LANGS={
     inLabel:'en',pointsLabel:'points',advancedFrom:'Avancé de',advancedTo:'à',
     assessmentHistory:'Historique des Évaluations',assessmentNum:'Évaluation',
     // Programma settimana
-    weekAdapt:'Adaptation',weekProgress:'Progression',weekPeak:'Pic',spDelete:'Supprimer',spDeleteConfirm:'Supprimer « {nome} » des programmes prêts ? Les programmes déjà attribués aux clients ne changent pas.',spDeleted:'Programme supprimé',spHiddenN:'Programmes supprimés : {n}',spRestore:'Restaurer',spSaveErr:'Non enregistré : vérifiez la connexion et réessayez.',spDestTitle:'À qui envoyer le programme ?',spDestMine:'Mes clients',spDestGym:'Clients de {nome}',spGymLoadErr:'Clients de la salle non chargés : vérifiez la connexion.',tutStep:'Étape {n} sur {t}',spMenu:'Programmes prêts',spTip:'Programmes prêts d’un coach (admin uniquement)',spIntro:'Programmes écrits à la main, prêts à attribuer à vos clients ou à télécharger comme fichier à importer.',spAssign:'Attribuer à des clients',spDownload:'Télécharger le fichier',spPreview:'Aperçu',spHide:'Fermer l’aperçu',spEmpty:'Aucun programme prêt.',spExercises:'{n} exercices',weekCheck:'Bilan',gpWeek4NoteA:'Consolidation : même plan, refaire les tests pour mesurer les progrès.',progW4A:'W4 — BILAN · Même plan et mêmes charges que la semaine précédente · Refaire les tests pour mesurer les progrès · {note}',weekDeload:'Décharge',
+    weekAdapt:'Adaptation',weekProgress:'Progression',weekPeak:'Pic',spDelete:'Supprimer',spDeleteConfirm:'Supprimer « {nome} » des programmes prêts ? Les programmes déjà attribués aux clients ne changent pas.',spDeleted:'Programme supprimé',spHiddenN:'Programmes supprimés : {n}',spRestore:'Restaurer',spSaveErr:'Non enregistré : vérifiez la connexion et réessayez.',spDestTitle:'À qui envoyer le programme ?',spDestMine:'Mes clients',spDestGym:'Clients de {nome}',spGymLoadErr:'Clients de la salle non chargés : vérifiez la connexion.',tutStep:'Étape {n} sur {t}',gymEnterMenu:'🏋️ Rejoindre une salle',gymEnterTitle:'Rejoindre une salle',gymEnterHint:'Saisissez le code d’invitation de 6 caractères donné par le gérant de la salle. Les salles où vous travaillez déjà restent.',gymEnterPh:'Ex. AB12CD',gymEnterGo:'Continuer',gymLeaveBtn:'Quitter cette salle',gymLeaveConfirm:'Quitter {nome} ? Vous ne verrez plus ses clients. Un nouveau code d’invitation sera nécessaire pour revenir.',gymLeftToast:'Vous avez quitté {nome}',gymLeftPartial:'Salle retirée de votre liste. Le gérant vous voit encore dans l’équipe jusqu’à ce qu’il vous retire.',spMenu:'Programmes prêts',spTip:'Programmes prêts d’un coach (admin uniquement)',spIntro:'Programmes écrits à la main, prêts à attribuer à vos clients ou à télécharger comme fichier à importer.',spAssign:'Attribuer à des clients',spDownload:'Télécharger le fichier',spPreview:'Aperçu',spHide:'Fermer l’aperçu',spEmpty:'Aucun programme prêt.',spExercises:'{n} exercices',weekCheck:'Bilan',gpWeek4NoteA:'Consolidation : même plan, refaire les tests pour mesurer les progrès.',progW4A:'W4 — BILAN · Même plan et mêmes charges que la semaine précédente · Refaire les tests pour mesurer les progrès · {note}',weekDeload:'Décharge',
     lblWeek:'Semaine',
     // Generazione scheda
     generateWorkout:"⚡ Générer fiche d'entraînement",
@@ -9474,13 +9482,14 @@ function GymJoinGate({user,profile,reloadProfile}){
         // Gia' membro? Il profilo puo' avere ancora gymId anche se il titolare l'ha rimosso
         // (il titolare non puo' scrivere il profilo del PT): conta solo l'elenco membri della
         // palestra, che e' leggibile solo dai membri. Se la lettura fallisce, non e' membro.
-        let giaMembro=false;
-        if(profile.gymId===data.gymId){
-          try{const gs=await fbDb.collection('gyms').doc(data.gymId).get();giaMembro=gs.exists&&((gs.data().members||[]).indexOf(user.uid)!==-1);}catch(eM){giaMembro=false;}
-        }
+        let giaMembro=false,ruoloGia='trainer';
+        try{const gs=await fbDb.collection('gyms').doc(data.gymId).get();giaMembro=gs.exists&&((gs.data().members||[]).indexOf(user.uid)!==-1);if(giaMembro)ruoloGia=((gs.data().memberRoles||{})[user.uid])||'trainer';}catch(eM){giaMembro=false;}
         if(giaMembro){
-          // Marca come visitato: forza lastSpace='gym'
-          try{await fbSaveUserProfile(user.uid,{lastSpace:'gym'});}catch(e){}
+          // Gia' dentro: la rende la palestra attiva e la tiene nell'elenco delle sue palestre.
+          const elencoG=palestreUtente(profile).filter(function(g){return g.id!==data.gymId;});
+          elencoG.push({id:data.gymId,nome:data.gymNome||'',ruolo:ruoloGia});
+          const spG=userSpaces(profile).slice();if(spG.indexOf('gym')===-1)spG.push('gym');
+          try{await fbSaveUserProfile(user.uid,{lastSpace:'gym',gymId:data.gymId,gymRole:ruoloGia,gyms:elencoG,spaces:spG});}catch(e){}
           try{sessionStorage.removeItem('ptb_pending_join');}catch(e){}
           await reloadProfile();
           setState({status:'already',gymNome:data.gymNome||''});
@@ -9527,9 +9536,13 @@ function GymJoinGate({user,profile,reloadProfile}){
       if(prevSpaces.indexOf('gym')===-1) prevSpaces.push('gym');
       // Se non c'era 'pt' ma il PT aveva gia' usato lo spazio PT (patients legacy),
       // conservalo. Per utenti brand-new via ?join=, lascia solo 'gym'.
+      // Piu' palestre: aggiunge questa all'elenco senza togliere le altre.
+      const elencoJ=palestreUtente(profile).filter(function(g){return g.id!==invite.data.gymId;});
+      elencoJ.push({id:invite.data.gymId,nome:invite.data.gymNome||'',ruolo:'trainer'});
       await fbSaveUserProfile(user.uid,{
         gymId:invite.data.gymId,
         gymRole:'trainer',
+        gyms:elencoJ,
         spaces:prevSpaces.length?prevSpaces:['gym'],
         lastSpace:'gym'
       });
@@ -9612,9 +9625,16 @@ function App(){
         // e pulisci il proprio profilo, cosi' puo' rientrare con un nuovo codice invito.
         // Altri errori (rete) non toccano niente.
         if(e&&e.code==='permission-denied'){
-          const restanti=userSpaces(p).filter(function(x){return x!=='gym';});
-          p.lastSpace='pt';p.spaces=restanti.length?restanti:['pt'];delete p.gymId;delete p.gymRole;
-          try{await fbSaveUserProfile(u.uid,{lastSpace:'pt',spaces:p.spaces,gymId:firebase.firestore.FieldValue.delete(),gymRole:firebase.firestore.FieldValue.delete()});}catch(e2){}
+          const altre=palestreUtente(p).filter(function(g){return g.id!==p.gymId;});
+          if(altre.length){
+            // Tolto da questa palestra ma ne ha altre: resta nell'elenco solo quelle.
+            p.lastSpace='pt';p.gymId=altre[0].id;p.gymRole=altre[0].ruolo;p.gyms=altre;
+            try{await fbSaveUserProfile(u.uid,{lastSpace:'pt',gymId:p.gymId,gymRole:p.gymRole,gyms:altre});}catch(e2){}
+          }else{
+            const restanti=userSpaces(p).filter(function(x){return x!=='gym';});
+            p.lastSpace='pt';p.spaces=restanti.length?restanti:['pt'];delete p.gymId;delete p.gymRole;p.gyms=[];
+            try{await fbSaveUserProfile(u.uid,{lastSpace:'pt',spaces:p.spaces,gyms:[],gymId:firebase.firestore.FieldValue.delete(),gymRole:firebase.firestore.FieldValue.delete()});}catch(e2){}
+          }
         }
       }
     }
@@ -10598,6 +10618,8 @@ function AppInner({user,profile,setProfile,trialLeft,gratuito}){
   const [showAdmin,setShowAdmin]=useState(false);
   const [showPiani,setShowPiani]=useState(false);
   const [showInvita,setShowInvita]=useState(false);
+  const [showEntraPalestra,setShowEntraPalestra]=useState(false);
+  const [codiceEntra,setCodiceEntra]=useState('');
   // Ultimo accesso (al massimo una scrittura ogni 12 ore): serve al pannello "Andamento" dell'admin.
   useEffect(function(){
     if(!user||!user.uid) return;
@@ -11325,31 +11347,69 @@ function AppInner({user,profile,setProfile,trialLeft,gratuito}){
             <button onClick={()=>setSidebarOpen(false)} style={{background:'transparent',border:'none',cursor:'pointer',color:C.dim,fontSize:20,padding:'4px 6px',borderRadius:6,lineHeight:1}}>✕</button>
           </div>
         </div>
-        {/* GYM SPACE SWITCHER (FASE 6): visibile solo se l'utente ha 2 spazi disponibili. */}
+        {/* SELETTORE SPAZI: PT + una voce per ogni palestra (un PT puo' lavorare in piu' palestre),
+            "Entra in una palestra" con il codice invito ed "Esci da questa palestra". */}
         {(function(){
           const sp=userSpaces(trainerProfile);
-          if(!sp||sp.length<2) return null;
+          const palestre=palestreUtente(trainerProfile);
+          const haPt=sp.indexOf('pt')!==-1||!palestre.length;
           const cur=userLastSpace(trainerProfile);
+          const attiva=cur==='gym'?(trainerProfile&&trainerProfile.gymId):'pt';
+          const pulito=function(l){return l.map(function(g){return {id:g.id,nome:g.nome||'',ruolo:g.ruolo||'trainer'};});};
           async function switchTo(target){
-            if(target===cur) return;
+            if(target===attiva) return;
             try{
-              // Persisti su Firestore + aggiorna profile in RAM.
-              await fbSaveUserProfile(user.uid,{lastSpace:target});
-              setProfile(function(prev){return prev?Object.assign({},prev,{lastSpace:target}):prev;});
-              // Applica/rimuovi il tema del gym in base al nuovo spazio.
-              if(target==='gym'&&trainerProfile&&trainerProfile._gymDoc) applyGymTheme(trainerProfile._gymDoc);
+              if(target!=='pt'&&trainerProfile&&target!==trainerProfile.gymId){
+                // Cambio palestra: salva la nuova palestra attiva e ricarica, cosi' clienti,
+                // esercizi, tema e schede in memoria sono tutti quelli della palestra giusta.
+                const g=palestre.find(function(x){return x.id===target;});
+                await fbSaveUserProfile(user.uid,{lastSpace:'gym',gymId:target,gymRole:(g&&g.ruolo)||'trainer',gyms:pulito(palestre)});
+                window.location.reload();
+                return;
+              }
+              const tSpace=target==='pt'?'pt':'gym';
+              await fbSaveUserProfile(user.uid,{lastSpace:tSpace});
+              setProfile(function(prev){return prev?Object.assign({},prev,{lastSpace:tSpace}):prev;});
+              if(tSpace==='gym'&&trainerProfile&&trainerProfile._gymDoc) applyGymTheme(trainerProfile._gymDoc);
               else applyGymTheme(null);
-              // Torna a 'home' per evitare schermate residue (es. gymTeam in PT space).
               setPage('home');setSelectedId(null);
               if(isMobile) setSidebarOpen(false);
-              if(typeof showToast==='function') showToast(target==='gym'?(T.spaceSwitchedGym||'Entrato nello Spazio Palestra'):(T.spaceSwitchedPt||'Entrato nello Spazio PT'),'success');
+              if(typeof showToast==='function') showToast(tSpace==='gym'?(T.spaceSwitchedGym||'Entrato nello Spazio Palestra'):(T.spaceSwitchedPt||'Entrato nello Spazio PT'),'success');
             }catch(e){console.warn('[gym] space switch',e);if(typeof showToast==='function') showToast(T.gymSaveError||'Salvataggio non riuscito','error');}
           }
+          async function esciPalestra(){
+            const g=palestre.find(function(x){return x.id===attiva;});
+            const nome=(g&&g.nome)||(T.spaceSwitchGym||'Palestra');
+            showConfirmToast((T.gymLeaveConfirm||'Uscire da {nome}?').replace('{nome}',nome),async function(){
+              let tolto=true;
+              try{
+                const upd={members:firebase.firestore.FieldValue.arrayRemove(user.uid)};
+                upd['memberRoles.'+user.uid]=firebase.firestore.FieldValue.delete();
+                upd['memberInfo.'+user.uid]=firebase.firestore.FieldValue.delete();
+                await fbDb.collection('gyms').doc(attiva).update(upd);
+              }catch(e){console.warn('[gym] esci',e);tolto=false;}
+              const altre=palestre.filter(function(x){return x.id!==attiva;});
+              try{
+                if(altre.length) await fbSaveUserProfile(user.uid,{lastSpace:'pt',gymId:altre[0].id,gymRole:altre[0].ruolo,gyms:pulito(altre)});
+                else{const rest=sp.filter(function(x){return x!=='gym';});await fbSaveUserProfile(user.uid,{lastSpace:'pt',spaces:rest.length?rest:['pt'],gyms:[],gymId:firebase.firestore.FieldValue.delete(),gymRole:firebase.firestore.FieldValue.delete()});}
+              }catch(e2){}
+              showToast(tolto?(T.gymLeftToast||'Sei uscito da {nome}').replace('{nome}',nome):(T.gymLeftPartial||'Tolta dal tuo elenco.'),tolto?'success':'info',3500);
+              setTimeout(function(){window.location.reload();},1200);
+            });
+          }
+          const btnSt=function(on){return {flex:'1 1 auto',minWidth:60,padding:'7px 8px',borderRadius:7,border:'none',background:on?'var(--accent)':'transparent',color:on?'var(--onAccent)':C.muted,fontSize:11,fontWeight:700,cursor:'pointer',fontFamily:'inherit',letterSpacing:0.3,textTransform:'uppercase',transition:'all .15s',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis',maxWidth:'100%'};};
+          const linkSt={background:'transparent',border:'none',color:C.muted,fontSize:11,fontWeight:700,cursor:'pointer',fontFamily:'inherit',padding:'6px 2px',textAlign:'left'};
+          const mostraSelettore=palestre.length>1||(palestre.length===1&&haPt);
+          const ruoloAtt=(palestre.find(function(x){return x.id===attiva;})||{}).ruolo;
           return(
             <div style={{padding:'0 12px 10px'}}>
-              <div style={{display:'flex',gap:4,background:isLight?'#f1f5f9':'#0a0f1e',borderRadius:9,padding:3,border:'1px solid '+C.border2}}>
-                <button type="button" onClick={function(){switchTo('pt');}} style={{flex:1,padding:'7px 6px',borderRadius:7,border:'none',background:cur==='pt'?'var(--accent)':'transparent',color:cur==='pt'?'var(--onAccent)':C.muted,fontSize:11,fontWeight:700,cursor:'pointer',fontFamily:'inherit',letterSpacing:0.3,textTransform:'uppercase',transition:'all .15s'}}>{T.spaceSwitchPt||'PT'}</button>
-                <button type="button" onClick={function(){switchTo('gym');}} style={{flex:1,padding:'7px 6px',borderRadius:7,border:'none',background:cur==='gym'?'var(--accent)':'transparent',color:cur==='gym'?'var(--onAccent)':C.muted,fontSize:11,fontWeight:700,cursor:'pointer',fontFamily:'inherit',letterSpacing:0.3,textTransform:'uppercase',transition:'all .15s'}}>{T.spaceSwitchGym||'Palestra'}</button>
+              {mostraSelettore&&<div style={{display:'flex',flexWrap:'wrap',gap:4,background:isLight?'#f1f5f9':'#0a0f1e',borderRadius:9,padding:3,border:'1px solid '+C.border2}}>
+                {haPt&&<button type="button" onClick={function(){switchTo('pt');}} style={btnSt(attiva==='pt')}>{T.spaceSwitchPt||'PT'}</button>}
+                {palestre.map(function(g){return <button key={g.id} type="button" title={g.nome||''} onClick={function(){switchTo(g.id);}} style={btnSt(attiva===g.id)}>{g.nome||T.spaceSwitchGym||'Palestra'}</button>;})}
+              </div>}
+              <div style={{display:'flex',justifyContent:'space-between',gap:6,flexWrap:'wrap'}}>
+                <button type="button" style={linkSt} onClick={function(){setCodiceEntra('');setShowEntraPalestra(true);}}>{T.gymEnterMenu||'🏋️ Entra in una palestra'}</button>
+                {attiva!=='pt'&&ruoloAtt!=='owner'&&<button type="button" style={linkSt} onClick={esciPalestra}>{T.gymLeaveBtn||'Esci da questa palestra'}</button>}
               </div>
             </div>
           );
@@ -11730,6 +11790,11 @@ function AppInner({user,profile,setProfile,trialLeft,gratuito}){
             }
           }} style={{...S.btn(),background:'#ef4444',opacity:deleteConfirmText==='ELIMINA'?1:0.4,cursor:deleteConfirmText==='ELIMINA'?'pointer':'not-allowed'}}>🗑 Elimina account definitivamente</button>
         </div>
+      </Modal>}
+      {showEntraPalestra&&<Modal title={T.gymEnterTitle||'Entra in una palestra'} onClose={function(){setShowEntraPalestra(false);}} width="420px">
+        <div style={{fontSize:13,color:C.muted,lineHeight:1.5,marginBottom:12}}>{T.gymEnterHint}</div>
+        <input value={codiceEntra} onChange={function(e){setCodiceEntra(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6));}} placeholder={T.gymEnterPh||'AB12CD'} maxLength={6} autoFocus style={{width:'100%',boxSizing:'border-box',padding:'12px 14px',fontSize:20,fontWeight:800,letterSpacing:4,textAlign:'center',borderRadius:10,border:'1px solid '+C.border2,background:C.bg,color:C.strong,fontFamily:'inherit'}}/>
+        <button type="button" disabled={codiceEntra.length!==6} onClick={function(){try{sessionStorage.setItem('ptb_pending_join',codiceEntra);}catch(e){}window.location.reload();}} style={{marginTop:12,width:'100%',padding:'12px',borderRadius:10,border:'none',background:codiceEntra.length===6?C.blue:C.border2,color:'#fff',fontSize:14,fontWeight:800,cursor:codiceEntra.length===6?'pointer':'default',fontFamily:'inherit'}}>{T.gymEnterGo||'Continua'}</button>
       </Modal>}
       {showInvita&&user&&<InvitaModal T={T} uid={user.uid} onClose={function(){setShowInvita(false);}}/>}
       {showPiani&&<PianiModal onClose={()=>setShowPiani(false)} profile={profile} user={user} voluntary={showPiani==='voluntary'} lang={lang}/>}
