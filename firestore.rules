@@ -63,6 +63,10 @@ service cloud.firestore {
       allow read: if request.auth != null
                   && resource.data.members.hasAny([request.auth.uid]);
 
+      // Elenco "le mie palestre": query where('members','array-contains',uid).
+      allow list: if request.auth != null
+                  && request.auth.uid in resource.data.members;
+
       // Create: il fondatore e' owner e UNICO membro iniziale.
       allow create: if request.auth != null
                     && request.resource.data.ownerUid == request.auth.uid

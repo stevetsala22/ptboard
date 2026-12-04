@@ -9618,6 +9618,36 @@ function App(){
       p.plan='blocked';
       p.planExpiredAt=new Date().toISOString();
     }
+    // Elenco palestre dai DATI DELLE PALESTRE (non solo dal profilo): cerca i gym dove l'uid e'
+    // tra i members, cosi' le iscrizioni vecchie (profili con gymId cancellato o senza "gyms")
+    // ricompaiono senza reinserire il codice. Se la query non riesce (rete/regole) non si tocca niente.
+    if(p){
+      try{
+        const qs=await fbDb.collection('gyms').where('members','array-contains',u.uid).get();
+        const trovate=qs.docs.map(function(d){const g=d.data()||{};return {id:d.id,nome:g.nome||'',ruolo:(g.memberRoles&&g.memberRoles[u.uid])||(g.ownerUid===u.uid?'owner':'trainer')};});
+        const prima=palestreUtente(p);
+        const firma=function(l){return l.map(function(g){return g.id+'|'+g.nome+'|'+g.ruolo;}).sort().join(',');};
+        p._gymsVerificate=true;
+        if(firma(prima)!==firma(trovate)){
+          const upd={gyms:trovate};
+          if(trovate.length){
+            if(!p.gymId||!trovate.some(function(g){return g.id===p.gymId;})){
+              upd.gymId=trovate[0].id;upd.gymRole=trovate[0].ruolo;
+              if(p.gymId&&userLastSpace(p)==='gym') upd.lastSpace='pt';
+            }else{
+              const gA=trovate.find(function(g){return g.id===p.gymId;});upd.gymRole=gA.ruolo;
+            }
+            const spV=userSpaces(p).slice();if(spV.indexOf('gym')===-1)spV.push('gym');upd.spaces=spV;
+          }else if(p.gymId){
+            upd.gymId=firebase.firestore.FieldValue.delete();upd.gymRole=firebase.firestore.FieldValue.delete();upd.lastSpace='pt';
+          }
+          try{await fbSaveUserProfile(u.uid,upd);}catch(eS){console.warn('[gym] salva elenco',eS);}
+          Object.keys(upd).forEach(function(k){
+            if(upd[k]&&typeof upd[k]==='object'&&!Array.isArray(upd[k])) delete p[k]; else p[k]=upd[k];
+          });
+        }
+      }catch(eQ){console.warn('[gym] elenco palestre non verificato',eQ);}
+    }
     // Spazio Palestra: se l'utente ha un gymId e lastSpace==='gym', carica il doc
     // del gym e applica il tema (CSS vars su :root). No-op se il tema e' vuoto.
     // Zero impatto per i PT indipendenti (p.gymId == undefined ⇒ skip).
@@ -9631,20 +9661,12 @@ function App(){
         }
       }catch(e){
         console.warn('[gym] load gym doc error:', e);
-        // permission-denied = non e' piu' membro (rimosso dal titolare): torna allo spazio PT
-        // e pulisci il proprio profilo, cosi' puo' rientrare con un nuovo codice invito.
-        // Altri errori (rete) non toccano niente.
+        // permission-denied: per questa volta si apre lo spazio PT, ma la palestra NON viene
+        // tolta dall'elenco (un errore passeggero faceva perdere l'iscrizione e chiedeva di nuovo
+        // il codice). L'elenco vero lo decide la ricerca qui sopra sui members delle palestre.
         if(e&&e.code==='permission-denied'){
-          const altre=palestreUtente(p).filter(function(g){return g.id!==p.gymId;});
-          if(altre.length){
-            // Tolto da questa palestra ma ne ha altre: resta nell'elenco solo quelle.
-            p.lastSpace='pt';p.gymId=altre[0].id;p.gymRole=altre[0].ruolo;p.gyms=altre;
-            try{await fbSaveUserProfile(u.uid,{lastSpace:'pt',gymId:p.gymId,gymRole:p.gymRole,gyms:altre});}catch(e2){}
-          }else{
-            const restanti=userSpaces(p).filter(function(x){return x!=='gym';});
-            p.lastSpace='pt';p.spaces=restanti.length?restanti:['pt'];delete p.gymId;delete p.gymRole;p.gyms=[];
-            try{await fbSaveUserProfile(u.uid,{lastSpace:'pt',spaces:p.spaces,gyms:[],gymId:firebase.firestore.FieldValue.delete(),gymRole:firebase.firestore.FieldValue.delete()});}catch(e2){}
-          }
+          p.lastSpace='pt';
+          try{await fbSaveUserProfile(u.uid,{lastSpace:'pt'});}catch(e2){}
         }
       }
     }
