@@ -175,6 +175,8 @@ const fbLoadStrict=async(uid)=>{
 // Vedi docs/GYM_PLAN.md v2.
 const userSpaces=(p)=>(p&&Array.isArray(p.spaces)&&p.spaces.length)?p.spaces:['pt'];
 const userLastSpace=(p)=>(p&&p.lastSpace)||'pt';
+// Account registrato come palestra: titolare e senza spazio PT. Non vede il selettore degli spazi.
+const accountPalestra=(p)=>!!(p&&p.gymRole==='owner'&&userSpaces(p).indexOf('pt')===-1);
 // Piu' palestre per lo stesso PT: p.gyms=[{id,nome,ruolo}], p.gymId/p.gymRole = palestra attiva.
 // I profili vecchi hanno solo gymId: la palestra viene ricostruita da li'.
 const palestreUtente=(p)=>{
@@ -5555,7 +5557,7 @@ function Dashboard({patients,bookings,T,onNavigate,trainerProfile,onboardingStep
           {(function(){
             // Badge dello spazio attivo: chi lavora anche in palestra vede subito quale dashboard sta guardando.
             var pal=palestreUtente(trainerProfile);
-            if(!pal.length) return null;
+            if(!pal.length||accountPalestra(trainerProfile)) return null;
             var inGym=userLastSpace(trainerProfile)==='gym'&&trainerProfile&&trainerProfile.gymId;
             var g=inGym?pal.find(function(x){return x.id===trainerProfile.gymId;}):null;
             var col=inGym?'#f59e0b':C.blue;
@@ -11384,6 +11386,8 @@ function AppInner({user,profile,setProfile,trialLeft,gratuito}){
             "Entra in una palestra" con il codice invito ed "Esci da questa palestra". */}
         {(function(){
           const sp=userSpaces(trainerProfile);
+          // Account aperto come PALESTRA (titolare, senza spazio PT): niente tasto degli spazi.
+          if(accountPalestra(trainerProfile)) return null;
           const palestre=palestreUtente(trainerProfile);
           const haPt=sp.indexOf('pt')!==-1||!palestre.length;
           const cur=userLastSpace(trainerProfile);
