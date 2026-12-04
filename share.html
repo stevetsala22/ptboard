@@ -64,6 +64,24 @@ var fbDb=firebase.firestore();
   .day-chips{flex:1;display:flex;gap:6px;flex-wrap:wrap}
   .day-chip{padding:7px 12px;border-radius:10px;border:1px solid #d3d1c7;background:#fff;color:#5F5E5A;font:700 12px inherit;font-family:inherit;cursor:pointer}
   .day-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  /* Scheda attuale / schede precedenti */
+  .sch-box{margin:14px 24px 0;padding:11px 14px;border-radius:12px;background:#ecfdf5;border:1px solid #a7f3d0}
+  .sch-box .t{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#047857;text-transform:uppercase}
+  .sch-box .n{font-size:16px;font-weight:800;margin-top:2px;color:#042C53}
+  .sch-box .d{font-size:12px;color:#5F5E5A}
+  .sch-box.old{background:#f1f5f9;border-color:#cbd5e1}
+  .sch-box.old .t{color:#64748b}.sch-box.old .n{color:#475569}.sch-box.old .d{color:#64748b}
+  .sch-back{display:inline-block;margin-top:9px;padding:7px 12px;border-radius:8px;border:none;background:var(--accent);color:#fff;font:700 13px inherit;font-family:inherit;cursor:pointer}
+  .vecchia .day-chip.on{background:#64748b;border-color:#64748b}
+  .vecchia #exerciseList,.vecchia #partePrima,.vecchia #parteDopo{opacity:.78}
+  .vecchia .save-area{display:none}
+  .old-note{font-size:12px;color:#64748b;margin:0 24px 14px}
+  .archivio{margin:16px 24px 18px;border-radius:12px;border:1px dashed #94a3b8;background:#fff}
+  .archivio.open{border-style:solid;background:#f8fafc}
+  .arch-head{width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border:none;background:transparent;font:700 14px inherit;font-family:inherit;color:#475569;cursor:pointer}
+  .arch-row{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border:none;border-top:1px solid #e2e8f0;background:transparent;font-family:inherit;text-align:left;cursor:pointer;color:#042C53}
+  .arch-row b{display:block;font-size:14px;font-weight:700}.arch-row small{display:block;font-size:12px;color:#64748b}
+  .arch-row .go{color:var(--accent);font-weight:800;font-size:13px;white-space:nowrap}
   .blk-timer{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-top:10px}
   .bt-lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:#5F5E5A}
   .bt-val{font-size:28px;font-weight:800;color:#042C53;font-variant-numeric:tabular-nums;line-height:1.15}
@@ -194,6 +212,8 @@ var fbDb=firebase.firestore();
       <div class="pt-info"><span id="programma">—</span> · PT: <span id="pt-nome">—</span></div>
     </section>
 
+    <section id="schedaBox"></section>
+
     <section class="top-controls">
       <div class="ctrl-row">
         <span class="ctrl-label">📅 Data seduta</span>
@@ -209,6 +229,8 @@ var fbDb=firebase.firestore();
     <section class="parti" id="partePrima"></section>
     <section class="body" id="exerciseList"></section>
     <section class="parti" id="parteDopo"></section>
+    <div id="oldNote"></div>
+    <section id="archivio"></section>
 
     <div class="save-area">
       <button class="btn-save" id="btnSave">Salva seduta</button>
@@ -412,6 +434,82 @@ var fbDb=firebase.firestore();
     else stopRestTimer();
   });
 
+  // ── SCHEDA ATTUALE / SCHEDE PRECEDENTI ──
+  // GRUPPI: una voce per scheda {i, nome, data, ts, attuale, giorni:[indici]}; null = link vecchio senza info.
+  var GRUPPI=null,archivioAperto=false;
+  var MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+  function calcolaGruppi(){
+    var map={},ord=[];
+    SCHEDA.giorni.forEach(function(g,gi){
+      if(!g.scheda) return;
+      var k=g.scheda.i;
+      if(!map[k]){map[k]={i:k,nome:g.scheda.nome,data:g.scheda.data,ts:g.scheda.ts,attuale:g.scheda.attuale,giorni:[]};ord.push(map[k]);}
+      map[k].giorni.push(gi);
+    });
+    if(ord.length<2) return null;
+    if(!ord.some(function(x){return x.attuale;})) ord[ord.length-1].attuale=true;
+    return ord;
+  }
+  function gruppoDi(gi){if(!GRUPPI)return null;for(var k=0;k<GRUPPI.length;k++){if(GRUPPI[k].giorni.indexOf(gi)!==-1)return GRUPPI[k];}return null;}
+  function gruppoAttuale(){if(!GRUPPI)return null;for(var k=0;k<GRUPPI.length;k++){if(GRUPPI[k].attuale)return GRUPPI[k];}return null;}
+  function dataDa(s){var m;s=String(s||'');if((m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/)))return new Date(+m[3],+m[2]-1,+m[1]);if((m=s.match(/^(\d{4})-(\d{2})-(\d{2})/)))return new Date(+m[1],+m[2]-1,+m[3]);return null;}
+  function dtGruppo(x){var d=dataDa(x.data);if(d&&!isNaN(d))return d;return x.ts?new Date(x.ts):null;}
+  function cap(t){return t.charAt(0).toUpperCase()+t.slice(1);}
+  function meseAnno(d){return MESI[d.getMonth()]+' '+d.getFullYear();}
+  function nGiorni(x){return x.giorni.length===1?'1 giorno':x.giorni.length+' giorni';}
+  // Vecchie: dalla piu' recente alla piu' vecchia. Periodo = dalla sua data alla data della scheda successiva.
+  function vecchie(){
+    return GRUPPI.filter(function(x){return !x.attuale;}).sort(function(a,b){var da=dtGruppo(a),db=dtGruppo(b);return ((db?db.getTime():0)-(da?da.getTime():0))||(b.i-a.i);});
+  }
+  function periodo(x){
+    var d=dtGruppo(x);if(!d)return '';
+    var dopo=null;
+    GRUPPI.forEach(function(y){var dy=dtGruppo(y);if(y!==x&&dy&&dy>d&&(!dopo||dy<dopo))dopo=dy;});
+    if(dopo){dopo=new Date(dopo.getTime()-86400000);if(dopo<d)dopo=d;}
+    if(!dopo||(dopo.getMonth()===d.getMonth()&&dopo.getFullYear()===d.getFullYear()))return cap(meseAnno(d));
+    if(dopo.getFullYear()===d.getFullYear())return cap(MESI[d.getMonth()])+' – '+meseAnno(dopo);
+    return cap(meseAnno(d))+' – '+meseAnno(dopo);
+  }
+  function renderSchede(gruppo){
+    var box=$('schedaBox'),arch=$('archivio'),note=$('oldNote'),main=$('mainContent');
+    if(!GRUPPI||!gruppo){box.innerHTML='';arch.innerHTML='';note.innerHTML='';main.classList.remove('vecchia');return;}
+    var d=dtGruppo(gruppo);
+    if(gruppo.attuale){
+      main.classList.remove('vecchia');
+      box.innerHTML='<div class="sch-box"><div class="t">✅ Scheda attuale</div><div class="n">'+esc(gruppo.nome)+'</div><div class="d">'+(d?'Dal '+d.getDate()+' '+meseAnno(d)+' · ':'')+nGiorni(gruppo)+'</div></div>';
+      note.innerHTML='';
+    }else{
+      main.classList.add('vecchia');
+      var per=periodo(gruppo);
+      box.innerHTML='<div class="sch-box old"><div class="t">🕓 Scheda vecchia · non più in uso</div><div class="n">'+esc(gruppo.nome)+'</div>'+(per?'<div class="d">'+esc(per)+'</div>':'')+'<button type="button" class="sch-back" data-attuale="1">← Torna alla scheda attuale</button></div>';
+      note.innerHTML='<p class="old-note">Questa scheda è solo da consultare: le sedute si salvano sulla scheda attuale.</p>';
+    }
+    var lista=vecchie();
+    if(!lista.length){arch.innerHTML='';return;}
+    var h='<div class="archivio'+(archivioAperto?' open':'')+'"><button type="button" class="arch-head" data-arch="1">📁 Schede precedenti ('+lista.length+')<span>'+(archivioAperto?'▴':'▾')+'</span></button>';
+    if(archivioAperto){
+      lista.forEach(function(x){
+        var per=periodo(x);
+        var on=x===gruppo;
+        h+='<button type="button" class="arch-row" data-gruppo="'+x.i+'"><span><b>'+esc(x.nome)+'</b><small>'+(per?esc(per)+' · ':'')+nGiorni(x)+'</small></span><span class="go">'+(on?'Aperta':'Apri ›')+'</span></button>';
+      });
+    }
+    arch.innerHTML=h+'</div>';
+  }
+  function apriGiorno(gi){
+    giornoAttivo=gi;
+    if(!stato.giorni[gi]){
+      stato.giorni[gi]={esercizi:{}};
+      (SCHEDA.giorni[gi].esercizi||[]).forEach(function(e,ei){
+        if(isTimed(e.reps))stato.giorni[gi].esercizi[ei]={done:false,timed:true,sets:Array.from({length:e.serie||1},function(){return {sec:'',fatto:false};})};
+        else stato.giorni[gi].esercizi[ei]={done:false,timed:false,sets:Array.from({length:e.serie||1},function(){return {reps:'',kg:'',rpe:''};})};
+      });
+      salvaStato();
+    }
+    render();
+    try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){window.scrollTo(0,0);}
+  }
+
   // ── RENDER ──
   function render(){
     $('cliente').textContent=SCHEDA.cliente||'';
@@ -419,16 +517,22 @@ var fbDb=firebase.firestore();
     $('programma').textContent=SCHEDA.programma||'';
     $('dataSeduta').value=stato.dataSeduta;
 
+    // Schede: si mostrano solo i giorni della scheda che si sta guardando (attuale o una vecchia).
+    var gruppo=gruppoDi(giornoAttivo);
+    var visibili=gruppo?gruppo.giorni:SCHEDA.giorni.map(function(g,gi){return gi;});
+    renderSchede(gruppo);
+    if(gruppo&&gruppo.nome) $('programma').textContent=gruppo.nome;
     var sel=$('daySelect');
     var wrap=$('daySelectWrap');
-    sel.innerHTML=SCHEDA.giorni.map(function(g,gi){
+    sel.innerHTML=visibili.map(function(gi){
+      var g=SCHEDA.giorni[gi];
       return '<option value="'+gi+'" '+(gi===giornoAttivo?'selected':'')+'>'+esc(g.nome)+'</option>';
     }).join('');
-    wrap.style.display=SCHEDA.giorni.length>1?'flex':'none';
+    wrap.style.display=visibili.length>1?'flex':'none';
     // Fino a 6 giorni: bottoni al posto della tendina.
     var chips=$('dayChips');
-    if(SCHEDA.giorni.length>1&&SCHEDA.giorni.length<=6){
-      chips.innerHTML=SCHEDA.giorni.map(function(g,gi){return '<button type="button" class="day-chip'+(gi===giornoAttivo?' on':'')+'" data-gi="'+gi+'">'+esc(g.nome)+'</button>';}).join('');
+    if(visibili.length>1&&visibili.length<=6){
+      chips.innerHTML=visibili.map(function(gi){var g=SCHEDA.giorni[gi];return '<button type="button" class="day-chip'+(gi===giornoAttivo?' on':'')+'" data-gi="'+gi+'">'+esc(g.nome)+'</button>';}).join('');
       chips.hidden=false;sel.style.display='none';
     }else{chips.hidden=true;sel.style.display='';}
 
@@ -686,7 +790,8 @@ var fbDb=firebase.firestore();
         return {nome:e.nome||'Esercizio',muscoli:e.muscoli||'',serie:e.serie||1,reps:e.reps!=null?e.reps:'',carico:e.carico||'',rec:e.rec||'',nota:e.nota||'',lato:!!e.lato,blocco:b,anim:typeof e.anim==='string'?e.anim:''};
       }),
         regole:typeof g.regole==='string'?g.regole:'',progressione:typeof g.progressione==='string'?g.progressione:'',
-        riscaldamento:parteOk(g.riscaldamento),defaticamento:parteOk(g.defaticamento)};
+        riscaldamento:parteOk(g.riscaldamento),defaticamento:parteOk(g.defaticamento),
+        scheda:(g.scheda&&typeof g.scheda==='object')?{i:+g.scheda.i||0,nome:String(g.scheda.nome||''),data:String(g.scheda.data||''),ts:+g.scheda.ts||0,attuale:g.scheda.attuale===true}:null};
     }).filter(function(g){return g.esercizi.length>0;});
     return {cliente:data.cliente||'',ptNome:data.ptNome||'',programma:sa.programma||'',giorni:giorni,gymBranding:data.gymBranding||null};
   }
@@ -728,6 +833,13 @@ var fbDb=firebase.firestore();
 
   // ── EVENTS ──
   $('btnSave').addEventListener('click',salva);
+  $('mainContent').addEventListener('click',function(ev){
+    var t=ev.target.closest('[data-arch],[data-gruppo],[data-attuale]');if(!t||!GRUPPI)return;
+    if(t.hasAttribute('data-arch')){archivioAperto=!archivioAperto;render();return;}
+    if(t.hasAttribute('data-attuale')){var a=gruppoAttuale();if(a)apriGiorno(a.giorni[0]);return;}
+    var k=+t.getAttribute('data-gruppo');
+    for(var j=0;j<GRUPPI.length;j++){if(GRUPPI[j].i===k){apriGiorno(GRUPPI[j].giorni[0]);return;}}
+  });
   $('dataSeduta').addEventListener('change',function(){stato.dataSeduta=this.value;salvaStato();});
   $('dayChips').addEventListener('click',function(ev){
     var b=ev.target.closest('.day-chip');if(!b)return;
@@ -765,7 +877,20 @@ var fbDb=firebase.firestore();
       applyGymBrandingSnapshot(SCHEDA.gymBranding);
       if(!SCHEDA.giorni.length){mostraErrore('La scheda non contiene esercizi. Contatta il tuo personal trainer.');return;}
       if(giornoAttivo>=SCHEDA.giorni.length)giornoAttivo=0;
+      GRUPPI=calcolaGruppi();
+      // All'apertura si parte sempre dalla scheda attuale.
+      var att=gruppoAttuale();
+      if(att&&att.giorni.indexOf(giornoAttivo)===-1) giornoAttivo=att.giorni[0];
       stato=initStato();
+      // Stato salvato prima di un aggiornamento della scheda: completa i giorni/esercizi mancanti.
+      SCHEDA.giorni.forEach(function(g,gi){
+        if(!stato.giorni[gi])stato.giorni[gi]={esercizi:{}};
+        (g.esercizi||[]).forEach(function(e,ei){
+          if(stato.giorni[gi].esercizi[ei])return;
+          if(isTimed(e.reps))stato.giorni[gi].esercizi[ei]={done:false,timed:true,sets:Array.from({length:e.serie||1},function(){return {sec:'',fatto:false};})};
+          else stato.giorni[gi].esercizi[ei]={done:false,timed:false,sets:Array.from({length:e.serie||1},function(){return {reps:'',kg:'',rpe:''};})};
+        });
+      });
       try{render();}
       catch(errRender){
         console.warn('[share] render error:',errRender);

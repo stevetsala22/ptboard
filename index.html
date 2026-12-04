@@ -5783,8 +5783,30 @@ function buildSchedaAttuale(p,exercises,lang){
 }
 // Costruisce i giorni da TUTTE le schede del paziente (una scheda = un giorno/tab).
 // Ogni scheda del paziente diventa un giorno/tab nella share.html.
+// Data di una scheda in ms (per scegliere quella attuale): createdAt numerico, altrimenti `data`
+// ("1/12/2026" it-IT o ISO). 0 se sconosciuta.
+function schedaTs(s){
+  if(!s) return 0;
+  if(typeof s.createdAt==='number') return s.createdAt;
+  var d=String(s.data||''),m;
+  if((m=d.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))) return new Date(+m[3],+m[2]-1,+m[1]).getTime()||0;
+  if((m=d.match(/^(\d{4})-(\d{2})-(\d{2})/))) return new Date(+m[1],+m[2]-1,+m[3]).getTime()||0;
+  return 0;
+}
+// Indice della scheda attuale: la piu' recente per data; a parita' (o senza data) l'ultima aggiunta.
+function indiceSchedaAttuale(schede){
+  schede=schede||[];
+  // Se qualche scheda non ha data non si puo' confrontare: vale l'ordine (ultima aggiunta).
+  if(schede.some(function(s){return !schedaTs(s);})) return schede.length-1;
+  var best=-1,bestTs=-1;
+  (schede||[]).forEach(function(s,i){var t=schedaTs(s);if(t>=bestTs){bestTs=t;best=i;}});
+  return best;
+}
+// Versione del formato del link cliente: 2 = ogni giorno porta `scheda` (attuale / vecchia).
+var LINK_FORMATO=2;
 function buildGiorniDaTutteLeSchede(p,exercises,lang){
   var giorni=[];
+  var attIdx=indiceSchedaAttuale(p.schede);
   // Helper: mappa un esercizio raw nel formato vista cliente
   function mapEsercizio(ex,scheda,labels){
     var libEx=(exercises||[]).find(function(e){return e.id===ex.eId;});
@@ -5802,7 +5824,10 @@ function buildGiorniDaTutteLeSchede(p,exercises,lang){
     },bloccoSharePatch(scheda,ex,labels),animSharePatch(libEx));
   }
   (p.schede||[]).forEach(function(scheda,idx){
+    var inizio=giorni.length;
     var nomeBase=scheda.nome||('Giorno '+(idx+1));
+    // Alla fine: ogni giorno di questa scheda sa a quale scheda appartiene (link: attuale / schede precedenti).
+    var tagga=function(){for(var k=inizio;k<giorni.length;k++) giorni[k].scheda={i:idx,nome:String(nomeBase),data:String(scheda.data||''),ts:schedaTs(scheda),attuale:idx===attIdx};};
     var esercizi=scheda.esercizi||[];
     var labels=bloccoLabels(scheda);
     var mapEx=function(ex){return mapEsercizio(ex,scheda,labels);};
@@ -5839,8 +5864,30 @@ function buildGiorniDaTutteLeSchede(p,exercises,lang){
       // scheda vecchia senza campo `sezione`: comportamento originale, 1 giorno con tutto
       giorni.push(Object.assign({nome:nomeBase,esercizi:esercizi.map(mapEx)},partiPerLink(scheda,(esercizi[0]&&esercizi[0].sezione)||''),regolePerLink(scheda)));
     }
+    tagga();
   });
   return giorni;
+}
+// Aggiorna in silenzio il link cliente esistente al formato nuovo (attuale / precedenti), una volta
+// per link e per dispositivo. Nessun toast; errori ignorati (link di un collega, rete...).
+function nomeProgrammaLink(pp){var att=(pp.schede||[])[indiceSchedaAttuale(pp.schede)];return (att&&att.nome)||(pp.schede&&pp.schede[0]&&pp.schede[0].nome)||'Programma';}
+async function syncLinkFormato(pp,exercises){
+  if(!pp||!pp.shareId||!(pp.schede&&pp.schede.length)) return;
+  var key='ptb_linkf'+LINK_FORMATO,fatti={};
+  try{fatti=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch(e){}
+  if(fatti[pp.shareId]) return;
+  try{
+    var giorni=buildGiorniDaTutteLeSchede(pp,exercises,getLang());
+    if(!giorni.length) return;
+    var ref=fbDb.collection('sharedClients').doc(pp.shareId);
+    var snap=await ref.get();
+    if(snap.exists){
+      var sa=(snap.data()||{}).schedaAttuale||{};
+      if(sa.formato!==LINK_FORMATO) await ref.update({schedaAttuale:{programma:nomeProgrammaLink(pp),giorni:giorni,formato:LINK_FORMATO,updatedAt:Date.now()},updatedAt:Date.now()});
+    }
+    fatti[pp.shareId]=1;
+    try{localStorage.setItem(key,JSON.stringify(fatti));}catch(e){}
+  }catch(e){console.warn('[share] formato link',e);}
 }
 
 function PatientDetail({patient,exercises,T,onBack,onEdit,onDelete,onUpdate,onUpgrade,onValuta,trainerProfile,bookings,onAddBooking,onCompleteBooking,onDeleteBooking,openSchedaOnMount,onOpenSchedaConsumed,onAddExercise,clients,onAssignScheda,templates,onSaveTemplate,onDeleteTemplate}){
@@ -5924,7 +5971,9 @@ function PatientDetail({patient,exercises,T,onBack,onEdit,onDelete,onUpdate,onUp
     upd(function(x){return {schede:(x.schede||[]).map(function(sch){return sch&&sezioniSpezzate(sch.esercizi)?Object.assign({},sch,{esercizi:ordinaPerSezione(sch.esercizi)}):sch;})};});
   // eslint-disable-next-line
   },[p.schede]);
-  const shareProgrammaNome=function(pp){return (pp.schede&&pp.schede.length>1)?((pp.nome||'Programma')+' — '+pp.schede.length+' schede'):((pp.schede&&pp.schede[0]&&pp.schede[0].nome)||'Programma');};
+  // Link creati prima del formato "attuale / schede precedenti": aggiornati in silenzio all'apertura.
+  useEffect(function(){ syncLinkFormato(p,exercises); // eslint-disable-next-line
+  },[p.shareId,(p.schede||[]).length]);
   // Dopo una modifica: se il cliente ha gia' il link /s/ attivo, aggiorna la scheda mostrata.
   async function aggiornaLinkCliente(pp){
     if(!pp||!pp.shareId) return;
@@ -5934,7 +5983,7 @@ function PatientDetail({patient,exercises,T,onBack,onEdit,onDelete,onUpdate,onUp
       const ref=fbDb.collection('sharedClients').doc(pp.shareId);
       const snap=await ref.get();
       if(!snap.exists) return;
-      await ref.update({schedaAttuale:{programma:shareProgrammaNome(pp),giorni:giorni,updatedAt:Date.now()},updatedAt:Date.now()});
+      await ref.update({schedaAttuale:{programma:nomeProgrammaLink(pp),giorni:giorni,formato:LINK_FORMATO,updatedAt:Date.now()},updatedAt:Date.now()});
       showToast(T.shareSynced||'Link del cliente aggiornato','success',2000);
     }catch(e){
       console.warn('[share] sync err:',e);
@@ -7417,8 +7466,9 @@ footer .center b{color:#3b82f6;font-weight:700}
                             var tuttiGiorni=buildGiorniDaTutteLeSchede(p,exercises,getLang());
                             if(!tuttiGiorni.length){showToast(T.shareBtn+': genera prima una scheda','warning');setShareLoading(false);return;}
                             var sa={
-                              programma:shareProgrammaNome(p),
+                              programma:nomeProgrammaLink(p),
                               giorni:tuttiGiorni,
+                              formato:LINK_FORMATO,
                               updatedAt:Date.now()
                             };
                             // Spazio Palestra: denormalizza branding gym nel doc condiviso cosi'
@@ -10646,6 +10696,9 @@ function AppInner({user,profile,setProfile,trialLeft,gratuito}){
   const [showValutazione,setShowValutazione]=useState(false);
   const [showQuickAssess,setShowQuickAssess]=useState(false);
   const [dbHydrated,setDbHydrated]=useState(false);
+  // Link cliente al formato "scheda attuale / schede precedenti": aggiorna in silenzio, una volta,
+  // i link gia' condivisi dei clienti dello spazio PT (quelli della palestra all'apertura del cliente).
+  const linkFormatoFatto=useRef(false);
   const [loadError,setLoadError]=useState(false);
   const [reevalPatient,setReevalPatient]=useState(null);
   const [showTutorial,setShowTutorial]=useState(false);
@@ -10736,6 +10789,13 @@ function AppInner({user,profile,setProfile,trialLeft,gratuito}){
   },[isGym,gymId]);
   // Merge: in gym mode i clienti letti dal snapshot + schede eventualmente caricate;
   // in PT mode il `patients` state come oggi.
+  useEffect(function(){
+    if(!dbHydrated||isGym||linkFormatoFatto.current) return;
+    linkFormatoFatto.current=true;
+    const lista=(patients||[]).filter(function(x){return x&&x.shareId&&x.schede&&x.schede.length;});
+    (async function(){for(const x of lista){await syncLinkFormato(x,exercises);}})();
+  // eslint-disable-next-line
+  },[dbHydrated,isGym]);
   const effectiveClients=isGym
     ? gymClientsRaw.map(function(c){return Object.assign({},c,{schede:gymSchedePerClient[c.id]||[]});})
     : patients;
