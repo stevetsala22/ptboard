@@ -5164,7 +5164,10 @@ function DoseControls({ex,T,onPatch,size}){
   const stop=function(e){e.stopPropagation();};
   // Piramidi e 21: le ripetizioni sono una sequenza (si modifica accanto al tipo di serie).
   const _ts=tipoSerieOf(ex);
-  if(_ts==='piramide'||_ts==='piramideInv'||_ts==='v21') return <span onClick={stop} style={{fontSize:fs,fontWeight:800,color:C.strong,border:'1px solid '+C.border2,borderRadius:6,padding:'2px 6px',whiteSpace:'nowrap'}}>{ripSerie(ex,T)}</span>;
+  if(_ts==='piramide'||_ts==='piramideInv') return <span onClick={stop} style={{display:'inline-flex',fontSize:fs,border:'1px solid '+C.border2,borderRadius:6,padding:'1px 5px'}}>
+    <TestoInline value={ripSerie(ex,T)} maxLength={30} inputWidth={90} placeholder="12-10-8-6" addLabel="12-10-8-6" style={{fontWeight:800,color:C.strong}}
+      onSave={function(v){const c=pulisciSchema(v);const n=c?c.split('-').filter(Boolean).length:0;onPatch(n>1?{schemaRip:c,serie:n}:{schemaRip:c});}}/></span>;
+  if(_ts==='v21') return <span onClick={stop} style={{fontSize:fs,fontWeight:800,color:C.strong,border:'1px solid '+C.border2,borderRadius:6,padding:'2px 6px',whiteSpace:'nowrap'}}>7+7+7</span>;
   const opts=opzioniDose(mode);
   let cur=(ex.reps!=null&&ex.reps!=='')?+ex.reps:doseDefault(mode);
   const list=opts.indexOf(cur)===-1&&cur>0?opts.concat([cur]).sort(function(a,b){return a-b;}):opts;
@@ -5272,7 +5275,7 @@ function ParteBox({tipo,val,T,onSave}){
   </div>;
 }
 // Carico (testo libero) e nota del PT sotto il nome dell'esercizio.
-// Etichetta del tipo di serie: un tocco apre la lista; per le piramidi la sequenza si modifica a fianco.
+// Etichetta del tipo di serie: un tocco apre la lista. La sequenza della piramide si modifica al posto delle ripetizioni (DoseControls).
 function TipoSerieCtrl({ex,T,onPatch}){
   const t=tipoSerieOf(ex);
   const inf=t?TIPI_SERIE[t]:null;
@@ -5285,8 +5288,6 @@ function TipoSerieCtrl({ex,T,onPatch}){
       <option value="">{(T&&T.tsNormale)||'Normale'}</option>
       {ORDINE_TIPI_SERIE.map(function(k){return <option key={k} value={k}>{(TIPI_SERIE[k].icon?TIPI_SERIE[k].icon+' ':'')+nomeTipoSerie(k,T)}</option>;})}
     </select>
-    {inf&&inf.schema&&<TestoInline value={ripSerie(ex,T)} maxLength={30} inputWidth={90} placeholder="12-10-8-6" addLabel="12-10-8-6"
-      style={{fontWeight:800,color:inf.col}} onSave={function(v){const c=pulisciSchema(v);const n=c?c.split('-').filter(Boolean).length:0;onPatch(n>1?{schemaRip:c,serie:n}:{schemaRip:c});}}/>}
   </span>;
 }
 function CaricoNota({ex,T,onPatch}){
