@@ -330,6 +330,7 @@ function importaScheda(raw,lib){
     if(mode) o.repsMode=mode;
     if(e.perLato) o.perLato=true;
     var nt=txt(e.nota,80);if(nt) o.nota=nt;
+    if(TIPI_SERIE[e.tipoSerie]){o.tipoSerie=e.tipoSerie;var sr=pulisciSchema(e.schemaRip);if(sr&&TIPI_SERIE[e.tipoSerie].schema) o.schemaRip=sr;}
     var sez=txt(e.sezione,40);if(sez) o.sezione=sez;
     if(e.blocco&&mappaB[e.blocco]) o.blocco=mappaB[e.blocco];
     if(ex){trovati++;if(ex.custom) o.nomeCustom=(ex.nome&&(typeof ex.nome==='string'?ex.nome:ex.nome.it))||nome;}
@@ -390,6 +391,34 @@ function opzioniDose(mode){return mode==='time'?TEMPO_OPZIONI:mode==='dist'?DIST
 function doseDefault(mode){return mode==='time'?60:mode==='dist'?20:10;}
 function fmtDist(m){m=+m||0;return m>=1000?(Math.round(m/100)/10)+' km':m+' m';}
 function fmtDoseVal(n,mode){return mode==='time'?fmtSec(n):mode==='dist'?fmtDist(n):mode==='cal'?(n+' cal'):String(n);}
+// ── Tipi di serie (per esercizio): ex.tipoSerie + ex.schemaRip ("12-10-8-6" per le piramidi) ──
+// Diversi dai blocchi (superset, circuito…), che riguardano piu' esercizi. Testi: ts_<tipo> / tsd_<tipo>.
+var TIPI_SERIE={
+  piramide:{icon:'▲',col:'#6d28d9',bg:'#ede9fe',schema:true},
+  piramideInv:{icon:'▼',col:'#6d28d9',bg:'#ede9fe',schema:true},
+  drop:{col:'#b91c1c',bg:'#fee2e2'},
+  restpause:{col:'#b45309',bg:'#fef3c7'},
+  stripping:{col:'#b91c1c',bg:'#fee2e2'},
+  negative:{col:'#1d4ed8',bg:'#dbeafe'},
+  v21:{col:'#15803d',bg:'#dcfce7'},
+  cluster:{col:'#b45309',bg:'#fef3c7'},
+  cedimento:{col:'#b91c1c',bg:'#fee2e2'}
+};
+var ORDINE_TIPI_SERIE=['piramide','piramideInv','drop','restpause','stripping','negative','v21','cluster','cedimento'];
+function tipoSerieOf(ex){return ex&&TIPI_SERIE[ex.tipoSerie]?ex.tipoSerie:'';}
+function schemaPiramide(n,inv){var b=[12,10,8,6,5,4].slice(0,Math.max(2,Math.min(6,+n||4)));return (inv?b.reverse():b).join('-');}
+function pulisciSchema(v){return String(v||'').replace(/[^0-9+\-]/g,'').replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,30);}
+function nomeTipoSerie(t,T){return (T&&T['ts_'+t])||t;}
+function descTipoSerie(t,T){return (T&&T['tsd_'+t])||'';}
+// Testo della colonna Ripetizioni: sequenza per le piramidi, 7+7+7 per il 21, altrimenti la dose normale.
+function ripSerie(ex,T){
+  var t=tipoSerieOf(ex);
+  if(t==='piramide'||t==='piramideInv') return pulisciSchema(ex.schemaRip)||schemaPiramide(ex.serie,t==='piramideInv');
+  if(t==='v21') return '7+7+7';
+  return fmtDose(ex,T);
+}
+// Campi per il link cliente (solo se c'e' un tipo: Firestore non accetta undefined).
+function tipoSerieSharePatch(ex){var t=tipoSerieOf(ex);if(!t)return {};var o={tipoSerie:t};if(TIPI_SERIE[t].schema)o.schemaRip=ripSerie(ex);return o;}
 function fmtDose(ex,T){
   const mode=modoDose(ex),raw=ex?ex.reps:'';let s;
   if(mode==='reps') s=(raw!=null&&raw!=='')?String(raw):'—';
@@ -1435,7 +1464,7 @@ const LANGS={
     inLabel:'in',pointsLabel:'punti',advancedFrom:'Avanzato da',advancedTo:'a',
     assessmentHistory:'Storico Valutazioni',assessmentNum:'Valutazione',
     // Programma settimana
-    weekAdapt:'Adattamento',weekProgress:'Progressione',weekPeak:'Picco',spDelete:'Elimina',spDeleteConfirm:'Eliminare "{nome}" dalle schede pronte? Le schede già assegnate ai clienti non cambiano.',spDeleted:'Scheda eliminata',spHiddenN:'Schede eliminate: {n}',spRestore:'Ripristina',spSaveErr:'Non salvato: controlla la connessione e riprova.',spDestTitle:'A chi mandi la scheda?',spDestMine:'I miei clienti',spDestGym:'Clienti di {nome}',spGymLoadErr:'Clienti della palestra non caricati: controlla la connessione.',tutStep:'Passo {n} di {t}',gymEnterMenu:'🏋️ Entra in una palestra',gymEnterTitle:'Entra in una palestra',gymEnterHint:'Scrivi il codice invito di 6 caratteri che ti ha dato il titolare della palestra. Le palestre in cui lavori già restano.',gymEnterPh:'Es. AB12CD',gymEnterGo:'Continua',gymLeaveBtn:'Esci da questa palestra',gymLeaveConfirm:'Uscire da {nome}? Non vedrai più i suoi clienti. Per rientrare servirà un nuovo codice invito.',gymLeftToast:'Sei uscito da {nome}',gymLeftPartial:'Palestra tolta dal tuo elenco. Il titolare ti vede ancora nel Team finché non ti rimuove.',gymSpacesTitle:'Le tue palestre',gymAddNew:'➕ Aggiungi una nuova palestra',spacePtLabel:'Spazio PT',spaceKindPt:'Spazio personale',spaceKindGym:'Spazio palestra',spaceChange:'Cambia',spaceSeparateHint:'Ogni spazio ha i suoi clienti, le sue schede e la sua dashboard.',spaceKindPtSub:'Spazio personale · i tuoi clienti',spaceKindGymSub:'Spazio palestra · clienti della palestra',spaceDashGym:'Dashboard della palestra {nome}',spaceDashPt:'Il tuo spazio personale',tplShareHintAll:'Gli altri PT vedranno solo il nome della scheda, non il tuo nome. Non scrivere il nome del cliente: si condividono solo esercizi, blocchi e note.',notifNew:'Nuove',notifOld:'Già lette',notifMore:'Leggi tutto',notifLess:'Chiudi',notifReadAll:'Segna tutte come lette',notifTagNew:'Novità',notifTagImp:'Miglioramento',notifTagWarn:'Avviso',spMenu:'Schede pronte',spTip:'Schede pronte da preparatore (solo admin)',spIntro:'Schede scritte a mano, pronte da assegnare ai tuoi clienti o da scaricare come file da importare.',spAssign:'Assegna a clienti',spDownload:'Scarica file',spPreview:'Anteprima',spHide:'Chiudi anteprima',spEmpty:'Nessuna scheda pronta.',spExercises:'{n} esercizi',weekCheck:'Verifica',gpWeek4NoteA:'Consolidamento: stessa scheda, ripeti i test per misurare i progressi.',progW4A:'W4 — VERIFICA · Stessa scheda e stessi carichi della settimana prima · Ripeti i test per misurare i progressi · {note}',weekDeload:'Deload',
+    weekAdapt:'Adattamento',weekProgress:'Progressione',weekPeak:'Picco',spDelete:'Elimina',spDeleteConfirm:'Eliminare "{nome}" dalle schede pronte? Le schede già assegnate ai clienti non cambiano.',spDeleted:'Scheda eliminata',spHiddenN:'Schede eliminate: {n}',spRestore:'Ripristina',spSaveErr:'Non salvato: controlla la connessione e riprova.',spDestTitle:'A chi mandi la scheda?',spDestMine:'I miei clienti',spDestGym:'Clienti di {nome}',spGymLoadErr:'Clienti della palestra non caricati: controlla la connessione.',tutStep:'Passo {n} di {t}',gymEnterMenu:'🏋️ Entra in una palestra',gymEnterTitle:'Entra in una palestra',gymEnterHint:'Scrivi il codice invito di 6 caratteri che ti ha dato il titolare della palestra. Le palestre in cui lavori già restano.',gymEnterPh:'Es. AB12CD',gymEnterGo:'Continua',gymLeaveBtn:'Esci da questa palestra',gymLeaveConfirm:'Uscire da {nome}? Non vedrai più i suoi clienti. Per rientrare servirà un nuovo codice invito.',gymLeftToast:'Sei uscito da {nome}',gymLeftPartial:'Palestra tolta dal tuo elenco. Il titolare ti vede ancora nel Team finché non ti rimuove.',gymSpacesTitle:'Le tue palestre',gymAddNew:'➕ Aggiungi una nuova palestra',spacePtLabel:'Spazio PT',spaceKindPt:'Spazio personale',spaceKindGym:'Spazio palestra',spaceChange:'Cambia',spaceSeparateHint:'Ogni spazio ha i suoi clienti, le sue schede e la sua dashboard.',spaceKindPtSub:'Spazio personale · i tuoi clienti',spaceKindGymSub:'Spazio palestra · clienti della palestra',spaceDashGym:'Dashboard della palestra {nome}',spaceDashPt:'Il tuo spazio personale',tplShareHintAll:'Gli altri PT vedranno solo il nome della scheda, non il tuo nome. Non scrivere il nome del cliente: si condividono solo esercizi, blocchi e note.',notifNew:'Nuove',notifOld:'Già lette',notifMore:'Leggi tutto',notifLess:'Chiudi',notifReadAll:'Segna tutte come lette',notifTagNew:'Novità',notifTagImp:'Miglioramento',notifTagWarn:'Avviso',tsTitle:'Tipo di serie',tsTip:'Tipo di serie: piramide, drop set, rest-pause…',tsNormale:'Normale',tsLegend:'Tipi di serie',ts_piramide:'Piramidale',ts_piramideInv:'Piramide inversa',ts_drop:'Drop set',ts_restpause:'Rest-pause',ts_stripping:'Stripping',ts_negative:'Negative',ts_v21:'21',ts_cluster:'Cluster',ts_cedimento:'A cedimento',tsd_piramide:'Più carico a ogni serie, meno ripetizioni.',tsd_piramideInv:'Si parte pesanti, poi meno carico e più ripetizioni a ogni serie.',tsd_drop:'All\'ultima serie: togli il 20-30% del peso e continua senza pausa.',tsd_restpause:'Arriva quasi al cedimento, riposa 15 secondi e fai altre ripetizioni (2-3 volte).',tsd_stripping:'All\'ultima serie: togli peso più volte di fila, senza pausa.',tsd_negative:'Discesa lenta, 3-5 secondi, in ogni ripetizione.',tsd_v21:'7 ripetizioni dal basso a metà, 7 da metà in alto, 7 complete.',tsd_cluster:'Dividi la serie in mini-blocchi di 2-3 ripetizioni con 10-15 secondi di pausa.',tsd_cedimento:'Continua fino all\'ultima ripetizione fatta bene.',spMenu:'Schede pronte',spTip:'Schede pronte da preparatore (solo admin)',spIntro:'Schede scritte a mano, pronte da assegnare ai tuoi clienti o da scaricare come file da importare.',spAssign:'Assegna a clienti',spDownload:'Scarica file',spPreview:'Anteprima',spHide:'Chiudi anteprima',spEmpty:'Nessuna scheda pronta.',spExercises:'{n} esercizi',weekCheck:'Verifica',gpWeek4NoteA:'Consolidamento: stessa scheda, ripeti i test per misurare i progressi.',progW4A:'W4 — VERIFICA · Stessa scheda e stessi carichi della settimana prima · Ripeti i test per misurare i progressi · {note}',weekDeload:'Deload',
     lblWeek:'Settimana',
     // Generazione scheda
     generateWorkout:'⚡ Genera scheda allenamento',
@@ -2285,7 +2314,7 @@ const LANGS={
     inLabel:'in',pointsLabel:'points',advancedFrom:'Advanced from',advancedTo:'to',
     assessmentHistory:'Assessment History',assessmentNum:'Assessment',
     // Programma settimana
-    weekAdapt:'Adaptation',weekProgress:'Progression',weekPeak:'Peak',spDelete:'Delete',spDeleteConfirm:'Delete "{nome}" from the ready-made plans? Plans already assigned to clients do not change.',spDeleted:'Plan deleted',spHiddenN:'Deleted plans: {n}',spRestore:'Restore',spSaveErr:'Not saved: check your connection and try again.',spDestTitle:'Who do you send the plan to?',spDestMine:'My clients',spDestGym:'{nome} clients',spGymLoadErr:'Gym clients not loaded: check your connection.',tutStep:'Step {n} of {t}',gymEnterMenu:'🏋️ Join a gym',gymEnterTitle:'Join a gym',gymEnterHint:'Type the 6-character invite code the gym owner gave you. The gyms you already work in stay.',gymEnterPh:'E.g. AB12CD',gymEnterGo:'Continue',gymLeaveBtn:'Leave this gym',gymLeaveConfirm:'Leave {nome}? You will no longer see its clients. A new invite code is needed to come back.',gymLeftToast:'You left {nome}',gymLeftPartial:'Gym removed from your list. The owner still sees you in the Team until they remove you.',gymSpacesTitle:'Your gyms',gymAddNew:'➕ Add a new gym',spacePtLabel:'PT space',spaceKindPt:'Personal space',spaceKindGym:'Gym space',spaceChange:'Switch',spaceSeparateHint:'Each space has its own clients, programs and dashboard.',spaceKindPtSub:'Personal space · your clients',spaceKindGymSub:'Gym space · gym clients',spaceDashGym:'{nome} gym dashboard',spaceDashPt:'Your personal space',tplShareHintAll:'Other trainers will only see the program name, not your name. Do not write the client name: only exercises, blocks and notes are shared.',notifNew:'New',notifOld:'Read',notifMore:'Read more',notifLess:'Close',notifReadAll:'Mark all as read',notifTagNew:'New',notifTagImp:'Improvement',notifTagWarn:'Notice',spMenu:'Ready-made plans',spTip:'Ready-made plans by a coach (admin only)',spIntro:'Hand-written plans, ready to assign to your clients or to download as an import file.',spAssign:'Assign to clients',spDownload:'Download file',spPreview:'Preview',spHide:'Hide preview',spEmpty:'No ready-made plans.',spExercises:'{n} exercises',weekCheck:'Check-in',gpWeek4NoteA:'Consolidation: same plan, repeat the tests to measure progress.',progW4A:'W4 — CHECK-IN · Same plan and same loads as the week before · Repeat the tests to measure progress · {note}',weekDeload:'Deload',
+    weekAdapt:'Adaptation',weekProgress:'Progression',weekPeak:'Peak',spDelete:'Delete',spDeleteConfirm:'Delete "{nome}" from the ready-made plans? Plans already assigned to clients do not change.',spDeleted:'Plan deleted',spHiddenN:'Deleted plans: {n}',spRestore:'Restore',spSaveErr:'Not saved: check your connection and try again.',spDestTitle:'Who do you send the plan to?',spDestMine:'My clients',spDestGym:'{nome} clients',spGymLoadErr:'Gym clients not loaded: check your connection.',tutStep:'Step {n} of {t}',gymEnterMenu:'🏋️ Join a gym',gymEnterTitle:'Join a gym',gymEnterHint:'Type the 6-character invite code the gym owner gave you. The gyms you already work in stay.',gymEnterPh:'E.g. AB12CD',gymEnterGo:'Continue',gymLeaveBtn:'Leave this gym',gymLeaveConfirm:'Leave {nome}? You will no longer see its clients. A new invite code is needed to come back.',gymLeftToast:'You left {nome}',gymLeftPartial:'Gym removed from your list. The owner still sees you in the Team until they remove you.',gymSpacesTitle:'Your gyms',gymAddNew:'➕ Add a new gym',spacePtLabel:'PT space',spaceKindPt:'Personal space',spaceKindGym:'Gym space',spaceChange:'Switch',spaceSeparateHint:'Each space has its own clients, programs and dashboard.',spaceKindPtSub:'Personal space · your clients',spaceKindGymSub:'Gym space · gym clients',spaceDashGym:'{nome} gym dashboard',spaceDashPt:'Your personal space',tplShareHintAll:'Other trainers will only see the program name, not your name. Do not write the client name: only exercises, blocks and notes are shared.',notifNew:'New',notifOld:'Read',notifMore:'Read more',notifLess:'Close',notifReadAll:'Mark all as read',notifTagNew:'New',notifTagImp:'Improvement',notifTagWarn:'Notice',tsTitle:'Set type',tsTip:'Set type: pyramid, drop set, rest-pause…',tsNormale:'Standard',tsLegend:'Set types',ts_piramide:'Pyramid',ts_piramideInv:'Reverse pyramid',ts_drop:'Drop set',ts_restpause:'Rest-pause',ts_stripping:'Stripping',ts_negative:'Negatives',ts_v21:'21s',ts_cluster:'Cluster',ts_cedimento:'To failure',tsd_piramide:'More load each set, fewer reps.',tsd_piramideInv:'Start heavy, then less load and more reps each set.',tsd_drop:'Last set: drop the weight by 20-30% and keep going without rest.',tsd_restpause:'Go close to failure, rest 15 seconds and do more reps (2-3 times).',tsd_stripping:'Last set: drop the weight several times in a row, no rest.',tsd_negative:'Slow lowering, 3-5 seconds, on every rep.',tsd_v21:'7 reps bottom to halfway, 7 halfway to top, 7 full reps.',tsd_cluster:'Split the set into mini-blocks of 2-3 reps with 10-15 seconds rest.',tsd_cedimento:'Keep going until the last rep you can do with good form.',spMenu:'Ready-made plans',spTip:'Ready-made plans by a coach (admin only)',spIntro:'Hand-written plans, ready to assign to your clients or to download as an import file.',spAssign:'Assign to clients',spDownload:'Download file',spPreview:'Preview',spHide:'Hide preview',spEmpty:'No ready-made plans.',spExercises:'{n} exercises',weekCheck:'Check-in',gpWeek4NoteA:'Consolidation: same plan, repeat the tests to measure progress.',progW4A:'W4 — CHECK-IN · Same plan and same loads as the week before · Repeat the tests to measure progress · {note}',weekDeload:'Deload',
     lblWeek:'Week',
     // Generazione scheda
     generateWorkout:'⚡ Generate training plan',
@@ -3135,7 +3164,7 @@ const LANGS={
     inLabel:'en',pointsLabel:'points',advancedFrom:'Avancé de',advancedTo:'à',
     assessmentHistory:'Historique des Évaluations',assessmentNum:'Évaluation',
     // Programma settimana
-    weekAdapt:'Adaptation',weekProgress:'Progression',weekPeak:'Pic',spDelete:'Supprimer',spDeleteConfirm:'Supprimer « {nome} » des programmes prêts ? Les programmes déjà attribués aux clients ne changent pas.',spDeleted:'Programme supprimé',spHiddenN:'Programmes supprimés : {n}',spRestore:'Restaurer',spSaveErr:'Non enregistré : vérifiez la connexion et réessayez.',spDestTitle:'À qui envoyer le programme ?',spDestMine:'Mes clients',spDestGym:'Clients de {nome}',spGymLoadErr:'Clients de la salle non chargés : vérifiez la connexion.',tutStep:'Étape {n} sur {t}',gymEnterMenu:'🏋️ Rejoindre une salle',gymEnterTitle:'Rejoindre une salle',gymEnterHint:'Saisissez le code d’invitation de 6 caractères donné par le gérant de la salle. Les salles où vous travaillez déjà restent.',gymEnterPh:'Ex. AB12CD',gymEnterGo:'Continuer',gymLeaveBtn:'Quitter cette salle',gymLeaveConfirm:'Quitter {nome} ? Vous ne verrez plus ses clients. Un nouveau code d’invitation sera nécessaire pour revenir.',gymLeftToast:'Vous avez quitté {nome}',gymLeftPartial:'Salle retirée de votre liste. Le gérant vous voit encore dans l’équipe jusqu’à ce qu’il vous retire.',gymSpacesTitle:'Vos salles',gymAddNew:'➕ Ajouter une nouvelle salle',spacePtLabel:'Espace coach',spaceKindPt:'Espace personnel',spaceKindGym:'Espace salle',spaceChange:'Changer',spaceSeparateHint:'Chaque espace a ses propres clients, programmes et tableau de bord.',spaceKindPtSub:'Espace personnel · vos clients',spaceKindGymSub:'Espace salle · clients de la salle',spaceDashGym:'Tableau de bord de la salle {nome}',spaceDashPt:'Votre espace personnel',tplShareHintAll:'Les autres coachs verront seulement le nom du programme, pas votre nom. N\'écrivez pas le nom du client : seuls les exercices, blocs et notes sont partagés.',notifNew:'Nouvelles',notifOld:'Déjà lues',notifMore:'Lire la suite',notifLess:'Fermer',notifReadAll:'Tout marquer comme lu',notifTagNew:'Nouveauté',notifTagImp:'Amélioration',notifTagWarn:'Avis',spMenu:'Programmes prêts',spTip:'Programmes prêts d’un coach (admin uniquement)',spIntro:'Programmes écrits à la main, prêts à attribuer à vos clients ou à télécharger comme fichier à importer.',spAssign:'Attribuer à des clients',spDownload:'Télécharger le fichier',spPreview:'Aperçu',spHide:'Fermer l’aperçu',spEmpty:'Aucun programme prêt.',spExercises:'{n} exercices',weekCheck:'Bilan',gpWeek4NoteA:'Consolidation : même plan, refaire les tests pour mesurer les progrès.',progW4A:'W4 — BILAN · Même plan et mêmes charges que la semaine précédente · Refaire les tests pour mesurer les progrès · {note}',weekDeload:'Décharge',
+    weekAdapt:'Adaptation',weekProgress:'Progression',weekPeak:'Pic',spDelete:'Supprimer',spDeleteConfirm:'Supprimer « {nome} » des programmes prêts ? Les programmes déjà attribués aux clients ne changent pas.',spDeleted:'Programme supprimé',spHiddenN:'Programmes supprimés : {n}',spRestore:'Restaurer',spSaveErr:'Non enregistré : vérifiez la connexion et réessayez.',spDestTitle:'À qui envoyer le programme ?',spDestMine:'Mes clients',spDestGym:'Clients de {nome}',spGymLoadErr:'Clients de la salle non chargés : vérifiez la connexion.',tutStep:'Étape {n} sur {t}',gymEnterMenu:'🏋️ Rejoindre une salle',gymEnterTitle:'Rejoindre une salle',gymEnterHint:'Saisissez le code d’invitation de 6 caractères donné par le gérant de la salle. Les salles où vous travaillez déjà restent.',gymEnterPh:'Ex. AB12CD',gymEnterGo:'Continuer',gymLeaveBtn:'Quitter cette salle',gymLeaveConfirm:'Quitter {nome} ? Vous ne verrez plus ses clients. Un nouveau code d’invitation sera nécessaire pour revenir.',gymLeftToast:'Vous avez quitté {nome}',gymLeftPartial:'Salle retirée de votre liste. Le gérant vous voit encore dans l’équipe jusqu’à ce qu’il vous retire.',gymSpacesTitle:'Vos salles',gymAddNew:'➕ Ajouter une nouvelle salle',spacePtLabel:'Espace coach',spaceKindPt:'Espace personnel',spaceKindGym:'Espace salle',spaceChange:'Changer',spaceSeparateHint:'Chaque espace a ses propres clients, programmes et tableau de bord.',spaceKindPtSub:'Espace personnel · vos clients',spaceKindGymSub:'Espace salle · clients de la salle',spaceDashGym:'Tableau de bord de la salle {nome}',spaceDashPt:'Votre espace personnel',tplShareHintAll:'Les autres coachs verront seulement le nom du programme, pas votre nom. N\'écrivez pas le nom du client : seuls les exercices, blocs et notes sont partagés.',notifNew:'Nouvelles',notifOld:'Déjà lues',notifMore:'Lire la suite',notifLess:'Fermer',notifReadAll:'Tout marquer comme lu',notifTagNew:'Nouveauté',notifTagImp:'Amélioration',notifTagWarn:'Avis',tsTitle:'Type de série',tsTip:'Type de série : pyramide, drop set, rest-pause…',tsNormale:'Normale',tsLegend:'Types de séries',ts_piramide:'Pyramide',ts_piramideInv:'Pyramide inversée',ts_drop:'Drop set',ts_restpause:'Rest-pause',ts_stripping:'Stripping',ts_negative:'Négatives',ts_v21:'21',ts_cluster:'Cluster',ts_cedimento:'Jusqu\'à l\'échec',tsd_piramide:'Plus de charge à chaque série, moins de répétitions.',tsd_piramideInv:'On commence lourd, puis moins de charge et plus de répétitions à chaque série.',tsd_drop:'Dernière série : enlevez 20-30 % du poids et continuez sans pause.',tsd_restpause:'Allez presque à l\'échec, reposez 15 secondes et faites d\'autres répétitions (2-3 fois).',tsd_stripping:'Dernière série : enlevez du poids plusieurs fois de suite, sans pause.',tsd_negative:'Descente lente, 3-5 secondes, à chaque répétition.',tsd_v21:'7 répétitions du bas à mi-course, 7 de mi-course en haut, 7 complètes.',tsd_cluster:'Divisez la série en mini-blocs de 2-3 répétitions avec 10-15 secondes de pause.',tsd_cedimento:'Continuez jusqu\'à la dernière répétition bien faite.',spMenu:'Programmes prêts',spTip:'Programmes prêts d’un coach (admin uniquement)',spIntro:'Programmes écrits à la main, prêts à attribuer à vos clients ou à télécharger comme fichier à importer.',spAssign:'Attribuer à des clients',spDownload:'Télécharger le fichier',spPreview:'Aperçu',spHide:'Fermer l’aperçu',spEmpty:'Aucun programme prêt.',spExercises:'{n} exercices',weekCheck:'Bilan',gpWeek4NoteA:'Consolidation : même plan, refaire les tests pour mesurer les progrès.',progW4A:'W4 — BILAN · Même plan et mêmes charges que la semaine précédente · Refaire les tests pour mesurer les progrès · {note}',weekDeload:'Décharge',
     lblWeek:'Semaine',
     // Generazione scheda
     generateWorkout:"⚡ Générer fiche d'entraînement",
@@ -5118,6 +5147,9 @@ function DoseControls({ex,T,onPatch,size}){
   const mode=modoDose(ex);
   const fs=size||13;
   const stop=function(e){e.stopPropagation();};
+  // Piramidi e 21: le ripetizioni sono una sequenza (si modifica accanto al tipo di serie).
+  const _ts=tipoSerieOf(ex);
+  if(_ts==='piramide'||_ts==='piramideInv'||_ts==='v21') return <span onClick={stop} style={{fontSize:fs,fontWeight:800,color:C.strong,border:'1px solid '+C.border2,borderRadius:6,padding:'2px 6px',whiteSpace:'nowrap'}}>{ripSerie(ex,T)}</span>;
   const opts=opzioniDose(mode);
   let cur=(ex.reps!=null&&ex.reps!=='')?+ex.reps:doseDefault(mode);
   const list=opts.indexOf(cur)===-1&&cur>0?opts.concat([cur]).sort(function(a,b){return a-b;}):opts;
@@ -5225,8 +5257,26 @@ function ParteBox({tipo,val,T,onSave}){
   </div>;
 }
 // Carico (testo libero) e nota del PT sotto il nome dell'esercizio.
+// Etichetta del tipo di serie: un tocco apre la lista; per le piramidi la sequenza si modifica a fianco.
+function TipoSerieCtrl({ex,T,onPatch}){
+  const t=tipoSerieOf(ex);
+  const inf=t?TIPI_SERIE[t]:null;
+  const stop=function(e){e.stopPropagation();};
+  const st=inf?{background:inf.bg,color:inf.col,border:'1px solid '+inf.col+'40'}:{background:'transparent',color:C.muted,border:'1px dashed '+C.border2};
+  return <span onClick={stop} style={{display:'inline-flex',alignItems:'center',gap:6}}>
+    <select value={t} onClick={stop} data-tip={(t&&descTipoSerie(t,T))||(T&&T.tsTip)||''} aria-label={(T&&T.tsTitle)||'Tipo di serie'}
+      onChange={function(e){const v=e.target.value;onPatch(v?{tipoSerie:v,schemaRip:TIPI_SERIE[v].schema?schemaPiramide(ex.serie,v==='piramideInv'):''}:{tipoSerie:'',schemaRip:''});}}
+      style={Object.assign({fontSize:10,fontWeight:800,letterSpacing:0.4,textTransform:'uppercase',borderRadius:10,padding:'2px 6px',cursor:'pointer',fontFamily:'inherit',appearance:'none',WebkitAppearance:'none'},st)}>
+      <option value="">{(T&&T.tsNormale)||'Normale'}</option>
+      {ORDINE_TIPI_SERIE.map(function(k){return <option key={k} value={k}>{(TIPI_SERIE[k].icon?TIPI_SERIE[k].icon+' ':'')+nomeTipoSerie(k,T)}</option>;})}
+    </select>
+    {inf&&inf.schema&&<TestoInline value={ripSerie(ex,T)} maxLength={30} inputWidth={90} placeholder="12-10-8-6" addLabel="12-10-8-6"
+      style={{fontWeight:800,color:inf.col}} onSave={function(v){const c=pulisciSchema(v);const n=c?c.split('-').filter(Boolean).length:0;onPatch(n>1?{schemaRip:c,serie:n}:{schemaRip:c});}}/>}
+  </span>;
+}
 function CaricoNota({ex,T,onPatch}){
   return <div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',marginTop:3}}>
+    <TipoSerieCtrl ex={ex} T={T} onPatch={onPatch}/>
     <span data-tip={(T&&T.tipCarico)||''} style={{display:'inline-flex'}}><TestoInline value={ex.peso?String(ex.peso):''} maxLength={30} inputWidth={120}
       placeholder={(T&&T.caricoPh)||'es. 20 kg, slitta + 20 kg'} addLabel={(T&&T.caricoAdd)||'+ carico'}
       style={ex.peso?{fontWeight:800,color:C.blue}:{}}
@@ -5794,7 +5844,7 @@ function buildSchedaAttuale(p,exercises,lang){
       rec:ex.rec?(ex.rec+'s'):'',
       nota:ex.nota||'',
       lato:!!ex.perLato
-    },bloccoSharePatch(scheda,ex,labels),animSharePatch(libEx)));
+    },bloccoSharePatch(scheda,ex,labels),animSharePatch(libEx),tipoSerieSharePatch(ex)));
   });
   var giorni=Object.keys(byDay).map(function(d){return Object.assign({nome:d,esercizi:byDay[d]},partiPerLink(scheda,keyDay[d]),regolePerLink(scheda));});
   return Object.assign({programma:scheda.nome||(scheda.split||'Programma'),giorni:giorni,updatedAt:Date.now()},regolePerLink(scheda));
@@ -5839,7 +5889,7 @@ function buildGiorniDaTutteLeSchede(p,exercises,lang){
       rec:ex.rec?(ex.rec+'s'):'',
       nota:ex.nota||'',
       lato:!!ex.perLato
-    },bloccoSharePatch(scheda,ex,labels),animSharePatch(libEx));
+    },bloccoSharePatch(scheda,ex,labels),animSharePatch(libEx),tipoSerieSharePatch(ex));
   }
   (p.schede||[]).forEach(function(scheda,idx){
     var inizio=giorni.length;
@@ -6104,6 +6154,8 @@ function PatientDetail({patient,exercises,T,onBack,onEdit,onDelete,onUpdate,onUp
         var recCol=ex.rec?fmtSec(ex.rec):'—';
         // Esercizio con unita' 'time' (toggle PT): suffisso 's' sui secondi.
         if(ex.repsMode==='time'||ex.repsMode==='dist'||ex.repsMode==='cal'||ex.perLato) ripCol=fmtDose(ex,T);
+        var _ts=tipoSerieOf(ex);
+        if(_ts==='piramide'||_ts==='piramideInv'||_ts==='v21') ripCol=ripSerie(ex,T);
         else if(isCardio){ripCol=String(ex.reps||'15').indexOf('min')!==-1?ex.reps:(ex.reps||'15')+' min';recCol='—';}
         else if(isCore&&String(ex.reps).indexOf('s')!==-1){ripCol=ex.reps;}
         var rowBg=ei%2===0?'#f8fafc':'#ffffff';
@@ -6123,6 +6175,7 @@ function PatientDetail({patient,exercises,T,onBack,onEdit,onDelete,onUpdate,onUp
         var _sub=[];
         if(gruppo) _sub.push(esc(gruppo));
         if(livello) _sub.push('<span class="lv-badge" style="background:'+livBg+';color:'+livClr+'">'+esc(livello)+'</span>');
+        if(_ts){var _ti=TIPI_SERIE[_ts];_sub.unshift('<span class="lv-badge" style="background:'+_ti.bg+';color:'+_ti.col+'">'+esc((_ti.icon?_ti.icon+' ':'')+nomeTipoSerie(_ts,T))+'</span>');}
         return blkHdr+'<tr class="'+rowClass+'" style="background:'+rowBg+'">'+
           '<td class="num-cell"'+_firstSt+'><div class="num-circle"'+_numSt+'>'+esc(String(_numeri[ei]||ei+1))+'</div></td>'+
           '<td class="ex-cell"><b>'+esc(nome)+'</b>'+(_sub.length?'<div class="ex-sub">'+_sub.join(' · ')+'</div>':'')+'</td>'+
@@ -6151,6 +6204,9 @@ function PatientDetail({patient,exercises,T,onBack,onEdit,onDelete,onUpdate,onUp
     const _rpRiga=function(tit,txt,cls){return txt?'<div class="rules-box '+cls+'"><b>'+esc(tit)+':</b> '+esc(txt).replace(/\n/g,' · ')+'</div>':'';};
     const regoleHtml=_rpRiga(T.regoleTitolo||'Regole',scheda.regole,'rules-reg')+_rpRiga(T.progrTitolo||'Progressione',scheda.progressione,'rules-prog');
     const noteHtml=scheda.note?'<div class="notes-box"><div class="notes-text">'+esc(scheda.note)+'</div></div>':'';
+    // Legenda dei tipi di serie usati nella scheda (sotto le tabelle).
+    const _tsUsati=ORDINE_TIPI_SERIE.filter(function(k){return (scheda.esercizi||[]).some(function(x){return tipoSerieOf(x)===k;});});
+    const tsLegendHtml=_tsUsati.length?'<div class="notes-box"><div class="notes-text"><b>'+esc(T.tsLegend||'Tipi di serie')+':</b> '+_tsUsati.map(function(k){var ti=TIPI_SERIE[k];return '<span style="color:'+ti.col+';font-weight:800">'+esc((ti.icon?ti.icon+' ':'')+nomeTipoSerie(k,T))+'</span>: '+esc(descTipoSerie(k,T));}).join(' · ')+'</div></div>':'';
     const headerMeta=(eta?T.pdfAge+': '+eta:'')+(p.sesso?' \u00B7 '+esc(p.sesso):'')+(p.obiettivo?' \u00B7 '+esc(p.obiettivo):'');
     const html='<!DOCTYPE html><html lang="it"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>'+esc(scheda.nome)+' \u2014 '+esc(p.nome)+' '+esc(p.cognome)+'</title>'+
       '<style>'+
@@ -6247,7 +6303,7 @@ function PatientDetail({patient,exercises,T,onBack,onEdit,onDelete,onUpdate,onUp
       '</div>'+
       /* Riepilogo composizione tolto dal PDF del cliente (resta nell'app per il PT). */
       regoleHtml+
-      tablesHtml+
+      tablesHtml+tsLegendHtml+
       noteHtml+
       '<div class="footer-line"></div>'+
       '<footer>'+
@@ -8056,7 +8112,7 @@ function SchedePronte({T,exercises,clients,onAssign,uid,gymId,gymNome,isGym}){
                       <div style={{fontSize:13,fontWeight:800,color:C.strong,marginBottom:6}}>{(g.nome||s.nome)+' · ~'+g.min+' min'}</div>
                       {es.map(function(e,i){return(<div key={i} style={{display:'flex',justifyContent:'space-between',gap:10,fontSize:13,padding:'5px 0',borderBottom:'1px solid '+C.border2}}>
                         <span style={{color:C.text}}>{nomeEs(e)}{e.blocco?<span style={{marginLeft:6,fontSize:11,fontWeight:700,color:C.muted}}>{nomeTipoBlocco((s.blocchi&&s.blocchi[e.blocco]&&s.blocchi[e.blocco].tipo)||'superset',_T)}</span>:null}</span>
-                        <span style={{color:C.muted,whiteSpace:'nowrap'}}>{(e.serie||'')+' × '+fmtDose(e,_T)}</span>
+                        <span style={{color:C.muted,whiteSpace:'nowrap'}}>{(e.serie||'')+' × '+ripSerie(e,_T)}</span>
                       </div>);})}
                     </div>);
                   })}

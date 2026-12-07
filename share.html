@@ -64,6 +64,9 @@ var fbDb=firebase.firestore();
   .day-chips{flex:1;display:flex;gap:6px;flex-wrap:wrap}
   .day-chip{padding:7px 12px;border-radius:10px;border:1px solid #d3d1c7;background:#fff;color:#5F5E5A;font:700 12px inherit;font-family:inherit;cursor:pointer}
   .day-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .ts-row{margin-top:5px}
+  .ts-tag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;padding:2px 8px;border-radius:10px}
+  .ts-how{font-size:12px;color:#475569;background:#f8fafc;border-left:3px solid #7c3aed;padding:6px 9px;border-radius:6px;margin-top:6px;line-height:1.4}
   /* Scheda attuale / schede precedenti */
   .sch-box{margin:14px 24px 0;padding:11px 14px;border-radius:12px;background:#ecfdf5;border:1px solid #a7f3d0}
   .sch-box .t{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#047857;text-transform:uppercase}
@@ -565,6 +568,19 @@ var fbDb=firebase.firestore();
     $('parteDopo').innerHTML=dopo;
   }
 
+  // Tipi di serie (stessi di index.html): etichetta, colore e spiegazione di una riga.
+  var TIPI_SERIE={
+    piramide:{n:'▲ Piramidale',c:'#6d28d9',bg:'#ede9fe',d:'Più carico a ogni serie, meno ripetizioni.'},
+    piramideInv:{n:'▼ Piramide inversa',c:'#6d28d9',bg:'#ede9fe',d:'Si parte pesanti, poi meno carico e più ripetizioni a ogni serie.'},
+    drop:{n:'Drop set',c:'#b91c1c',bg:'#fee2e2',d:'All\'ultima serie: togli il 20-30% del peso e continua senza pausa.'},
+    restpause:{n:'Rest-pause',c:'#b45309',bg:'#fef3c7',d:'Arriva quasi al cedimento, riposa 15 secondi e fai altre ripetizioni (2-3 volte).'},
+    stripping:{n:'Stripping',c:'#b91c1c',bg:'#fee2e2',d:'All\'ultima serie: togli peso più volte di fila, senza pausa.'},
+    negative:{n:'Negative',c:'#1d4ed8',bg:'#dbeafe',d:'Discesa lenta, 3-5 secondi, in ogni ripetizione.'},
+    v21:{n:'21',c:'#15803d',bg:'#dcfce7',d:'7 ripetizioni dal basso a metà, 7 da metà in alto, 7 complete.'},
+    cluster:{n:'Cluster',c:'#b45309',bg:'#fef3c7',d:'Dividi la serie in mini-blocchi di 2-3 ripetizioni con 10-15 secondi di pausa.'},
+    cedimento:{n:'A cedimento',c:'#b91c1c',bg:'#fee2e2',d:'Continua fino all\'ultima ripetizione fatta bene.'}
+  };
+  function ripPerSerie(e,i){if(e.schemaRip){var p=e.schemaRip.split('-');if(p[i])return p[i];}return null;}
   function renderExerciseBlock(e,ei){
     var st=stato.giorni[giornoAttivo].esercizi[ei];
     var totalSets=st.sets.length;
@@ -603,7 +619,11 @@ var fbDb=firebase.firestore();
     var carico=e.carico?' @ '+e.carico:'';
     var aDurata=e.blocco&&(e.blocco.tipo==='emom'||e.blocco.tipo==='amrap');
     var dose=fmtT(e.reps||'')+(e.lato?' per lato':'');
-    header.innerHTML='<div class="ex-header-left"><div class="ex-name"><span class="ex-num">'+esc(num)+'</span>'+esc(e.nome)+'</div><div class="ex-target">'+(aDurata?'':esc(String(e.serie||''))+' × ')+esc(dose)+esc(carico)+(e.rec?' · '+esc(fmtT(e.rec))+' rec':'')+'</div>'+(e.muscoli?'<div class="ex-muscles">'+esc(e.muscoli)+'</div>':'')+(e.nota?'<div class="ex-nota">'+esc(e.nota)+'</div>':'')+'</div><div class="ex-progress'+(allDone?' done':'')+'">'+doneSets+'/'+totalSets+'</div>';
+    var ts=TIPI_SERIE[e.tipoSerie]||null;
+    if(e.schemaRip) dose=e.schemaRip+(e.lato?' per lato':'');
+    else if(e.tipoSerie==='v21') dose='7+7+7';
+    var tsHtml=ts?'<div class="ts-row"><span class="ts-tag" style="background:'+ts.bg+';color:'+ts.c+'">'+esc(ts.n)+'</span></div><div class="ts-how" style="border-left-color:'+ts.c+'">'+esc(ts.d)+'</div>':'';
+    header.innerHTML='<div class="ex-header-left"><div class="ex-name"><span class="ex-num">'+esc(num)+'</span>'+esc(e.nome)+'</div><div class="ex-target">'+(aDurata?'':esc(String(e.serie||''))+' × ')+esc(dose)+esc(carico)+(e.rec?' · '+esc(fmtT(e.rec))+' rec':'')+'</div>'+tsHtml+(e.muscoli?'<div class="ex-muscles">'+esc(e.muscoli)+'</div>':'')+(e.nota?'<div class="ex-nota">'+esc(e.nota)+'</div>':'')+'</div><div class="ex-progress'+(allDone?' done':'')+'">'+doneSets+'/'+totalSets+'</div>';
     block.appendChild(header);
 
     // Animazione "Come si esegue" (anim-esercizi.js), dentro il blocco: updateProgress usa l'indice dei figli.
@@ -658,7 +678,7 @@ var fbDb=firebase.firestore();
     repsInput.type='number';
     repsInput.inputMode='numeric';
     repsInput.className='set-input'+(done?' done':'');
-    repsInput.placeholder=esc(String(e.reps||'reps'));
+    repsInput.placeholder=String(ripPerSerie(e,setIdx)||e.reps||'reps');
     repsInput.value=s.reps||'';
     repsInput.addEventListener('input',function(){s.reps=this.value;salvaStato();updateProgress(ei);});
     row.appendChild(repsInput);
@@ -787,7 +807,8 @@ var fbDb=firebase.firestore();
       g=g||{};
       return {nome:g.nome||'Allenamento',esercizi:(g.esercizi||[]).filter(function(e){return e;}).map(function(e){
         var b=(e.blocco&&typeof e.blocco==='object')?{id:String(e.blocco.id||''),label:String(e.blocco.label||''),tipo:TIPI_BLOCCO.indexOf(e.blocco.tipo)!==-1?e.blocco.tipo:'circuito',giri:+e.blocco.giri||1,recEx:+e.blocco.recEx||0,recGiri:+e.blocco.recGiri||0,durata:+e.blocco.durata||0,nota:typeof e.blocco.nota==='string'?e.blocco.nota:''}:null;
-        return {nome:e.nome||'Esercizio',muscoli:e.muscoli||'',serie:e.serie||1,reps:e.reps!=null?e.reps:'',carico:e.carico||'',rec:e.rec||'',nota:e.nota||'',lato:!!e.lato,blocco:b,anim:typeof e.anim==='string'?e.anim:''};
+        return {nome:e.nome||'Esercizio',muscoli:e.muscoli||'',serie:e.serie||1,reps:e.reps!=null?e.reps:'',carico:e.carico||'',rec:e.rec||'',nota:e.nota||'',lato:!!e.lato,blocco:b,anim:typeof e.anim==='string'?e.anim:'',
+          tipoSerie:TIPI_SERIE[e.tipoSerie]?e.tipoSerie:'',schemaRip:typeof e.schemaRip==='string'?e.schemaRip.replace(/[^0-9+\-]/g,'').slice(0,30):''};
       }),
         regole:typeof g.regole==='string'?g.regole:'',progressione:typeof g.progressione==='string'?g.progressione:'',
         riscaldamento:parteOk(g.riscaldamento),defaticamento:parteOk(g.defaticamento),
