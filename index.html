@@ -16067,7 +16067,7 @@ function AuthScreen({onProfileReady}){
   };
 
   const doLogin=async()=>{setErr('');setLoading(true);try{await fbAuth.signInWithEmailAndPassword(email,pw);if(typeof gtag!=='undefined')gtag('event','login',{method:'email'});}catch(e){setErr(errMap(e.code));}setLoading(false);};
-  const doRegister=async()=>{setErr('');if(pw!==pw2){setErr(T.authErrPwMatch);return;}setLoading(true);try{const c=await fbAuth.createUserWithEmailAndPassword(email,pw);if(typeof gtag!=='undefined')gtag('event','sign_up',{method:'email',account_type:signupMode});const baseProfile=Object.assign({email,displayName:'',nome:'',cognome:'',telefono:'',citta:'',plan:'trial',trialStart:Date.now(),createdAt:new Date().toISOString(),gdprConsent:true,gdprConsentDate:Date.now()},campoInvito(c.user.uid));let finalProfile;if(showGymSignup&&signupMode==='gym'){try{const r=await fbCreateGymForOwner(c.user.uid,baseProfile);finalProfile=r.profile;}catch(gErr){console.error('[gym] createGym error:',gErr);setErr(T.gymOnboardError||'Impossibile creare la palestra. Riprova.');setLoading(false);return;}}else{await fbSaveUserProfile(c.user.uid,baseProfile);finalProfile=baseProfile;}sendBrevoEmail(email,'',1);await c.user.sendEmailVerification();if(signupMode!=='gym'){const seeded=await seedDemoIfEmpty(c.user.uid);if(seeded)showToast(T.demoToast,'success',5000);}if(onProfileReady)onProfileReady(finalProfile);}catch(e){setErr(errMap(e.code));}setLoading(false);};
+  const doRegister=async()=>{setErr('');if(pw!==pw2){setErr(T.authErrPwMatch);return;}setLoading(true);try{const c=await fbAuth.createUserWithEmailAndPassword(email,pw);if(typeof gtag!=='undefined')gtag('event','sign_up',{method:'email',account_type:signupMode});if(typeof fbq==='function')fbq('track','CompleteRegistration',{content_name:'trial',status:signupMode});const baseProfile=Object.assign({email,displayName:'',nome:'',cognome:'',telefono:'',citta:'',plan:'trial',trialStart:Date.now(),createdAt:new Date().toISOString(),gdprConsent:true,gdprConsentDate:Date.now()},campoInvito(c.user.uid));let finalProfile;if(showGymSignup&&signupMode==='gym'){try{const r=await fbCreateGymForOwner(c.user.uid,baseProfile);finalProfile=r.profile;}catch(gErr){console.error('[gym] createGym error:',gErr);setErr(T.gymOnboardError||'Impossibile creare la palestra. Riprova.');setLoading(false);return;}}else{await fbSaveUserProfile(c.user.uid,baseProfile);finalProfile=baseProfile;}sendBrevoEmail(email,'',1);await c.user.sendEmailVerification();if(signupMode!=='gym'){const seeded=await seedDemoIfEmpty(c.user.uid);if(seeded)showToast(T.demoToast,'success',5000);}if(onProfileReady)onProfileReady(finalProfile);}catch(e){setErr(errMap(e.code));}setLoading(false);};
   const doGoogle=async()=>{
     setErr('');setLoading(true);
     try{
@@ -16087,7 +16087,7 @@ function AuthScreen({onProfileReady}){
           finalProfile=baseProfile;
         }
         sendBrevoEmail(user.email||'',finalProfile.nome,1);
-        if(typeof gtag!=='undefined')gtag('event','sign_up',{method:'google',account_type:signupMode});
+        if(typeof gtag!=='undefined')gtag('event','sign_up',{method:'google',account_type:signupMode});if(typeof fbq==='function')fbq('track','CompleteRegistration',{content_name:'trial',status:signupMode});
         if(signupMode!=='gym'){
           const seeded=await seedDemoIfEmpty(user.uid);
           if(seeded)showToast(T.demoToast,'success',5000);
