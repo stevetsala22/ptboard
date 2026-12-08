@@ -395,6 +395,15 @@ footer a:hover{color:var(--ink)}
 </script>
 <script src="/landing-i18n.js"></script>
 <script>
+// Clic sui bottoni che portano all'app (prova gratuita / accedi): evento "Lead" per Meta e "cta_click" per GA4.
+// fbq/gtag sono funzioni vuote finche' il visitatore non accetta i cookie (cookie-consent.js).
+document.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('a[href*="login=1"]');if(!a)return;
+  try{if(typeof fbq==='function')fbq('track','Lead');}catch(_){}
+  try{if(typeof gtag==='function')gtag('event','cta_click',{link_text:(a.textContent||'').trim().slice(0,40)});}catch(_){}
+},true);
+</script>
+<script>
 // Bordo della barra quando si scorre.
 (function(){var nb=document.getElementById('navbar');if(!nb)return;function f(){nb.classList.toggle('scrolled',window.scrollY>8);}window.addEventListener('scroll',f,{passive:true});f();})();
 </script>
