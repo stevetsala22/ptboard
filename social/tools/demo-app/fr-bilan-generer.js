@@ -5,6 +5,9 @@ const pop=async(btn,name)=>{const [w]=await Promise.all([p.context().waitForEven
 await p.locator("text=Créer un nouveau client avec le wizard guidé").first().click();await p.waitForTimeout(800);
 await inp(p,'Nom').fill('Durand');await inp(p,'Prénom').fill('Chloé');await inp(p,'Date de naissance').pressSequentially('14051992');
 await p.locator('xpath=//*[starts-with(normalize-space(text()),"Sexe")]/following::select[1]').first().selectOption({index:1});await p.mouse.move(5,5);await shot('a01');
+await p.locator('text=Mesures corporelles').first().click();await p.waitForTimeout(300);await inp(p,'Taille').fill('166');await inp(p,'Poids').fill('63');
+await p.locator('text=Style de vie').first().click();await p.waitForTimeout(300);
+{const sa=p.locator('xpath=//*[starts-with(normalize-space(text()),"Activité actuelle")]/following::select[1]').first();if(await sa.count()){console.log('ACT',await sa.locator('option').allInnerTexts());await sa.selectOption({index:4});}}
 await p.locator('text=Objectif et planification').first().click();await p.waitForTimeout(400);
 const sl=p.locator('xpath=//*[starts-with(normalize-space(text()),"Objectif principal")]/following::select[1]').first();await sl.selectOption({label:'Tonifier'});await sl.scrollIntoViewIfNeeded();await p.mouse.move(5,5);await shot('aobj');
 await next(p);await p.locator('text=Intermédiaire').first().click();await p.waitForTimeout(300);await shot('a02');await next(p);await next(p);
@@ -12,7 +15,7 @@ await inp(p,'Distance parcourue').fill('640');await inp(p,'RPE à la fin').fill(
 await inp(p,'Répétitions complétées').fill('19');await shot('a05');await next(p);
 await inp(p,'Répétitions').fill('16');await inp(p,'Secondes maintenues').fill('65');await inp(p,'Handgrip').fill('31');await p.mouse.move(5,5);await shot('a06');
 await next(p);await next(p);await next(p);await shot('a09');await next(p);await shot('a10');await pop(p.locator('button:has-text("Exporter PDF")').last(),'eval');
-await p.getByRole('button',{name:/Sauvegarder & ouvrir fiche/}).click();await p.waitForTimeout(2500);await p.mouse.move(5,5);await shot('a11');
+await p.getByRole('button',{name:/Sauvegarder & ouvrir fiche/}).click();await p.waitForTimeout(2500);await p.mouse.move(5,5);await shot('a11');await p.waitForTimeout(7000);
 await p.locator('button:has-text("Programme")').first().click();await p.waitForTimeout(500);await p.locator("text=Plans d'entraînement").first().click();await p.waitForTimeout(500);
 const g=p.locator('button:has-text("Générer fiche")').first();await g.scrollIntoViewIfNeeded();await p.mouse.move(5,5);await shot('a12');
 await g.click();await p.waitForTimeout(800);await p.mouse.move(5,5);await shot('a13');
