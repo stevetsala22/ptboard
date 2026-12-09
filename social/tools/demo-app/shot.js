@@ -2,8 +2,8 @@ const {chromium}=require('playwright');const fs=require('fs');
 const D=process.argv[2];
 module.exports.open=async function(seed,{w=430,h=932,dsf=2}={}){
   const b=await chromium.launch();
-  const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:dsf,locale:'it-IT'});
-  await ctx.addInitScript(s=>{window.__DEMO_STORE=s;try{localStorage.setItem('ptboard_uid','demoUid');localStorage.setItem('ptboard_cookies_consent','necessary');localStorage.setItem('ptb_tema','light');localStorage.setItem('ptboard_lang','it');}catch(e){}
+  const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:dsf,locale:(process.env.DLANG==='fr'?'fr-FR':'it-IT')});
+  await ctx.addInitScript(s=>{window.__DEMO_STORE=s;try{localStorage.setItem('ptboard_uid','demoUid');localStorage.setItem('ptboard_cookies_consent','necessary');localStorage.setItem('ptb_tema','light');localStorage.setItem('ptboard_lang',s.__lang||'it');}catch(e){}
     navigator.serviceWorker&&(navigator.serviceWorker.register=()=>Promise.resolve({}));},seed);
   const fake=fs.readFileSync(D+'/fakefb.js','utf8');
   await ctx.route(/gstatic\.com\/firebasejs/,r=>r.fulfill({contentType:'text/javascript',body:''}));
