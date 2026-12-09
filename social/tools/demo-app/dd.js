@@ -1,0 +1,1 @@
+module.exports=async(p,shot)=>{await p.locator('button:visible:has-text("Dashboard")').first().click();await p.waitForTimeout(1500);await p.mouse.move(700,500);await p.mouse.wheel(0,330);await p.waitForTimeout(1500);await p.mouse.move(640,795);await shot('F-dash2');};
