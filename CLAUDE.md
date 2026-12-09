@@ -17,7 +17,7 @@ anonima in `share.html` (link `/s/xxx`). Hosting GitHub Pages dal repo
 - **Firebase compat 10.7.0**, progetto `ptboard-1`. Firestore + Auth (Google login).
 - **Pagamenti**: Stripe tramite 4 Payment Links in `const PLANS` (`index.html:136-141`).
 - **Email transazionali**: Brevo, inviate tramite Cloudflare Worker `ptboard-webhook.ptboard-info.workers.dev` (endpoint `/send-email`). Il Worker vive in un repo separato (progetto Cloudflare dell'account `ptboard-info`): qui dentro c'è SOLO il client che chiama `WORKER_URL+'/send-email'` (`index.html:198-230`).
-- **PWA**: `sw.js` (cache `ptboard-v66`) + `manifest.json`.
+- **PWA**: `sw.js` (cache `ptboard-v67`) + `manifest.json`.
 - **Hosting**: GitHub Pages via `.nojekyll` + `CNAME`.
 
 ## ⚠️ REGOLE CRITICHE — non violare mai
@@ -47,7 +47,7 @@ anonima in `share.html` (link `/s/xxx`). Hosting GitHub Pages dal repo
 - `privacy.html`, `terms.html` — pagine legali.
 - `cookie-consent.js` — banner cookie e caricamento di Analytics/Pixel dopo il consenso.
 - `firestore.rules` — fonte di verità delle regole (poi copiata a mano in Console).
-- `sw.js` — service worker PWA (cache `ptboard-v66`).
+- `sw.js` — service worker PWA (cache `ptboard-v67`).
 - `manifest.json`, `icon192.png`, `icon512.png`, `favicon.*` — PWA assets.
 - `sitemap.xml`, `robots.txt`, `CNAME`, `.nojekyll` — hosting/SEO.
 - `og-image.jpg` — anteprima social di `landing.html` (1200×630). `dashboard.jpg`, `mobile.jpg` — vecchie anteprime, da tenere.
@@ -131,6 +131,8 @@ anonima in `share.html` (link `/s/xxx`). Hosting GitHub Pages dal repo
 - Esercizi: `ex.nome = {it, en, fr}`. Lookup via `exName(ex,lang)` (`index.html:3064`), fallback IT.
 - Muscoli: `MUSCOLI_TRANS` + `muscoliLocale(key,lang)` (4065–4096).
 - **Aggiungere un nuovo testo UI**: aprire tutti e 3 i blocchi (IT/EN/FR), aggiungere la stessa chiave in ciascuno. Nessun fallback automatico tra lingue: se manca in EN/FR, viene mostrato `undefined`.
+- Valori salvati in italiano nei dati (obiettivo, attivita', patologie 'Nessuna', farmaci 'Nessuno', stress, esperienza): mostrarli SEMPRE con `obLbl(ob,T)` / `valLbl(v,T)` (dopo `gT`, mappe `OB_KEY`/`VAL_KEY`), mai il valore grezzo. Il nome delle schede generate usa `obLbl` ("Full Body — Tonifier"). Punteggio di valutazione (`calcScore`, `calcScoreAnamnestico`): testi `sc*` IT/EN/FR. Muscoli nuovi: aggiungerli anche in `MUSCOLI_TRANS` en/fr.
+- Link cliente (`share.html`): testi in `TXT` {it,en,fr} + `t(k,vars)`, elementi statici con `data-t`. Lingua = `schedaAttuale.lingua` (scritta dall'app con `getLang()` accanto a `formato:LINK_FORMATO`), altrimenti lingua del telefono (link vecchi), altrimenti italiano. Ogni nuovo testo va aggiunto nelle 3 lingue di `TXT`.
 - Landing: IT inline in `landing.html`; EN/FR in `landing-i18n.js` (`TR[lang][key]`). In francese "coach sportif" al posto di "PT".
 
 ## Feature "Atleta" (stato)

@@ -199,7 +199,7 @@ var fbDb=firebase.firestore();
   <!-- Loading iniziale -->
   <div class="loading" id="loadingScreen">
     <div class="spinner"></div>
-    Caricamento scheda...
+    <span data-t="loading">Caricamento scheda...</span>
   </div>
 
   <!-- Contenuto principale (nascosto fino a load completo) -->
@@ -210,20 +210,20 @@ var fbDb=firebase.firestore();
     </header>
 
     <section class="head-info">
-      <div class="step-label">La tua scheda</div>
+      <div class="step-label" data-t="tuaScheda">La tua scheda</div>
       <div class="cliente-name" id="cliente">—</div>
-      <div class="pt-info"><span id="programma">—</span> · PT: <span id="pt-nome">—</span></div>
+      <div class="pt-info"><span id="programma">—</span> · <span data-t="pt">PT</span>: <span id="pt-nome">—</span></div>
     </section>
 
     <section id="schedaBox"></section>
 
     <section class="top-controls">
       <div class="ctrl-row">
-        <span class="ctrl-label">📅 Data seduta</span>
+        <span class="ctrl-label" data-t="dataSeduta">📅 Data seduta</span>
         <input type="date" class="ctrl-input" id="dataSeduta">
       </div>
       <div class="ctrl-row" id="daySelectWrap" style="display:none">
-        <span class="ctrl-label">📋 Giorno</span>
+        <span class="ctrl-label" data-t="giorno">📋 Giorno</span>
         <select class="ctrl-select" id="daySelect"></select>
         <div class="day-chips" id="dayChips" hidden></div>
       </div>
@@ -236,12 +236,12 @@ var fbDb=firebase.firestore();
     <section id="archivio"></section>
 
     <div class="save-area">
-      <button class="btn-save" id="btnSave">Salva seduta</button>
+      <button class="btn-save" id="btnSave" data-t="salva">Salva seduta</button>
     </div>
 
     <footer class="footer">
       <div class="footer-text">
-        <a href="/landing.html?utm_source=link_cliente" id="ptbFirma">Scheda creata con <b>PT Board</b> · crea le tue schede gratis</a>
+        <a href="/landing.html?utm_source=link_cliente" id="ptbFirma" data-t="firma">Scheda creata con <b>PT Board</b> · crea le tue schede gratis</a>
       </div>
     </footer>
   </div>
@@ -250,10 +250,10 @@ var fbDb=firebase.firestore();
 <!-- Rest timer floating (riusato sia per recupero che per esercizi a tempo) -->
 <div class="rest-timer" id="restTimer">
   <div>
-    <div class="rest-timer-label" id="restTimerLabel">Recupero</div>
+    <div class="rest-timer-label" id="restTimerLabel" data-t="recupero">Recupero</div>
     <div class="rest-timer-value" id="restTimerValue">90s</div>
   </div>
-  <button class="rest-timer-skip" id="restTimerSkip" type="button">Salta</button>
+  <button class="rest-timer-skip" id="restTimerSkip" type="button" data-t="salta">Salta</button>
 </div>
 
 <script>
@@ -266,6 +266,49 @@ var fbDb=firebase.firestore();
   var restTimerEnd=0;
   var restTimerOnEnd=null;
 
+  // ── LINGUA ── (lingua dell'app del coach in schedaAttuale.lingua; link vecchi: lingua del telefono)
+  var TXT={
+    it:{loading:'Caricamento scheda...',tuaScheda:'La tua scheda',pt:'PT',dataSeduta:'📅 Data seduta',giorno:'📋 Giorno',salva:'Salva seduta',firma:'Scheda creata con <b>PT Board</b> · crea le tue schede gratis',recupero:'Recupero',salta:'Salta',esercizio:'Esercizio',
+      superset:'Superset',circuito:'Circuito',emom:'EMOM',amrap:'AMRAP',hyrox:'Hyrox',finisher:'Finisher',giro:'giro',giri:'giri',
+      bEmom:'Ogni minuto parte una stazione: finita la stazione, recuperi fino all\'inizio del minuto successivo. Avanti così per {n} minuti.',bAmrap:'Più giri possibili in {n} minuti, a ritmo costante.',bHyrox:'Esegui le stazioni in sequenza senza pause programmate per {g}. Segna il tempo totale.',bFinisher:'Ultimo sforzo: dai il massimo{r}.',bFinisherRec:', {t} di recupero tra i giri',bSeq:'Esegui gli esercizi in sequenza{p}, poi {r}riparti dal primo.',bSeqPausa:' con {t} di pausa',bSeqNoPausa:' senza pausa',bSeqRec:'{t} di recupero e ',
+      hyRun:'In corso… vai senza pause',hyTot:'Tempo totale: {t}',hyStart:'Premi Avvia e segna il tempo totale',emDone:'Finito! Ottimo lavoro',emMin:'Minuto {m} di {n}',amDone:'Finito! Segna quanti giri hai fatto',amRun:'Più giri possibili, ritmo costante',inPausa:'In pausa',amStart:'Premi Avvia quando sei pronto',
+      pausa:'Pausa',finito:'Finito',riprendi:'Riprendi',avvia:'Avvia',azzera:'Azzera',tEmom:'Timer EMOM',tAmrap:'Timer AMRAP',tHyrox:'Cronometro',
+      mesi:['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'],g1:'1 giorno',gN:'{n} giorni',
+      attuale:'✅ Scheda attuale',dal:'Dal {d}',vecchia:'🕓 Scheda vecchia · non più in uso',tornaAttuale:'← Torna alla scheda attuale',soloConsultare:'Questa scheda è solo da consultare: le sedute si salvano sulla scheda attuale.',precedenti:'📁 Schede precedenti ({n})',aperta:'Aperta',apri:'Apri ›',
+      regole:'📌 Regole',progressione:'📈 Progressione',risc:'🔥 Riscaldamento',defat:'🧘 Defaticamento',principale:'Parte principale',perLato:' per lato',rec:'rec',chiudi:'Chiudi',comeSiEsegue:'▶ Come si esegue',esecuzione:'Esecuzione: {n}',posRif:'Posizione di riferimento · ',posPart:'Posizione di partenza e di arrivo · ',
+      reps:'reps',inserisci:'Inserisci peso o reps prima',completati:'✓ {n}s completati',aTempo:'A tempo: {n} secondi',rifai:'↻ Rifai',start:'▶ Start',salvataggio:'Salvataggio...',salvato:'✓ Salvato',sedutaSalvata:'Seduta salvata',errSalva:'Errore salvataggio, riprova',
+      linkNonValido:'Link non valido.',nonTrovata:'Scheda non trovata. Controlla il link.',nonAttivo:'Questo link non è più attivo. Contatta il tuo personal trainer.',vuota:'La scheda non contiene esercizi. Contatta il tuo personal trainer.',
+      ts:{piramide:['▲ Piramidale','Più carico a ogni serie, meno ripetizioni.'],piramideInv:['▼ Piramide inversa','Si parte pesanti, poi meno carico e più ripetizioni a ogni serie.'],drop:['Drop set','All\'ultima serie: togli il 20-30% del peso e continua senza pausa.'],restpause:['Rest-pause','Arriva quasi al cedimento, riposa 15 secondi e fai altre ripetizioni (2-3 volte).'],stripping:['Stripping','All\'ultima serie: togli peso più volte di fila, senza pausa.'],negative:['Negative','Discesa lenta, 3-5 secondi, in ogni ripetizione.'],v21:['21','7 ripetizioni dal basso a metà, 7 da metà in alto, 7 complete.'],cluster:['Cluster','Dividi la serie in mini-blocchi di 2-3 ripetizioni con 10-15 secondi di pausa.'],cedimento:['A cedimento','Continua fino all\'ultima ripetizione fatta bene.']}},
+    en:{loading:'Loading your plan...',tuaScheda:'Your workout plan',pt:'Coach',dataSeduta:'📅 Session date',giorno:'📋 Day',salva:'Save session',firma:'Plan created with <b>PT Board</b> · create your plans for free',recupero:'Rest',salta:'Skip',esercizio:'Exercise',
+      superset:'Superset',circuito:'Circuit',emom:'EMOM',amrap:'AMRAP',hyrox:'Hyrox',finisher:'Finisher',giro:'round',giri:'rounds',
+      bEmom:'Every minute a new station starts: when you finish it, rest until the next minute. Keep going for {n} minutes.',bAmrap:'As many rounds as possible in {n} minutes, at a steady pace.',bHyrox:'Do the stations in order with no planned rest for {g}. Note your total time.',bFinisher:'Last effort: give it everything{r}.',bFinisherRec:', {t} rest between rounds',bSeq:'Do the exercises in a row{p}, then {r}start again from the first.',bSeqPausa:' with {t} rest',bSeqNoPausa:' with no rest',bSeqRec:'rest {t} and ',
+      hyRun:'Running… keep going without breaks',hyTot:'Total time: {t}',hyStart:'Press Start and note your total time',emDone:'Done! Great work',emMin:'Minute {m} of {n}',amDone:'Done! Note how many rounds you did',amRun:'As many rounds as possible, steady pace',inPausa:'Paused',amStart:'Press Start when you are ready',
+      pausa:'Pause',finito:'Done',riprendi:'Resume',avvia:'Start',azzera:'Reset',tEmom:'EMOM timer',tAmrap:'AMRAP timer',tHyrox:'Stopwatch',
+      mesi:['January','February','March','April','May','June','July','August','September','October','November','December'],g1:'1 day',gN:'{n} days',
+      attuale:'✅ Current plan',dal:'From {d}',vecchia:'🕓 Old plan · no longer in use',tornaAttuale:'← Back to the current plan',soloConsultare:'This plan is for reference only: sessions are saved on the current plan.',precedenti:'📁 Previous plans ({n})',aperta:'Open',apri:'Open ›',
+      regole:'📌 Rules',progressione:'📈 Progression',risc:'🔥 Warm-up',defat:'🧘 Cool-down',principale:'Main part',perLato:' per side',rec:'rest',chiudi:'Close',comeSiEsegue:'▶ How to do it',esecuzione:'How to do: {n}',posRif:'Reference position · ',posPart:'Start and end position · ',
+      reps:'reps',inserisci:'Enter weight or reps first',completati:'✓ {n}s done',aTempo:'Timed: {n} seconds',rifai:'↻ Redo',start:'▶ Start',salvataggio:'Saving...',salvato:'✓ Saved',sedutaSalvata:'Session saved',errSalva:'Could not save, try again',
+      linkNonValido:'Invalid link.',nonTrovata:'Plan not found. Check the link.',nonAttivo:'This link is no longer active. Contact your coach.',vuota:'This plan has no exercises. Contact your coach.',
+      ts:{piramide:['▲ Pyramid','More weight each set, fewer reps.'],piramideInv:['▼ Reverse pyramid','Start heavy, then less weight and more reps each set.'],drop:['Drop set','On the last set: remove 20-30% of the weight and keep going without rest.'],restpause:['Rest-pause','Go close to failure, rest 15 seconds and do a few more reps (2-3 times).'],stripping:['Stripping','On the last set: remove weight several times in a row, without rest.'],negative:['Negatives','Slow lowering, 3-5 seconds, on every rep.'],v21:['21s','7 reps bottom to middle, 7 middle to top, 7 full.'],cluster:['Cluster','Split the set into mini-blocks of 2-3 reps with 10-15 seconds of rest.'],cedimento:['To failure','Keep going until the last rep done with good form.']}},
+    fr:{loading:'Chargement du programme...',tuaScheda:'Ton programme',pt:'Coach ',dataSeduta:'📅 Date de la séance',giorno:'📋 Jour',salva:'Enregistrer la séance',firma:'Programme créé avec <b>PT Board</b> · crée tes programmes gratuitement',recupero:'Récupération',salta:'Passer',esercizio:'Exercice',
+      superset:'Superset',circuito:'Circuit',emom:'EMOM',amrap:'AMRAP',hyrox:'Hyrox',finisher:'Finisher',giro:'tour',giri:'tours',
+      bEmom:'Chaque minute, une station démarre : une fois finie, récupère jusqu\'au début de la minute suivante. Continue ainsi pendant {n} minutes.',bAmrap:'Le plus de tours possible en {n} minutes, à rythme constant.',bHyrox:'Enchaîne les stations sans pause prévue pendant {g}. Note le temps total.',bFinisher:'Dernier effort : donne tout{r}.',bFinisherRec:', {t} de récupération entre les tours',bSeq:'Enchaîne les exercices{p}, puis {r}reprends au premier.',bSeqPausa:' avec {t} de pause',bSeqNoPausa:' sans pause',bSeqRec:'{t} de récupération et ',
+      hyRun:'En cours… continue sans pause',hyTot:'Temps total : {t}',hyStart:'Appuie sur Démarrer et note le temps total',emDone:'Terminé ! Excellent travail',emMin:'Minute {m} sur {n}',amDone:'Terminé ! Note combien de tours tu as faits',amRun:'Le plus de tours possible, rythme constant',inPausa:'En pause',amStart:'Appuie sur Démarrer quand tu es prêt',
+      pausa:'Pause',finito:'Terminé',riprendi:'Reprendre',avvia:'Démarrer',azzera:'Remettre à zéro',tEmom:'Minuteur EMOM',tAmrap:'Minuteur AMRAP',tHyrox:'Chronomètre',
+      mesi:['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],g1:'1 jour',gN:'{n} jours',
+      attuale:'✅ Programme actuel',dal:'Depuis le {d}',vecchia:'🕓 Ancien programme · plus utilisé',tornaAttuale:'← Revenir au programme actuel',soloConsultare:'Ce programme est seulement à consulter : les séances s\'enregistrent sur le programme actuel.',precedenti:'📁 Programmes précédents ({n})',aperta:'Ouvert',apri:'Ouvrir ›',
+      regole:'📌 Règles',progressione:'📈 Progression',risc:'🔥 Échauffement',defat:'🧘 Retour au calme',principale:'Partie principale',perLato:' par côté',rec:'récup',chiudi:'Fermer',comeSiEsegue:'▶ Comment le faire',esecuzione:'Exécution : {n}',posRif:'Position de référence · ',posPart:'Position de départ et d\'arrivée · ',
+      reps:'rép.',inserisci:'Saisis d\'abord le poids ou les répétitions',completati:'✓ {n}s faites',aTempo:'En temps : {n} secondes',rifai:'↻ Refaire',start:'▶ Démarrer',salvataggio:'Enregistrement...',salvato:'✓ Enregistré',sedutaSalvata:'Séance enregistrée',errSalva:'Erreur d\'enregistrement, réessaie',
+      linkNonValido:'Lien non valide.',nonTrovata:'Programme introuvable. Vérifie le lien.',nonAttivo:'Ce lien n\'est plus actif. Contacte ton coach.',vuota:'Ce programme ne contient pas d\'exercices. Contacte ton coach.',
+      ts:{piramide:['▲ Pyramide','Plus de charge à chaque série, moins de répétitions.'],piramideInv:['▼ Pyramide inversée','On commence lourd, puis moins de charge et plus de répétitions à chaque série.'],drop:['Drop set','À la dernière série : retire 20-30 % du poids et continue sans pause.'],restpause:['Rest-pause','Va presque jusqu\'à l\'échec, repose-toi 15 secondes et refais quelques répétitions (2-3 fois).'],stripping:['Stripping','À la dernière série : retire du poids plusieurs fois de suite, sans pause.'],negative:['Négatives','Descente lente, 3-5 secondes, à chaque répétition.'],v21:['21','7 répétitions du bas au milieu, 7 du milieu en haut, 7 complètes.'],cluster:['Cluster','Divise la série en mini-blocs de 2-3 répétitions avec 10-15 secondes de pause.'],cedimento:['Jusqu\'à l\'échec','Continue jusqu\'à la dernière répétition bien faite.']}}
+  };
+  var LANG=(function(){var l=String(navigator.language||'it').slice(0,2).toLowerCase();return TXT[l]?l:'it';})();
+  function t(k,v){var x=(TXT[LANG]&&TXT[LANG][k]!=null)?TXT[LANG][k]:TXT.it[k];if(v&&typeof x==='string')Object.keys(v).forEach(function(n){x=x.split('{'+n+'}').join(v[n]);});return x;}
+  function setLang(l){if(TXT[l])LANG=l;document.documentElement.lang=LANG;document.title='PT Board — '+t('tuaScheda');
+    document.querySelectorAll('[data-t]').forEach(function(el){var k=el.getAttribute('data-t');if(k==='firma')el.innerHTML=t(k);else el.textContent=t(k);});}
+  var T_=function(k,v){return t(k,v);};
+  function giriTxt(g){return g+' '+(g===1?t('giro'):t('giri'));}
+
   // ── HELPERS ──
   function $(id){return document.getElementById(id);}
   // Tempi: i dati arrivano come "45s"/"90s"; si mostrano "45s", "1min 30s", "2min" (come nell'app).
@@ -274,16 +317,16 @@ var fbDb=firebase.firestore();
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   var TIPI_BLOCCO=['superset','circuito','emom','amrap','hyrox','finisher'];
   function bannerTitolo(b){
-    var nome={superset:'Superset',circuito:'Circuito',emom:'EMOM',amrap:'AMRAP',hyrox:'Hyrox',finisher:'Finisher'}[b.tipo]||'Circuito';
-    var dopo=(b.tipo==='emom'||b.tipo==='amrap')?(b.durata||12)+' min':b.giri+(b.giri===1?' giro':' giri');
+    var nome=TIPI_BLOCCO.indexOf(b.tipo)!==-1?t(b.tipo):t('circuito');
+    var dopo=(b.tipo==='emom'||b.tipo==='amrap')?(b.durata||12)+' min':giriTxt(b.giri);
     return nome+' '+b.label+' · '+dopo;
   }
   function bannerTesto(b){
-    if(b.tipo==='emom') return 'Ogni minuto parte una stazione: finita la stazione, recuperi fino all\'inizio del minuto successivo. Avanti così per '+(b.durata||12)+' minuti.';
-    if(b.tipo==='amrap') return 'Più giri possibili in '+(b.durata||12)+' minuti, a ritmo costante.';
-    if(b.tipo==='hyrox') return 'Esegui le stazioni in sequenza senza pause programmate per '+b.giri+(b.giri===1?' giro':' giri')+'. Segna il tempo totale.';
-    if(b.tipo==='finisher') return 'Ultimo sforzo: dai il massimo'+(b.recGiri?', '+fmtSec(b.recGiri)+' di recupero tra i giri':'')+'.';
-    return 'Esegui gli esercizi in sequenza'+(b.recEx?' con '+fmtSec(b.recEx)+' di pausa':' senza pausa')+', poi '+(b.recGiri?fmtSec(b.recGiri)+' di recupero e ':'')+'riparti dal primo.';
+    if(b.tipo==='emom') return t('bEmom',{n:b.durata||12});
+    if(b.tipo==='amrap') return t('bAmrap',{n:b.durata||12});
+    if(b.tipo==='hyrox') return t('bHyrox',{g:giriTxt(b.giri)});
+    if(b.tipo==='finisher') return t('bFinisher',{r:b.recGiri?t('bFinisherRec',{t:fmtSec(b.recGiri)}):''});
+    return t('bSeq',{p:b.recEx?t('bSeqPausa',{t:fmtSec(b.recEx)}):t('bSeqNoPausa'),r:b.recGiri?t('bSeqRec',{t:fmtSec(b.recGiri)}):''});
   }
   function isTimed(reps){return /s|sec|:/i.test(String(reps));}
   function secFromReps(reps){var s=String(reps);var mm=s.match(/(\d+):(\d+)/);if(mm)return (+mm[1])*60+(+mm[2]);var m=s.match(/(\d+)/);return m?+m[1]:30;}
@@ -362,23 +405,23 @@ var fbDb=firebase.firestore();
     var t=tState(k),sec=tElapsed(t)/1000,val='',sub='';
     if(tipo==='hyrox'){
       val=mmss(Math.floor(sec));
-      sub=t.start?'In corso… vai senza pause':(sec>0?'Tempo totale: '+mmss(Math.floor(sec)):'Premi Avvia e segna il tempo totale');
+      sub=t.start?T_('hyRun'):(sec>0?T_('hyTot',{t:mmss(Math.floor(sec))}):T_('hyStart'));
     }else{
       if(sec>=dur&&!t.done){t.done=true;t.acc=dur*1000;t.start=null;sec=dur;beep(true);}
       if(tipo==='emom'){
         var min=Math.min(Math.floor(sec/60)+1,durMin);
         if(t.start&&min!==t.lastMin){if(t.lastMin)beep(false);t.lastMin=min;}
         val=t.done?'00:00':mmss(60-(sec%60));
-        sub=t.done?'Finito! Ottimo lavoro':('Minuto '+min+' di '+durMin+(st.length?' · '+st[(min-1)%st.length]:''));
+        sub=t.done?T_('emDone'):(T_('emMin',{m:min,n:durMin})+(st.length?' · '+st[(min-1)%st.length]:''));
       }else{
         val=mmss(dur-sec);
-        sub=t.done?'Finito! Segna quanti giri hai fatto':(t.start?'Più giri possibili, ritmo costante':(sec>0?'In pausa':'Premi Avvia quando sei pronto'));
+        sub=t.done?T_('amDone'):(t.start?T_('amRun'):(sec>0?T_('inPausa'):T_('amStart')));
       }
     }
     el.querySelector('.bt-val').textContent=val;
     el.querySelector('.bt-sub').textContent=sub;
     var go=el.querySelector('.bt-go');
-    go.textContent=t.start?'Pausa':(t.done?'Finito':(sec>0?'Riprendi':'Avvia'));
+    go.textContent=t.start?T_('pausa'):(t.done?T_('finito'):(sec>0?T_('riprendi'):T_('avvia')));
     go.disabled=!!t.done;
   }
   function creaTimer(b,stazioni){
@@ -386,9 +429,9 @@ var fbDb=firebase.firestore();
     var el=document.createElement('div');
     el.className='blk-timer';
     el.setAttribute('data-k',k);el.setAttribute('data-tipo',b.tipo);el.setAttribute('data-dur',String(b.durata||12));el.setAttribute('data-st',JSON.stringify(stazioni));
-    var lbl={emom:'Timer EMOM',amrap:'Timer AMRAP',hyrox:'Cronometro'}[b.tipo];
+    var lbl={emom:t('tEmom'),amrap:t('tAmrap'),hyrox:t('tHyrox')}[b.tipo];
     el.innerHTML='<div><div class="bt-lbl">'+lbl+'</div><div class="bt-val">00:00</div><div class="bt-sub"></div></div>'+
-      '<div class="bt-btns"><button type="button" class="bt-go">Avvia</button><button type="button" class="bt-reset">Azzera</button></div>';
+      '<div class="bt-btns"><button type="button" class="bt-go">'+t('avvia')+'</button><button type="button" class="bt-reset">'+t('azzera')+'</button></div>';
     el.querySelector('.bt-go').addEventListener('click',function(ev){
       ev.stopPropagation();var t=tState(k);if(t.done)return;
       if(t.start){t.acc+=Date.now()-t.start;t.start=null;}
@@ -409,7 +452,7 @@ var fbDb=firebase.firestore();
     restTimerOnEnd=onEnd||null;
     var el=$('restTimer');
     var val=$('restTimerValue');
-    $('restTimerLabel').textContent=label||'Recupero';
+    $('restTimerLabel').textContent=label||t('recupero');
     restTimerEnd=Date.now()+seconds*1000;
     el.classList.add('show');
     function tick(){
@@ -432,7 +475,7 @@ var fbDb=firebase.firestore();
   }
   $('restTimerSkip').addEventListener('click',function(){
     // Se è esercizio a tempo, lo "completa" come fatto. Se è recupero, salta.
-    var wasTimed=$('restTimerLabel').textContent.toLowerCase().indexOf('esercizio')!==-1;
+    var wasTimed=$('restTimerLabel').textContent===t('esercizio');
     if(wasTimed&&restTimerOnEnd){var cb=restTimerOnEnd;restTimerOnEnd=null;stopRestTimer(true);cb();}
     else stopRestTimer();
   });
@@ -440,7 +483,7 @@ var fbDb=firebase.firestore();
   // ── SCHEDA ATTUALE / SCHEDE PRECEDENTI ──
   // GRUPPI: una voce per scheda {i, nome, data, ts, attuale, giorni:[indici]}; null = link vecchio senza info.
   var GRUPPI=null,archivioAperto=false;
-  var MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+  function MESI_(){return t('mesi');}
   function calcolaGruppi(){
     var map={},ord=[];
     SCHEDA.giorni.forEach(function(g,gi){
@@ -458,8 +501,8 @@ var fbDb=firebase.firestore();
   function dataDa(s){var m;s=String(s||'');if((m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/)))return new Date(+m[3],+m[2]-1,+m[1]);if((m=s.match(/^(\d{4})-(\d{2})-(\d{2})/)))return new Date(+m[1],+m[2]-1,+m[3]);return null;}
   function dtGruppo(x){var d=dataDa(x.data);if(d&&!isNaN(d))return d;return x.ts?new Date(x.ts):null;}
   function cap(t){return t.charAt(0).toUpperCase()+t.slice(1);}
-  function meseAnno(d){return MESI[d.getMonth()]+' '+d.getFullYear();}
-  function nGiorni(x){return x.giorni.length===1?'1 giorno':x.giorni.length+' giorni';}
+  function meseAnno(d){return MESI_()[d.getMonth()]+' '+d.getFullYear();}
+  function nGiorni(x){return x.giorni.length===1?t('g1'):t('gN',{n:x.giorni.length});}
   // Vecchie: dalla piu' recente alla piu' vecchia. Periodo = dalla sua data alla data della scheda successiva.
   function vecchie(){
     return GRUPPI.filter(function(x){return !x.attuale;}).sort(function(a,b){var da=dtGruppo(a),db=dtGruppo(b);return ((db?db.getTime():0)-(da?da.getTime():0))||(b.i-a.i);});
@@ -470,7 +513,7 @@ var fbDb=firebase.firestore();
     GRUPPI.forEach(function(y){var dy=dtGruppo(y);if(y!==x&&dy&&dy>d&&(!dopo||dy<dopo))dopo=dy;});
     if(dopo){dopo=new Date(dopo.getTime()-86400000);if(dopo<d)dopo=d;}
     if(!dopo||(dopo.getMonth()===d.getMonth()&&dopo.getFullYear()===d.getFullYear()))return cap(meseAnno(d));
-    if(dopo.getFullYear()===d.getFullYear())return cap(MESI[d.getMonth()])+' – '+meseAnno(dopo);
+    if(dopo.getFullYear()===d.getFullYear())return cap(MESI_()[d.getMonth()])+' – '+meseAnno(dopo);
     return cap(meseAnno(d))+' – '+meseAnno(dopo);
   }
   function renderSchede(gruppo){
@@ -479,22 +522,22 @@ var fbDb=firebase.firestore();
     var d=dtGruppo(gruppo);
     if(gruppo.attuale){
       main.classList.remove('vecchia');
-      box.innerHTML='<div class="sch-box"><div class="t">✅ Scheda attuale</div><div class="n">'+esc(gruppo.nome)+'</div><div class="d">'+(d?'Dal '+d.getDate()+' '+meseAnno(d)+' · ':'')+nGiorni(gruppo)+'</div></div>';
+      box.innerHTML='<div class="sch-box"><div class="t">'+t('attuale')+'</div><div class="n">'+esc(gruppo.nome)+'</div><div class="d">'+(d?t('dal',{d:d.getDate()+' '+meseAnno(d)})+' · ':'')+nGiorni(gruppo)+'</div></div>';
       note.innerHTML='';
     }else{
       main.classList.add('vecchia');
       var per=periodo(gruppo);
-      box.innerHTML='<div class="sch-box old"><div class="t">🕓 Scheda vecchia · non più in uso</div><div class="n">'+esc(gruppo.nome)+'</div>'+(per?'<div class="d">'+esc(per)+'</div>':'')+'<button type="button" class="sch-back" data-attuale="1">← Torna alla scheda attuale</button></div>';
-      note.innerHTML='<p class="old-note">Questa scheda è solo da consultare: le sedute si salvano sulla scheda attuale.</p>';
+      box.innerHTML='<div class="sch-box old"><div class="t">'+t('vecchia')+'</div><div class="n">'+esc(gruppo.nome)+'</div>'+(per?'<div class="d">'+esc(per)+'</div>':'')+'<button type="button" class="sch-back" data-attuale="1">'+t('tornaAttuale')+'</button></div>';
+      note.innerHTML='<p class="old-note">'+t('soloConsultare')+'</p>';
     }
     var lista=vecchie();
     if(!lista.length){arch.innerHTML='';return;}
-    var h='<div class="archivio'+(archivioAperto?' open':'')+'"><button type="button" class="arch-head" data-arch="1">📁 Schede precedenti ('+lista.length+')<span>'+(archivioAperto?'▴':'▾')+'</span></button>';
+    var h='<div class="archivio'+(archivioAperto?' open':'')+'"><button type="button" class="arch-head" data-arch="1">'+t('precedenti',{n:lista.length})+'<span>'+(archivioAperto?'▴':'▾')+'</span></button>';
     if(archivioAperto){
       lista.forEach(function(x){
         var per=periodo(x);
         var on=x===gruppo;
-        h+='<button type="button" class="arch-row" data-gruppo="'+x.i+'"><span><b>'+esc(x.nome)+'</b><small>'+(per?esc(per)+' · ':'')+nGiorni(x)+'</small></span><span class="go">'+(on?'Aperta':'Apri ›')+'</span></button>';
+        h+='<button type="button" class="arch-row" data-gruppo="'+x.i+'"><span><b>'+esc(x.nome)+'</b><small>'+(per?esc(per)+' · ':'')+nGiorni(x)+'</small></span><span class="go">'+(on?t('aperta'):t('apri'))+'</span></button>';
       });
     }
     arch.innerHTML=h+'</div>';
@@ -558,12 +601,12 @@ var fbDb=firebase.firestore();
   function testoRighe(t){return esc(t).replace(/\n/g,'<br>');}
   function renderParti(g){
     var prima='',dopo='';
-    if(g.regole) prima+='<div class="rp-box"><div class="rp-tit">📌 Regole</div>'+testoRighe(g.regole)+'</div>';
-    if(g.progressione) prima+='<div class="rp-box prog"><div class="rp-tit">📈 Progressione</div>'+testoRighe(g.progressione)+'</div>';
+    if(g.regole) prima+='<div class="rp-box"><div class="rp-tit">'+t('regole')+'</div>'+testoRighe(g.regole)+'</div>';
+    if(g.progressione) prima+='<div class="rp-box prog"><div class="rp-tit">'+t('progressione')+'</div>'+testoRighe(g.progressione)+'</div>';
     var r=g.riscaldamento,d=g.defaticamento;
-    if(r) prima+='<div class="parte-lbl">🔥 Riscaldamento'+(r.min?' · '+r.min+' min':'')+'</div>'+(r.testo?'<div class="parte-box">'+testoRighe(r.testo)+'</div>':'');
-    if(r||d) prima+='<div class="parte-lbl" style="margin-top:14px">Parte principale</div>';
-    if(d) dopo+='<div class="parte-lbl">🧘 Defaticamento'+(d.min?' · '+d.min+' min':'')+'</div>'+(d.testo?'<div class="parte-box defat">'+testoRighe(d.testo)+'</div>':'');
+    if(r) prima+='<div class="parte-lbl">'+t('risc')+(r.min?' · '+r.min+' min':'')+'</div>'+(r.testo?'<div class="parte-box">'+testoRighe(r.testo)+'</div>':'');
+    if(r||d) prima+='<div class="parte-lbl" style="margin-top:14px">'+t('principale')+'</div>';
+    if(d) dopo+='<div class="parte-lbl">'+t('defat')+(d.min?' · '+d.min+' min':'')+'</div>'+(d.testo?'<div class="parte-box defat">'+testoRighe(d.testo)+'</div>':'');
     $('partePrima').innerHTML=prima;
     $('parteDopo').innerHTML=dopo;
   }
@@ -618,12 +661,12 @@ var fbDb=firebase.firestore();
     header.className='ex-header';
     var carico=e.carico?' @ '+e.carico:'';
     var aDurata=e.blocco&&(e.blocco.tipo==='emom'||e.blocco.tipo==='amrap');
-    var dose=fmtT(e.reps||'')+(e.lato?' per lato':'');
+    var dose=fmtT(e.reps||'')+(e.lato?t('perLato'):'');
     var ts=TIPI_SERIE[e.tipoSerie]||null;
-    if(e.schemaRip) dose=e.schemaRip+(e.lato?' per lato':'');
+    if(e.schemaRip) dose=e.schemaRip+(e.lato?t('perLato'):'');
     else if(e.tipoSerie==='v21') dose='7+7+7';
-    var tsHtml=ts?'<div class="ts-row"><span class="ts-tag" style="background:'+ts.bg+';color:'+ts.c+'">'+esc(ts.n)+'</span></div><div class="ts-how" style="border-left-color:'+ts.c+'">'+esc(ts.d)+'</div>':'';
-    header.innerHTML='<div class="ex-header-left"><div class="ex-name"><span class="ex-num">'+esc(num)+'</span>'+esc(e.nome)+'</div><div class="ex-target">'+(aDurata?'':esc(String(e.serie||''))+' × ')+esc(dose)+esc(carico)+(e.rec?' · '+esc(fmtT(e.rec))+' rec':'')+'</div>'+tsHtml+(e.muscoli?'<div class="ex-muscles">'+esc(e.muscoli)+'</div>':'')+(e.nota?'<div class="ex-nota">'+esc(e.nota)+'</div>':'')+'</div><div class="ex-progress'+(allDone?' done':'')+'">'+doneSets+'/'+totalSets+'</div>';
+    var tsHtml=ts?'<div class="ts-row"><span class="ts-tag" style="background:'+ts.bg+';color:'+ts.c+'">'+esc(t('ts')[e.tipoSerie][0])+'</span></div><div class="ts-how" style="border-left-color:'+ts.c+'">'+esc(t('ts')[e.tipoSerie][1])+'</div>':'';
+    header.innerHTML='<div class="ex-header-left"><div class="ex-name"><span class="ex-num">'+esc(num)+'</span>'+esc(e.nome)+'</div><div class="ex-target">'+(aDurata?'':esc(String(e.serie||''))+' × ')+esc(dose)+esc(carico)+(e.rec?' · '+esc(fmtT(e.rec))+' '+t('rec'):'')+'</div>'+tsHtml+(e.muscoli?'<div class="ex-muscles">'+esc(e.muscoli)+'</div>':'')+(e.nota?'<div class="ex-nota">'+esc(e.nota)+'</div>':'')+'</div><div class="ex-progress'+(allDone?' done':'')+'">'+doneSets+'/'+totalSets+'</div>';
     block.appendChild(header);
 
     // Animazione "Come si esegue" (anim-esercizi.js), dentro il blocco: updateProgress usa l'indice dei figli.
@@ -633,8 +676,8 @@ var fbDb=firebase.firestore();
       var box=document.createElement('div');box.className='anim-box';box.hidden=true;
       var handle=null;
       var open=function(v){
-        animAperte[key]=v;box.hidden=!v;btn.textContent=v?'Chiudi':'\u25B6 Come si esegue';btn.setAttribute('aria-expanded',String(v));
-        if(v&&!handle){handle=PTAnim.mount(box,e.anim,{label:'Esecuzione: '+e.nome});var cap=document.createElement('div');cap.className='anim-cap';var cr=PTAnim.CREDIT||{text:'Exercise data by RepDB (repdb.co)',url:'https://repdb.co'};cap.innerHTML=(PTAnim.FRAMES&&PTAnim.FRAMES[e.anim]===1?'Posizione di riferimento · ':'Posizione di partenza e di arrivo · ')+'<a href="'+cr.url+'" target="_blank" rel="noopener nofollow">'+esc(cr.text)+'</a>';box.appendChild(cap);}
+        animAperte[key]=v;box.hidden=!v;btn.textContent=v?t('chiudi'):t('comeSiEsegue');btn.setAttribute('aria-expanded',String(v));
+        if(v&&!handle){handle=PTAnim.mount(box,e.anim,{label:t('esecuzione',{n:e.nome})});var cap=document.createElement('div');cap.className='anim-cap';var cr=PTAnim.CREDIT||{text:'Exercise data by RepDB (repdb.co)',url:'https://repdb.co'};cap.innerHTML=(PTAnim.FRAMES&&PTAnim.FRAMES[e.anim]===1?t('posRif'):t('posPart'))+'<a href="'+cr.url+'" target="_blank" rel="noopener nofollow">'+esc(cr.text)+'</a>';box.appendChild(cap);}
         if(!v&&handle){handle.destroy();handle=null;box.innerHTML='';}
       };
       btn.addEventListener('click',function(){open(!animAperte[key]);});
@@ -678,7 +721,7 @@ var fbDb=firebase.firestore();
     repsInput.type='number';
     repsInput.inputMode='numeric';
     repsInput.className='set-input'+(done?' done':'');
-    repsInput.placeholder=String(ripPerSerie(e,setIdx)||e.reps||'reps');
+    repsInput.placeholder=String(ripPerSerie(e,setIdx)||e.reps||t('reps'));
     repsInput.value=s.reps||'';
     repsInput.addEventListener('input',function(){s.reps=this.value;salvaStato();updateProgress(ei);});
     row.appendChild(repsInput);
@@ -701,11 +744,11 @@ var fbDb=firebase.firestore();
     check.className='set-check'+(done?' done':'');
     check.textContent='✓';
     check.addEventListener('click',function(){
-      if(!s.kg&&!s.reps){showToast('Inserisci peso o reps prima','err');return;}
+      if(!s.kg&&!s.reps){showToast(t('inserisci'),'err');return;}
       // Marca come fatto, parte timer recupero
       salvaStato();
       var recSec=secFromRec(e.rec);
-      if(recSec>0)startRestTimer(recSec,'Recupero');
+      if(recSec>0)startRestTimer(recSec,t('recupero'));
       renderExerciseList();
     });
     row.appendChild(check);
@@ -728,21 +771,21 @@ var fbDb=firebase.firestore();
 
     var info=document.createElement('div');
     info.className='set-timed-info'+(s.fatto?' done':'');
-    info.textContent=s.fatto?('✓ '+(s.sec||dur)+'s completati'):'A tempo: '+dur+' secondi';
+    info.textContent=s.fatto?t('completati',{n:s.sec||dur}):t('aTempo',{n:dur});
     row.appendChild(info);
 
     var btn=document.createElement('button');
     btn.type='button';
     btn.className='btn-play'+(s.fatto?' replay':'');
-    btn.textContent=s.fatto?'↻ Rifai':'▶ Start';
+    btn.textContent=s.fatto?t('rifai'):t('start');
     btn.addEventListener('click',function(){
-      startRestTimer(dur,'Esercizio',function(){
+      startRestTimer(dur,t('esercizio'),function(){
         s.fatto=true;
         s.sec=dur;
         salvaStato();
         // Dopo l'esercizio a tempo, parte recupero se previsto
         var recSec=secFromRec(e.rec);
-        if(recSec>0)setTimeout(function(){startRestTimer(recSec,'Recupero');},400);
+        if(recSec>0)setTimeout(function(){startRestTimer(recSec,t('recupero'));},400);
         renderExerciseList();
       });
     });
@@ -775,7 +818,7 @@ var fbDb=firebase.firestore();
   function salva(){
     var btn=$('btnSave');
     btn.disabled=true;
-    btn.textContent='Salvataggio...';
+    btn.textContent=t('salvataggio');
     var g=SCHEDA.giorni[giornoAttivo];
     var es=stato.giorni[giornoAttivo].esercizi;
     var esercizi=g.esercizi.map(function(e,ei){
@@ -787,15 +830,15 @@ var fbDb=firebase.firestore();
       log:firebase.firestore.FieldValue.arrayUnion(entry),
       updatedAt:Date.now()
     }).then(function(){
-      btn.textContent='✓ Salvato';
+      btn.textContent=t('salvato');
       btn.classList.add('saved');
-      showToast('Seduta salvata','ok');
-      setTimeout(function(){btn.textContent='Salva seduta';btn.classList.remove('saved');btn.disabled=false;},2000);
+      showToast(t('sedutaSalvata'),'ok');
+      setTimeout(function(){btn.textContent=t('salva');btn.classList.remove('saved');btn.disabled=false;},2000);
     }).catch(function(err){
       console.warn('[share] save error:',err);
-      btn.textContent='Salva seduta';
+      btn.textContent=t('salva');
       btn.disabled=false;
-      showToast('Errore salvataggio, riprova','err');
+      showToast(t('errSalva'),'err');
     });
   }
 
@@ -885,18 +928,20 @@ var fbDb=firebase.firestore();
 
   // ── INIT ──
   function init(){
+    setLang(LANG);
     SHARE_ID=getShareId();
-    if(!SHARE_ID){mostraErrore('Link non valido.');return;}
+    if(!SHARE_ID){mostraErrore(t('linkNonValido'));return;}
     fbDb.collection('sharedClients').doc(SHARE_ID).get({source:'server'}).catch(function(){
       // fallback offline
       return fbDb.collection('sharedClients').doc(SHARE_ID).get();
     }).then(function(doc){
-      if(!doc.exists){mostraErrore('Scheda non trovata. Controlla il link.');return;}
+      if(!doc.exists){mostraErrore(t('nonTrovata'));return;}
       var data=doc.data();
-      if(data.attivo===false){mostraErrore('Questo link non è più attivo. Contatta il tuo personal trainer.');return;}
+      if(data.attivo===false){mostraErrore(t('nonAttivo'));return;}
       SCHEDA=adatta(data);
+      var _l=data.schedaAttuale&&data.schedaAttuale.lingua;if(typeof _l==='string'&&TXT[_l])setLang(_l);
       applyGymBrandingSnapshot(SCHEDA.gymBranding);
-      if(!SCHEDA.giorni.length){mostraErrore('La scheda non contiene esercizi. Contatta il tuo personal trainer.');return;}
+      if(!SCHEDA.giorni.length){mostraErrore(t('vuota'));return;}
       if(giornoAttivo>=SCHEDA.giorni.length)giornoAttivo=0;
       GRUPPI=calcolaGruppi();
       // All'apertura si parte sempre dalla scheda attuale.
