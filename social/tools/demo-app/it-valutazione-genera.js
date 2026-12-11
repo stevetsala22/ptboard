@@ -1,0 +1,30 @@
+const inp=(p,lbl,i=0)=>p.locator(`xpath=//*[starts-with(normalize-space(text()),"${lbl}")]/following::input[1]`).nth(i);
+const next=async p=>{await p.getByRole('button',{name:'Avanti →'}).click();await p.waitForTimeout(700);await p.mouse.move(5,5);};
+module.exports=async(p,shot)=>{
+const pop=async(btn,name)=>{const [w]=await Promise.all([p.context().waitForEvent('page'),btn.click()]);await w.waitForLoadState();await w.waitForTimeout(1500);await w.addStyleTag({content:'.no-print{display:none!important}'});await w.setViewportSize({width:820,height:1100});await w.waitForTimeout(500);await w.screenshot({path:process.argv[2]+'/pdf-'+name+'.png',fullPage:true});console.log('POP',name,(await w.locator('body').innerText()).slice(0,1200).replace(/\n+/g,' | '));await w.close();};
+await p.locator("text=Crea un nuovo cliente con il wizard guidato").first().click();await p.waitForTimeout(800);
+await inp(p,'Cognome').fill('Ricci');await inp(p,'Nome').fill('Chiara');await inp(p,'Data nascita').pressSequentially('14051992');
+await p.locator('xpath=//*[starts-with(normalize-space(text()),"Sesso")]/following::select[1]').first().selectOption({index:1});await p.mouse.move(5,5);await shot('a01');
+await p.locator('text=Misure corporee').first().click();await p.waitForTimeout(300);await inp(p,'Altezza').fill('166');await inp(p,'Peso').fill('63');
+await p.locator('text=Stile di vita').first().click();await p.waitForTimeout(300);
+{const sa=p.locator('xpath=//*[starts-with(normalize-space(text()),"Attività attuale")]/following::select[1]').first();if(await sa.count()){console.log('ACT',await sa.locator('option').allInnerTexts());await sa.selectOption({index:4});}}
+await p.locator('text=Obiettivo e pianificazione').first().click();await p.waitForTimeout(400);
+const sl=p.locator('xpath=//*[starts-with(normalize-space(text()),"Obiettivo principale")]/following::select[1]').first();await sl.selectOption({label:'Tonificare'});await sl.scrollIntoViewIfNeeded();await p.mouse.move(5,5);await shot('aobj');
+await next(p);await p.locator('text=Smart').first().click();await p.waitForTimeout(300);await shot('a02');await next(p);await next(p);
+await inp(p,'Distanza percorsa').fill('640');await inp(p,'RPE al termine').fill('4');await p.mouse.move(5,5);await shot('a04');await next(p);
+await inp(p,'Ripetizioni completate').fill('19');await shot('a05');await next(p);
+await inp(p,'Ripetizioni').fill('16');await inp(p,'Secondi mantenuti').fill('65');await inp(p,'Handgrip').fill('31');await p.mouse.move(5,5);await shot('a06');
+await next(p);await next(p);await next(p);await shot('a09');await next(p);await shot('a10');await pop(p.locator('button:has-text("Esporta PDF")').last(),'eval');
+await p.getByRole('button',{name:/Salva & apri scheda/}).click();await p.waitForTimeout(2500);await p.mouse.move(5,5);await shot('a11');await p.waitForTimeout(7000);
+await p.locator('button:has-text("Programma")').first().click();await p.waitForTimeout(500);await p.locator("text=Schede allenamento").first().click();await p.waitForTimeout(500);
+const g=p.locator('button:has-text("Genera scheda allenamento")').first();await g.scrollIntoViewIfNeeded();await p.mouse.move(5,5);await shot('a12');
+await g.click();await p.waitForTimeout(800);await p.mouse.move(5,5);await shot('a13');
+await p.locator('button:has-text("Classica (serie)")').first().click();await p.waitForTimeout(300);await p.mouse.move(5,5);await shot('a13b');await p.locator('button:has-text("Genera scheda")').last().click();await p.waitForTimeout(4500);await p.mouse.move(5,5);await shot('a14');
+const tit=p.locator('text=/ — Tonificare/').first();console.log('PLAN',await tit.innerText());await tit.click();await p.waitForTimeout(1000);
+const sels=p.locator('select[aria-label="Tipo di serie"]');console.log('TS count',await sels.count());
+await sels.nth(0).selectOption('piramide');await p.waitForTimeout(500);await sels.nth(2).selectOption('drop');await p.waitForTimeout(500);await sels.nth(3).selectOption('restpause');await p.waitForTimeout(600);
+await sels.nth(0).scrollIntoViewIfNeeded();await p.mouse.wheel(0,-150);await p.waitForTimeout(500);await p.mouse.move(5,5);await shot('a15');
+await p.mouse.wheel(0,400);await p.waitForTimeout(500);await shot('a15b');
+console.log('BTNS',JSON.stringify((await p.locator('button:visible').allInnerTexts()).filter(x=>/PDF|📄/.test(x))));
+await pop(p.locator('button:visible:has-text("PDF")').last(),'plan');
+};
