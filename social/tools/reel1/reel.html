@@ -1,0 +1,117 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden}
+body{font-family:'DM Sans',sans-serif;background:#0b1220;color:#fff;position:relative}
+.bg{position:absolute;inset:0;background:radial-gradient(1200px 900px at 80% 85%,rgba(37,99,235,.40),transparent 60%),radial-gradient(900px 700px at 10% 10%,rgba(124,58,237,.22),transparent 60%),#0b1220}
+.grid{position:absolute;inset:-200px;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:90px 90px}
+.sc{position:absolute;inset:0;opacity:0}
+.kick{position:absolute;left:80px;right:80px;font-weight:900;letter-spacing:-3px;line-height:1.02}
+.blue{color:#60a5fa}
+.tag{display:inline-block;padding:12px 26px;border-radius:999px;background:rgba(37,99,235,.18);border:2px solid rgba(96,165,250,.5);color:#bfdbfe;font-weight:700;font-size:34px;letter-spacing:.5px}
+.phone{position:absolute;width:660px;height:1180px;border-radius:84px;background:#020617;padding:18px;box-shadow:0 60px 120px rgba(0,0,0,.6),0 0 0 3px #334155;left:210px}
+.screen{width:100%;height:100%;border-radius:68px;overflow:hidden;position:relative;background:#fff}
+.screen img{position:absolute;left:0;top:0;width:624px}
+.notch{position:absolute;top:26px;left:50%;width:170px;height:44px;margin-left:-85px;border-radius:30px;background:#020617;z-index:5}
+.cap{position:absolute;left:70px;right:70px;text-align:center;font-weight:800;font-size:58px;line-height:1.12;letter-spacing:-1px}
+.cap span{background:#2563eb;padding:4px 18px;border-radius:14px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.paper{position:absolute;left:90px;width:900px;border-radius:26px;overflow:hidden;box-shadow:0 60px 120px rgba(0,0,0,.55)}
+.paper img{width:900px;display:block}
+.timer{position:absolute;background:#fff;color:#0f2a4a;font-weight:800;font-size:44px;letter-spacing:-1px;line-height:1}
+.hl{position:absolute;border:5px solid #f59e0b;border-radius:22px;box-shadow:0 0 0 9999px rgba(2,6,23,.0)}
+.logo{width:150px;height:150px;border-radius:38px;background:#2563eb;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:66px;margin:0 auto;box-shadow:0 30px 80px rgba(37,99,235,.6)}
+.check{display:flex;align-items:center;gap:22px;font-size:46px;font-weight:700;margin:26px 0;color:#e2e8f0}
+.check i{flex:0 0 54px;height:54px;border-radius:50%;background:#22c55e;display:flex;align-items:center;justify-content:center;font-style:normal;color:#04210f;font-size:34px;font-weight:900}
+.bar{position:absolute;left:0;top:0;height:10px;background:linear-gradient(90deg,#2563eb,#22d3ee)}
+</style></head><body>
+<div class="bg"></div><div class="grid" id="grid"></div>
+
+<!-- S1 hook 0-3.2 -->
+<div class="sc" id="s1">
+  <div class="kick" style="top:640px;font-size:118px" id="s1a">Ancora schede<br>su <span style="text-decoration:line-through;text-decoration-color:#ef4444;text-decoration-thickness:12px">Excel</span>?</div>
+  <div class="kick" style="top:980px;font-size:118px" id="s1b"><span class="blue">E poi WhatsApp,<br>PDF, foto...</span></div>
+  <div style="position:absolute;top:1400px;left:80px" id="s1c"><span class="tag">PERSONAL TRAINER, QUESTO È PER TE</span></div>
+</div>
+
+<!-- S2 PDF 3.2-8 -->
+<div class="sc" id="s2">
+  <div class="kick" style="top:180px;font-size:84px;text-align:center;left:60px;right:60px" id="s2t">La scheda completa<br><span class="blue">in pochi minuti</span></div>
+  <div class="paper" id="paper" style="top:520px"><img src="pdf-it.jpg"></div>
+</div>
+
+<!-- S3 client phone 8-13 -->
+<div class="sc" id="s3">
+  <div class="phone" id="ph3" style="top:420px"><div class="notch"></div><div class="screen"><img id="img3" src="cliente-top.jpg"></div></div>
+  <div class="cap" id="cap3" style="top:200px"><span>Il cliente la riceve</span><br><span>sul telefono</span></div>
+</div>
+
+<!-- S4 EMOM 13-18 -->
+<div class="sc" id="s4">
+  <div class="phone" id="ph4" style="top:420px"><div class="notch"></div><div class="screen"><img id="img4" src="cliente-emom.jpg"><div class="timer" id="tmr"></div><div class="hl" id="hl"></div></div></div>
+  <div class="cap" id="cap4" style="top:200px"><span>Timer EMOM, AMRAP</span><br><span>e Hyrox integrati</span></div>
+</div>
+
+<!-- S5 CTA 18-23 -->
+<div class="sc" id="s5">
+  <div style="position:absolute;top:300px;left:0;right:0" id="s5l"><div class="logo">PT</div><div style="text-align:center;font-size:64px;font-weight:800;margin-top:34px">PT Board</div></div>
+  <div style="position:absolute;top:720px;left:150px;right:100px" id="s5c">
+    <div class="check" id="c1"><i>✓</i>Valutazioni funzionali</div>
+    <div class="check" id="c2"><i>✓</i>Schede e programmi</div>
+    <div class="check" id="c3"><i>✓</i>Link per ogni cliente</div>
+    <div class="check" id="c4"><i>✓</i>PDF con il tuo nome</div>
+  </div>
+  <div style="position:absolute;top:1230px;left:0;right:0;text-align:center" id="s5b">
+    <div style="display:inline-block;background:#fff;color:#0b1220;font-weight:900;font-size:56px;padding:30px 60px;border-radius:999px;box-shadow:0 30px 80px rgba(37,99,235,.5)">Provalo gratis</div>
+    <div style="margin-top:30px;font-size:40px;color:#94a3b8;font-weight:600">link in bio</div>
+  </div>
+</div>
+<div class="bar" id="bar"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const out=x=>1-Math.pow(1-cl(x),3);
+const back=x=>{x=cl(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const p=(t,a,b)=>cl((t-a)/(b-a));
+function vis(id,t,a,b,f=.25){const o=Math.min(p(t,a,a+f),1-p(t,b-f,b));$(id).style.opacity=cl(o);return t>=a&&t<=b}
+const T=23;
+window.render=function(t){
+  $('bar').style.width=(t/T*1080)+'px';
+  $('grid').style.transform=`translateY(${-(t*12)%90}px)`;
+  // S1
+  vis('s1',t,0,3.3,.2);
+  $('s1a').style.transform=`translateY(${(1-back(p(t,0,.5)))*120}px)`;$('s1a').style.opacity=p(t,0,.3);
+  $('s1b').style.transform=`translateY(${(1-back(p(t,1,1.5)))*120}px)`;$('s1b').style.opacity=p(t,1,1.3);
+  $('s1c').style.transform=`scale(${.6+.4*back(p(t,2,2.4))})`;$('s1c').style.opacity=p(t,2,2.2);
+  // S2
+  vis('s2',t,3.2,8.1,.3);
+  $('s2t').style.transform=`translateY(${(1-out(p(t,3.2,3.8)))*-80}px)`;$('s2t').style.opacity=1-p(t,5,5.6);
+  {const a=out(p(t,3.3,4.2));const z=io(p(t,5,7.6));
+   const s=(0.82+0.18*a)*(1+z*0.4);const ty=(1-a)*500 - z*640;const r=(1-a)*8;
+   $('paper').style.transform=`translateY(${ty}px) rotate(${r}deg) scale(${s})`;$('paper').style.transformOrigin='50% 0';}
+  // S3
+  vis('s3',t,8,13.1,.3);
+  {const a=out(p(t,8,8.8));$('ph3').style.transform=`translateY(${(1-a)*900}px) rotate(${(1-a)*-6}deg)`;
+   $('img3').style.transform=`translateY(${-io(p(t,9.5,12.6))*100}px)`;
+   $('cap3').style.transform=`scale(${.7+.3*back(p(t,8.4,8.9))})`;$('cap3').style.opacity=p(t,8.4,8.6);}
+  // S4
+  vis('s4',t,13,18.1,.3);
+  {const a=out(p(t,13,13.7));$('ph4').style.transform=`translateY(${(1-a)*900}px) rotate(${(1-a)*6}deg)`;
+   const sc=0.8; // 624/780
+   const secs=Math.max(0,47-Math.floor(Math.max(0,t-13.8)*2));const mm='00:'+String(secs).padStart(2,'0');
+   const T4=$('tmr');T4.textContent=mm;T4.style.left=(186*sc)+'px';T4.style.top=(402*sc)+'px';T4.style.width=(170*sc)+'px';T4.style.height=(58*sc)+'px';
+   const h=$('hl');h.style.left=(150*sc)+'px';h.style.top=(334*sc)+'px';h.style.width=(492*sc)+'px';h.style.height=(232*sc)+'px';
+   h.style.opacity=p(t,14.3,14.6);h.style.transform=`scale(${1+0.04*Math.sin((t-14.3)*6)})`;
+   $('img4').style.transform=`translateY(${-io(p(t,16.2,17.8))*100}px)`;T4.style.transform=h.style.transform='';
+   T4.style.marginTop=h.style.marginTop=(-io(p(t,16.2,17.8))*100)+'px';
+   $('cap4').style.transform=`scale(${.7+.3*back(p(t,13.4,13.9))})`;$('cap4').style.opacity=p(t,13.4,13.6);}
+  // S5
+  vis('s5',t,18,T+1,.3);
+  $('s5l').style.transform=`scale(${.5+.5*back(p(t,18,18.6))})`;$('s5l').style.opacity=p(t,18,18.3);
+  ['c1','c2','c3','c4'].forEach((c,i)=>{const a=p(t,18.6+i*.35,18.95+i*.35);$(c).style.opacity=a;$(c).style.transform=`translateX(${(1-out(a))*-120}px)`});
+  {const a=p(t,20.3,20.8);$('s5b').style.opacity=a;$('s5b').style.transform=`scale(${(.6+.4*back(a))*(1+0.03*Math.sin(Math.max(0,t-20.8)*5))})`;}
+};
+render(0);
+</script></body></html>

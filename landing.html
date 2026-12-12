@@ -392,6 +392,8 @@ footer a:hover{color:var(--ink)}
 <script>
 // Invito di un collega: ?ref=<uid>, ricordato fino alla registrazione nell'app.
 (function(){try{var r=new URLSearchParams(location.search).get('ref');if(r&&/^[A-Za-z0-9]{10,40}$/.test(r))localStorage.setItem('ptb_ref',r);}catch(e){}})();
+// Origine dell'iscrizione (pubblicita'): ?utm_source/utm_medium/utm_campaign/utm_content, ricordati fino alla registrazione (niente cookie).
+(function(){try{var q=new URLSearchParams(location.search);var p=function(k){return String(q.get(k)||'').replace(/[^\w\s\-.\u2013\u00C0-\u017F{}()]/g,'').slice(0,80);};var s=p('utm_source');if(s){localStorage.setItem('ptb_utm',JSON.stringify({s:s,m:p('utm_medium'),c:p('utm_campaign'),a:p('utm_content'),t:Date.now()}));}else if(q.get('fbclid')&&!localStorage.getItem('ptb_utm')){localStorage.setItem('ptb_utm',JSON.stringify({s:'meta',m:'',c:'',a:'',t:Date.now()}));}}catch(e){}})();
 </script>
 <script src="/landing-i18n.js"></script>
 <script>

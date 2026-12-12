@@ -1,0 +1,149 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'DM Sans';font-weight:100 1000;src:url(font.woff2) format('woff2')}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden}
+body{font-family:'DM Sans',sans-serif;background:#0b1220;color:#fff;position:relative}
+.bg{position:absolute;inset:0;background:radial-gradient(1200px 900px at 85% 90%,rgba(37,99,235,.42),transparent 60%),radial-gradient(900px 700px at 5% 5%,rgba(124,58,237,.25),transparent 60%),#0b1220}
+.grid{position:absolute;inset:-200px;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:90px 90px}
+.abs{position:absolute}
+.chip{position:absolute;left:0;right:0;top:170px;text-align:center}
+.chip span{display:inline-block;padding:12px 30px;border-radius:999px;background:rgba(37,99,235,.2);border:2px solid rgba(96,165,250,.55);color:#bfdbfe;font-weight:800;font-size:34px;letter-spacing:2px}
+.cap{position:absolute;left:60px;right:60px;top:260px;text-align:center;font-weight:900;font-size:70px;line-height:1.06;letter-spacing:-2px}
+.cap .b{color:#60a5fa}
+.win{position:absolute;left:50px;width:980px;top:560px;height:960px;border-radius:30px;overflow:hidden;background:#fff;box-shadow:0 60px 120px rgba(0,0,0,.6),0 0 0 2px rgba(148,163,184,.25)}
+.win .bar{position:absolute;left:0;right:0;top:0;height:54px;background:#e2e8f0;display:flex;align-items:center;gap:12px;padding-left:24px;z-index:3}
+.win .bar i{width:16px;height:16px;border-radius:50%;background:#f87171;display:block}
+.win .bar i:nth-child(2){background:#fbbf24}.win .bar i:nth-child(3){background:#34d399}
+.win .bar b{margin-left:18px;font-size:22px;color:#64748b;font-weight:600;background:#fff;border-radius:10px;padding:6px 20px}
+.vp{position:absolute;left:0;right:0;top:54px;bottom:0;overflow:hidden}
+.vp img{position:absolute;left:0;top:0;transform-origin:0 0}
+.tap{position:absolute;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;background:rgba(37,99,235,.35);border:5px solid #fff;box-shadow:0 0 0 0 rgba(255,255,255,.6);z-index:5;opacity:0}
+.phone{position:absolute;width:640px;height:1160px;border-radius:84px;background:#020617;padding:18px;box-shadow:0 60px 120px rgba(0,0,0,.6),0 0 0 3px #334155;left:220px;top:560px}
+.screen{width:100%;height:100%;border-radius:68px;overflow:hidden;position:relative;background:#fff}
+.screen img{position:absolute;left:0;top:0;width:604px}
+.notch{position:absolute;top:26px;left:50%;width:160px;height:42px;margin-left:-80px;border-radius:30px;background:#020617;z-index:5}
+.timer{position:absolute;background:#fff;color:#0f2a4a;font-weight:800;letter-spacing:-1px;line-height:1}
+.paper{position:absolute;left:90px;width:900px;border-radius:26px;overflow:hidden;box-shadow:0 60px 120px rgba(0,0,0,.55);top:560px}
+.paper img{width:900px;display:block}
+.logo{width:150px;height:150px;border-radius:38px;background:#2563eb;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:66px;margin:0 auto;box-shadow:0 30px 80px rgba(37,99,235,.6)}
+.check{display:flex;align-items:center;gap:22px;font-size:44px;font-weight:700;margin:22px 0;color:#e2e8f0}
+.check i{flex:0 0 52px;height:52px;border-radius:50%;background:#22c55e;display:flex;align-items:center;justify-content:center;font-style:normal;color:#04210f;font-size:32px;font-weight:900}
+.prog{position:absolute;left:0;top:0;height:10px;background:linear-gradient(90deg,#2563eb,#22d3ee);z-index:9}
+</style></head><body>
+<div class="bg"></div><div class="grid" id="grid"></div>
+
+<div id="hook" class="abs" style="inset:0">
+  <div class="abs" id="h1" style="left:80px;right:80px;top:640px;font-weight:900;font-size:116px;line-height:1.02;letter-spacing:-3px">Valutazioni,<br>schede, clienti.</div>
+  <div class="abs" id="h2" style="left:80px;right:80px;top:930px;font-weight:900;font-size:116px;line-height:1.02;letter-spacing:-3px;color:#60a5fa">Tutto in<br>un'unica app.</div>
+  <div class="abs" id="h3" style="left:80px;top:1240px"><span style="display:inline-block;padding:14px 30px;border-radius:999px;background:#fff;color:#0b1220;font-weight:800;font-size:36px">Ecco come funziona PT Board ↓</span></div>
+</div>
+
+<div class="chip" id="chip"><span id="chipT"></span></div>
+<div class="cap" id="cap"></div>
+
+<div class="win" id="win"><div class="bar"><i></i><i></i><i></i><b>personaltrainerboard.com</b></div>
+  <div class="vp" id="vp"><img id="imA"><img id="imB"></div>
+  <div class="tap" id="tap"></div>
+</div>
+
+<div class="phone" id="phone"><div class="notch"></div><div class="screen"><img id="pim"><div class="timer" id="tmr"></div></div></div>
+<div class="paper" id="paper"><img src="pdf-it.jpg"></div>
+
+<div id="cta" class="abs" style="inset:0">
+  <div class="abs" id="c0" style="top:280px;left:0;right:0"><div class="logo">PT</div><div style="text-align:center;font-size:64px;font-weight:800;margin-top:30px">PT Board</div></div>
+  <div class="abs" style="top:690px;left:160px;right:80px">
+    <div class="check" id="k1"><i>✓</i>Valutazione con punteggio</div>
+    <div class="check" id="k2"><i>✓</i>Schede in un click</div>
+    <div class="check" id="k3"><i>✓</i>App e link per il cliente</div>
+    <div class="check" id="k4"><i>✓</i>PDF e progressi</div>
+  </div>
+  <div class="abs" id="c5" style="top:1200px;left:0;right:0;text-align:center">
+    <div style="display:inline-block;background:#fff;color:#0b1220;font-weight:900;font-size:56px;padding:30px 64px;border-radius:999px;box-shadow:0 30px 80px rgba(37,99,235,.5)">Provalo gratis</div>
+    <div style="margin-top:28px;font-size:40px;color:#94a3b8;font-weight:600">link in bio</div>
+  </div>
+</div>
+<div class="prog" id="prog"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const out=x=>1-Math.pow(1-cl(x),3);
+const back=x=>{x=cl(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const p=(t,a,b)=>cl((t-a)/(b-a));
+const VW=980,VH=906; // viewport inside window
+const T=33;
+// shots: [start,end,img,regionFrom,regionTo] regions in image px (2x) [x,y,w,h]
+const MOD=[470,40,1620,1520];
+const S=[
+ [2.6,4.3,'w1.png',[500,150,1300,1200],[500,150,1100,1017]],
+ [4.3,5.9,'w4.png',[500,150,1100,1017],[500,380,1100,1017]],
+ [5.9,7.3,'w6.png',[500,150,1100,1017],[500,300,1100,1017]],
+ [7.3,9.6,'w9.png',[480,100,1640,1515],[560,180,1100,1017]],
+ [9.6,12.0,'w10.png',[500,100,1300,1200],[980,500,1100,1017]],
+ [12.0,13.2,'gbtn.png',[300,700,1700,1570],[400,800,1500,1388]],
+ [13.2,14.8,'gmod2.png',[800,400,960,890],[840,440,880,815]],
+ [14.8,17.0,'sch2.png',[480,1100,2080,1926],[720,1250,1800,1667]],
+ [17.0,18.6,'pick.png',[520,80,1520,1400],[520,80,1100,1017]],
+ [26.4,29.0,'dash.png',[480,220,1600,1480],[1500,560,1050,972]],
+];
+const TAPS=[[11.3,'w10.png',940*2,746*2],[12.6,'gbtn.png',750*2,628*2],[14.1,'gmod2.png',768*2,547*2]];
+const CH=[[2.6,12.0,'1 · VALUTAZIONE'],[12.0,18.6,'2 · SCHEDA'],[18.6,23.8,'3 · IL CLIENTE'],[23.8,26.4,'4 · PDF'],[26.4,29.0,'5 · DASHBOARD']];
+const CAP=[[2.6,7.3,'Test guidati<br><span class="b">passo dopo passo</span>'],[7.3,9.6,'Punteggio e profilo<br><span class="b">automatici</span>'],[9.6,12.0,'Programma di 4 settimane<br><span class="b">già pronto</span>'],
+ [12.0,14.8,'Scegli attrezzatura<br><span class="b">e durata</span>'],[14.8,17.0,'La scheda è pronta<br><span class="b">in un click</span>'],[17.0,18.6,'305 esercizi, Superset,<br><span class="b">EMOM, AMRAP, Hyrox</span>'],
+ [18.6,21.2,'Il cliente la riceve<br><span class="b">sul telefono</span>'],[21.2,23.8,'Con timer e<br><span class="b">registro dei carichi</span>'],[23.8,26.4,'PDF professionale<br><span class="b">con il tuo nome</span>'],[26.4,29.0,'Progressi e appuntamenti<br><span class="b">sotto controllo</span>']];
+const IMW=2560;
+function place(img,src,reg){if(img.getAttribute('src')!==src)img.setAttribute('src',src);
+  const [x,y,w,h]=reg;const IMH=img.naturalHeight?img.naturalHeight:1600;const s=Math.max(VW/w,VH/h);const cx=x+w/2,cy=y+h/2;
+  let tx=VW/2-cx*s,ty=VH/2-cy*s;tx=Math.min(0,Math.max(VW-IMW*s,tx));ty=Math.min(0,Math.max(VH-IMH*s,ty));
+  img.style.width=IMW+'px';img.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;return {s,tx,ty};}
+let lastPlace={};
+window.render=function(t){
+ $('prog').style.width=(t/T*1080)+'px';$('grid').style.transform=`translateY(${-(t*14)%90}px)`;
+ // hook
+ const hv=1-p(t,2.4,2.7);$('hook').style.opacity=hv;
+ $('h1').style.opacity=p(t,0,.3);$('h1').style.transform=`translateY(${(1-back(p(t,0,.5)))*120}px)`;
+ $('h2').style.opacity=p(t,.8,1.1);$('h2').style.transform=`translateY(${(1-back(p(t,.8,1.3)))*120}px)`;
+ $('h3').style.opacity=p(t,1.6,1.8);$('h3').style.transform=`scale(${.6+.4*back(p(t,1.6,2))})`;
+ // chip & caption
+ let ch=CH.find(c=>t>=c[0]&&t<c[1]);$('chip').style.opacity=ch?Math.min(p(t,ch[0],ch[0]+.25),1-p(t,ch[1]-.15,ch[1])):0;if(ch)$('chipT').textContent=ch[2];
+ let cp=CAP.find(c=>t>=c[0]&&t<c[1]);
+ if(cp){$('cap').innerHTML=cp[2];const a=p(t,cp[0],cp[0]+.35);$('cap').style.opacity=Math.min(a,1-p(t,cp[1]-.15,cp[1]));$('cap').style.transform=`translateY(${(1-out(a))*40}px)`;}else $('cap').style.opacity=0;
+ // window
+ const si=S.findIndex(s=>t>=s[0]&&t<s[1]);
+ const inWin=si>=0;
+ const groupStart=t<12?2.6:(t<18.6?12.0:26.4), groupEnd=t<12?12.0:(t<18.6?18.6:29.0);
+ $('win').style.opacity=inWin?Math.min(p(t,groupStart,groupStart+.3),1-p(t,groupEnd-.2,groupEnd)):0;
+ $('win').style.transform=inWin?`translateY(${(1-out(p(t,groupStart,groupStart+.5)))*700}px)`:'';
+ if(inWin){const s=S[si];const k=io(p(t,s[0]+.15,s[1]));const r=s[3].map((v,i)=>v+(s[4][i]-v)*k);
+   const A=$('imA'),B=$('imB');const pl=place(A,s[2],r);lastPlace={src:s[2],...pl};
+   // crossfade from previous shot during first .3s
+   const prev=S[si-1];const fade=p(t,s[0],s[0]+.3);
+   if(prev&&prev[1]===s[0]&&fade<1){place(B,prev[2],prev[4]);B.style.opacity=1-fade;B.style.zIndex=2;A.style.zIndex=1;}else{B.style.opacity=0;}
+   A.style.opacity=1;
+ }
+ // taps
+ $('tap').style.opacity=0;
+ TAPS.forEach(([tt,src,x,y])=>{if(t>=tt-.15&&t<tt+.45&&lastPlace.src===src){const k=p(t,tt-.15,tt+.45);$('tap').style.left=(x*lastPlace.s+lastPlace.tx)+'px';$('tap').style.top=(54+y*lastPlace.s+lastPlace.ty)+'px';$('tap').style.opacity=Math.sin(k*Math.PI);$('tap').style.transform=`scale(${1.3-0.5*Math.sin(k*Math.PI)})`;}});
+ // phone
+ const ph=t>=18.6&&t<23.8;$('phone').style.opacity=ph?Math.min(p(t,18.6,18.9),1-p(t,23.6,23.8)):0;
+ if(ph){$('phone').style.transform=`translateY(${(1-out(p(t,18.6,19.3)))*900}px)`;
+   const sc=604/780;const emo=t>=21.2;const P=$('pim');P.setAttribute('src',emo?'cliente-emom.jpg':'cliente-top.jpg');
+   const scroll=emo?io(p(t,22.4,23.6))*110:io(p(t,19.4,21))*90;P.style.transform=`translateY(${-scroll}px)`;
+   const T4=$('tmr');T4.style.display=emo?'block':'none';
+   if(emo){const secs=Math.max(0,47-Math.floor(Math.max(0,t-21.2)*2));T4.textContent='00:'+String(secs).padStart(2,'0');T4.style.fontSize=(52*sc)+'px';
+     T4.style.left=(186*sc)+'px';T4.style.top=(400*sc-scroll)+'px';T4.style.width=(165*sc)+'px';T4.style.height=(60*sc)+'px';T4.style.paddingTop=(4*sc)+'px';}
+ }
+ // pdf
+ const pd=t>=23.8&&t<26.4;$('paper').style.opacity=pd?Math.min(p(t,23.8,24.1),1-p(t,26.2,26.4)):0;
+ if(pd){const a=out(p(t,23.8,24.5));const z=io(p(t,24.8,26.3));$('paper').style.transformOrigin='50% 0';
+   $('paper').style.transform=`translateY(${(1-a)*600-z*420}px) rotate(${(1-a)*6}deg) scale(${(0.85+0.15*a)*(1+z*0.3)})`;}
+ // cta
+ const cv=p(t,29,29.3);$('cta').style.opacity=cv;
+ $('c0').style.transform=`scale(${.5+.5*back(p(t,29,29.6))})`;
+ ['k1','k2','k3','k4'].forEach((k,i)=>{const a=p(t,29.5+i*.3,29.85+i*.3);$(k).style.opacity=a;$(k).style.transform=`translateX(${(1-out(a))*-120}px)`});
+ {const a=p(t,31,31.5);$('c5').style.opacity=a;$('c5').style.transform=`scale(${(.6+.4*back(a))*(1+0.03*Math.sin(Math.max(0,t-31.5)*5))})`;}
+};
+render(0);
+</script></body></html>
