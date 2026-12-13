@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'DM Sans';font-weight:100 1000;src:url(font.woff2) format('woff2')}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1350px;overflow:hidden}
+body{font-family:'DM Sans',sans-serif;background:#0b1220;color:#fff;position:relative}
+.bg{position:absolute;inset:0;background:radial-gradient(1100px 900px at 85% 95%,rgba(37,99,235,.45),transparent 60%),radial-gradient(900px 700px at 0% 0%,rgba(15,118,110,.30),transparent 60%),#0b1220}
+.a{position:absolute}
+.brand{left:60px;top:56px;display:flex;align-items:center;gap:16px;font-weight:800;font-size:34px;letter-spacing:-.5px}
+.brand i{font-style:normal;width:58px;height:58px;border-radius:15px;background:#2563eb;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900}
+.h1{left:60px;right:60px;font-weight:900;letter-spacing:-2px;line-height:1.04}
+.h1 b{color:#60a5fa}
+.sub{left:60px;right:60px;font-weight:600;color:#cbd5e1;line-height:1.28}
+.foot{left:60px;right:60px;bottom:52px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:28px;color:#94a3b8}
+.foot b{color:#fff}
+.grid{left:60px;right:60px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.c{background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.14);border-radius:28px;padding:30px 30px 32px}
+.c .t{display:inline-block;font-weight:900;font-size:34px;border-radius:999px;padding:8px 22px;margin-bottom:18px}
+.c .r{font-weight:800;font-size:28px;color:#fff;margin-bottom:10px}
+.c p{font-weight:500;font-size:26px;line-height:1.32;color:#cbd5e1}
+.phone{border-radius:70px;background:#020617;padding:15px;box-shadow:0 60px 120px rgba(0,0,0,.6),0 0 0 3px #334155}
+.screen{width:100%;height:100%;border-radius:56px;overflow:hidden;position:relative;background:#fff}
+.screen img{position:absolute;left:0;top:0;width:100%}
+.tablet{border-radius:44px;background:#0f172a;padding:24px;box-shadow:0 70px 140px rgba(0,0,0,.65),0 0 0 3px #334155}
+.tablet .screen{border-radius:22px}
+.li{font-weight:700;font-size:30px;color:#e2e8f0;display:flex;gap:16px;align-items:flex-start;margin-bottom:22px;line-height:1.25}
+.li i{font-style:normal;flex:none;width:50px;height:50px;border-radius:14px;background:#2563eb;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:26px}
+.li small{display:block;font-weight:500;font-size:24px;color:#94a3b8;margin-top:4px}
+</style></head><body><div class="bg"></div>
+<div class="a brand"><i>PT</i>PT Board</div>
+<div id="s"></div>
+<div class="a foot"><span><b>personaltrainerboard.com</b></span><span>Prova gratis 15 giorni</span></div>
+<script>
+var P=new URLSearchParams(location.search).get('p')||'1',s=document.getElementById('s');
+if(P==='1'){s.innerHTML=
+'<div class="a h1" style="top:150px;font-size:72px">Piramidale, drop set, rest‑pause, 21: <b>quando usarli?</b></div>'+
+'<div class="a grid" style="top:400px">'+
+'<div class="c"><span class="t" style="background:#ede9fe;color:#6d28d9">▲ Piramidale</span><div class="r">es. 12-10-8-6</div><p>Il carico sale, le ripetizioni scendono. Arrivi alle serie pesanti dopo serie di avvicinamento.</p></div>'+
+'<div class="c"><span class="t" style="background:#fee2e2;color:#b91c1c">Drop set</span><div class="r">ultima serie</div><p>Arrivato vicino al cedimento, scali il carico del 20-30% e continui senza pausa. Più lavoro sul muscolo in poco tempo.</p></div>'+
+'<div class="c"><span class="t" style="background:#fef3c7;color:#b45309">Rest-pause</span><div class="r">pausa di 10-20 s</div><p>Serie quasi a cedimento, una breve pausa, poi altre ripetizioni con lo stesso carico.</p></div>'+
+'<div class="c"><span class="t" style="background:#dcfce7;color:#15803d">21</span><div class="r">7 + 7 + 7</div><p>7 ripetizioni nella metà bassa, 7 in quella alta, 7 complete. Classico per il curl.</p></div>'+
+'</div>'+
+'<div class="a sub" style="top:1100px;font-size:30px">In PT Board scegli il tipo di serie con un tocco. Il cliente trova la spiegazione nel PDF e nel link della scheda.</div>';}
+if(P==='2'){s.innerHTML=
+'<div class="a h1" style="top:150px;font-size:74px">EMOM, AMRAP, Hyrox: <b>il timer ce l\'ha il cliente</b>.</div>'+
+'<div class="a" style="left:60px;top:430px;width:470px">'+
+'<div class="li"><i>1</i><div>EMOM<small>Ogni minuto parte una stazione. Il tempo che resta è recupero.</small></div></div>'+
+'<div class="li"><i>2</i><div>AMRAP<small>Più giri possibili in un tempo fisso, al proprio ritmo.</small></div></div>'+
+'<div class="li"><i>3</i><div>Hyrox<small>Stazioni in sequenza senza pause programmate. Conta il tempo totale.</small></div></div>'+
+'<div class="li" style="margin-top:34px"><div style="font-weight:600;font-size:26px;color:#cbd5e1">Nel link della scheda il cliente trova il timer giusto per ogni blocco. Niente app da installare.</div></div>'+
+'</div>'+
+'<div class="a phone" style="left:580px;top:400px;width:420px;height:790px"><div class="screen"><img src="img/share-it-emom.png" style="top:-90px"></div></div>';}
+if(P==='3'){s.innerHTML=
+'<div class="a h1" style="top:150px;font-size:72px">Il primo incontro: <b>5 test</b> per partire dai dati.</div>'+
+'<div class="a" style="left:60px;top:410px;width:440px">'+
+'<div class="li"><i>1</i><div>Cammino 6 minuti<small>resistenza aerobica</small></div></div>'+
+'<div class="li"><i>2</i><div>Sit-to-stand<small>forza delle gambe</small></div></div>'+
+'<div class="li"><i>3</i><div>Push-up<small>forza della parte alta</small></div></div>'+
+'<div class="li"><i>4</i><div>Plank<small>tenuta del core</small></div></div>'+
+'<div class="li"><i>5</i><div>Handgrip<small>forza della presa</small></div></div>'+
+'</div>'+
+'<div class="a tablet" style="left:530px;top:420px;width:500px;height:800px"><div class="screen"><img src="img/bilan.png" style="top:-282px"></div></div>';}
+</script></body></html>
