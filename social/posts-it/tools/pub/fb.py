@@ -21,14 +21,14 @@ for o in json.load(open('manifest.json')):
     if o['id'] in res: print('skip',o['id']); continue
     ts=int(datetime.datetime.fromisoformat(o['date']+"T18:30").replace(tzinfo=ZoneInfo("Europe/Rome")).timestamp())
     if len(o["images"])==1 and not FEED:
-        r=call(PAGE+"/photos",{"url":o['images'][0],"caption":o['caption'],"published":"false","scheduled_publish_time":str(ts)},ptok)
+        r=call(PAGE+"/photos",{"url":o['images'][0],"caption":o.get('caption_fb',o['caption']),"published":"false","scheduled_publish_time":str(ts)},ptok)
     else:
         ids=[]
         for u in o['images']:
             p=call(PAGE+"/photos",{"url":u,"published":"false","temporary":"true"},ptok)
             if 'id' not in p: print('photo err',o['id'],p); sys.exit(1)
             ids.append(p['id'])
-        d={"message":o['caption'],"published":"false","scheduled_publish_time":str(ts)}
+        d={"message":o.get('caption_fb',o['caption']),"published":"false","scheduled_publish_time":str(ts)}
         for i,x in enumerate(ids): d["attached_media[%d]"%i]=json.dumps({"media_fbid":x})
         r=call(PAGE+"/feed",d,ptok)
     print(o['id'],o['date'],r)
