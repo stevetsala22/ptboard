@@ -49,7 +49,7 @@ var Q=new URLSearchParams(location.search),ID=Q.get('id'),N=+Q.get('n'),sp=SPECS
 function add(h){s.insertAdjacentHTML('beforeend',h);}
 if(tot>1)add('<div class="a pg">'+(N+1)+' / '+tot+'</div>');
 var last=N===tot-1;
-add('<div class="a foot"><span><b>personaltrainerboard.com</b></span>'+(last?'<span>Prova gratis 15 giorni</span>':'<span class="next">Scorri →</span>')+'</div>');
+add('<div class="a foot"><span><b>personaltrainerboard.com</b></span>'+(last?'<span>'+(sp.foot||'Prova gratis 15 giorni')+'</span>':'<span class="next">Scorri →</span>')+'</div>');
 var y=170;
 if(sl.k==='cover'){
   add('<div class="a" style="left:60px;right:60px;top:150px;bottom:150px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start">'+(sl.tag?'<div class="tag">'+sl.tag+'</div>':'')+
@@ -57,7 +57,7 @@ if(sl.k==='cover'){
   (sl.sub?'<div class="txt" style="margin-top:48px;font-size:44px">'+sl.sub+'</div>':'')+'</div>');
 }
 if(sl.k==='point'){
-  add('<div class="a" style="left:60px;right:60px;top:'+(sl.top||150)+'px;bottom:150px;display:flex;flex-direction:column;justify-content:center">'+(sl.n?'<div class="num">'+sl.n+'</div>':'')+
+  add('<div class="a" style="left:60px;right:60px;top:'+(sl.top||150)+'px;bottom:'+(sl.cta?300:150)+'px;display:flex;flex-direction:column;justify-content:center">'+(sl.n?'<div class="num">'+sl.n+'</div>':'')+
   '<div class="h2">'+sl.title+'</div>'+(sl.text?'<div class="txt" style="margin-top:34px">'+sl.text+'</div>':'')+
   (sl.list?'<div style="margin-top:40px">'+sl.list.map(function(l,i){return '<div class="li"><i>'+(sl.mark||String(i+1))+'</i><div>'+l[0]+(l[1]?'<small>'+l[1]+'</small>':'')+'</div></div>';}).join('')+'</div>':'')+
   (sl.box?'<div class="box txt" style="margin-top:44px;font-size:38px">'+sl.box+'</div>':'')+
@@ -74,6 +74,7 @@ if(sl.k==='shot'){
   var im=sl.img;
   if(im.phone){add('<div class="phone" style="left:'+im.x+'px;top:'+im.y+'px;width:'+im.w+'px;height:'+im.h+'px"><div class="screen"><img src="img/'+im.src+'" style="top:'+(im.top||0)+'px"></div></div>');}
   else add('<div class="card" style="left:'+im.x+'px;top:'+im.y+'px;width:'+im.w+'px;height:'+im.h+'px"><img src="img/'+im.src+'" style="top:'+(im.top||0)+'px;'+(im.iw?'width:'+im.iw+'px':'')+'"></div>');
-  if(sl.cta)add('<div class="a ctab" style="top:1090px"><div class="l">Prova gratis 15 giorni<small>Senza carta di credito</small></div><div class="r">Link in bio</div></div>');
 }
+if(sl.cta){var c=typeof sl.cta==='object'?sl.cta:{l:'Prova gratis 15 giorni',s:'Senza carta di credito',r:'Link in bio'};
+  add('<div class="a ctab" style="top:'+(sl.ctaTop||1090)+'px"><div class="l">'+c.l+'<small>'+c.s+'</small></div><div class="r">'+c.r+'</div></div>');}
 </script></body></html>
