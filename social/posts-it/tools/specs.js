@@ -54,70 +54,64 @@ var SPECS={
 's7-modelli':{slides:[
  {k:'point',top:200,title:'Non riscrivere <b>la stessa scheda</b> ogni volta.',text:'In PT Board salvi una scheda come <b>modello</b> e la riusi per il prossimo cliente, adattandola.',list:[['Solo io','I tuoi modelli personali'],['I PT della mia palestra','Condivisi con i colleghi'],['Tutti i PT','Condivisi con la community di PT Board']],mark:'★'}
 ]},
-// ── PALESTRE (Spazio Palestra) ── CTA: scrivere in DM (piano Palestra non ancora in vendita online)
-'g1-palestra':{foot:'Scrivici in DM',slides:[
+// ── PALESTRE (Spazio Palestra) ── sfondo chiaro, max 5 slide. CTA: DM (piano Palestra non ancora in vendita online)
+'g1-palestra':{light:1,foot:'Scrivici in DM',slides:[
  {k:'cover',tag:'Per le palestre',title:'Una palestra, tanti PT: <b>un\'unica app</b> per clienti e schede.',fs:96,sub:'Come lavorano insieme i PT con lo Spazio Palestra di PT Board.'},
  {k:'point',n:'1',title:'Il <b>problema</b>',list:[['Ogni PT ha il suo Excel',''],['Il cliente cambia PT e la sua storia si perde',''],['Schede diverse per lo stesso obiettivo','']],mark:'✕'},
  {k:'point',n:'2',title:'<b>Clienti condivisi</b>',text:'Tutti i PT della palestra vedono e aggiornano gli stessi clienti: anamnesi, test, schede.',box:'Se un collega è in ferie, il cliente trova comunque la sua scheda aggiornata.'},
- {k:'point',n:'3',title:'<b>Modelli</b> ed <b>esercizi</b> in comune',list:[['Modelli di scheda della palestra','Uno li crea, tutti li usano'],['Libreria esercizi della palestra','Aggiungi le vostre macchine e i vostri esercizi']],mark:'★'},
- {k:'point',n:'4',title:'Entrare è <b>semplice</b>',text:'Il titolare invita i PT con un <b>codice</b> o un <b>link</b>. Ogni PT tiene anche il suo spazio personale, separato.',box:'Dallo spazio palestra al tuo spazio personale con un tocco.'},
+ {k:'point',n:'3',title:'Tutto <b>in comune</b>',list:[['Modelli di scheda della palestra','Uno li crea, tutti li usano'],['Libreria esercizi della palestra','Le vostre macchine e i vostri esercizi'],['Inviti con un codice o un link','Ogni PT tiene anche il suo spazio personale']],mark:'★'},
  {k:'point',title:'Vuoi provarlo nella <b>tua palestra</b>?',text:'Scrivici in DM: attiviamo lo Spazio Palestra e ti aiutiamo a partire.',cta:{l:'Spazio Palestra',s:'Per titolari e PT',r:'Scrivici in DM'}}
 ]},
-'g2-cambio-pt':{foot:'Scrivici in DM',slides:[
+'g2-cambio-pt':{light:1,foot:'Scrivici in DM',slides:[
  {k:'cover',tag:'Per le palestre',title:'Il cliente cambia PT. <b>Cosa resta del suo percorso?</b>',sub:'Turni, ferie, un collega che va via: succede in ogni palestra.'},
  {k:'point',n:'1',title:'Senza un <b>sistema unico</b>',list:[['La scheda è sul telefono del vecchio PT',''],['I test iniziali non si trovano più',''],['Il nuovo PT riparte da zero','']],mark:'✕'},
  {k:'point',n:'2',title:'Con lo <b>Spazio Palestra</b>',list:[['Anamnesi, patologie e farmaci già compilati',''],['Test e valutazioni con la data',''],['Tutte le schede, anche le precedenti','']],mark:'✓'},
  {k:'point',n:'3',title:'Il cliente <b>se ne accorge</b>',text:'Non deve rispiegare tutto da capo. Si sente seguito dalla palestra, non solo da una persona.'},
  {k:'point',title:'Vuoi provarlo nella <b>tua palestra</b>?',text:'Scrivici in DM: attiviamo lo Spazio Palestra e ti aiutiamo a partire.',cta:{l:'Spazio Palestra',s:'Per titolari e PT',r:'Scrivici in DM'}}
 ]},
-'g3-come-funziona':{foot:'Scrivici in DM',slides:[
+'g3-come-funziona':{light:1,foot:'Scrivici in DM',slides:[
  {k:'cols',title:'Spazio Palestra: <b>come funziona</b>.',fs:76,top:430,cols:[['1','Il titolare','Crea la palestra e invita i PT con un codice.'],['2','I PT','Lavorano sugli stessi clienti, modelli ed esercizi.'],['3','Il cliente','Riceve la scheda sul telefono con un link.']],note:'Ogni PT tiene anche il suo spazio personale, separato. Per attivarlo nella tua palestra, scrivici in DM.'}
 ]},
-'g4-libreria':{foot:'Scrivici in DM',slides:[
+'g4-libreria':{light:1,foot:'Scrivici in DM',slides:[
  {k:'point',top:200,title:'Le macchine della <b>tua palestra</b>, nella libreria.',text:'Nello Spazio Palestra aggiungi i vostri esercizi e modifichi quelli della libreria. Tutti i PT li ritrovano quando creano una scheda.',list:[['Più di 300 esercizi di partenza','Corpo libero, pesi, macchine, cavi, cardio'],['Esercizi della palestra','Con il badge "Palestra"'],['Esercizi modificati','Con il badge "Modificato"']],mark:'✓'}
 ]},
-// ── CASI CLINICI ── contenuto informativo per PT, sempre con il via libera del medico
-'m1-ipertensione':{slides:[
+// ── CASI CLINICI ── sfondo chiaro, max 5 slide. Contenuto informativo per PT, sempre con il via libera del medico
+'m1-ipertensione':{light:1,slides:[
  {k:'cover',tag:'Caso clinico',title:'Cliente con <b>ipertensione</b>: come impostare l\'allenamento.',sub:'Esempio: uomo, 52 anni, prende un betabloccante. Il medico ha dato il via libera.'},
- {k:'point',n:'1',title:'Il <b>respiro</b>',text:'Mai trattenere il fiato sotto sforzo: si <b>espira nella fase di spinta</b>.',box:'L\'apnea sotto carico fa salire molto la pressione. Attenzione anche alle tenute isometriche lunghe.'},
- {k:'point',n:'2',title:'L\'<b>intensità</b>',text:'Carichi moderati, ripetizioni medie, <b>nessuno sforzo massimale</b>.',box:'Lavoro aerobico e circuiti a bassa intensità sono ottimi alleati.'},
- {k:'point',n:'3',title:'Il <b>betabloccante</b>',text:'Tiene bassa la frequenza cardiaca: i battiti non dicono quanto sta faticando.',box:'Usa la <b>scala RPE</b> o il test del parlato: deve riuscire a parlare a frasi brevi.'},
- {k:'point',n:'4',title:'<b>Prima</b> e <b>dopo</b>',list:[['Misura la pressione prima e dopo la seduta',''],['Defaticamento graduale, niente stop di colpo',''],['Attenzione quando si rialza da terra','Può girare la testa']],mark:'✓'},
+ {k:'point',n:'1',title:'Respiro e <b>intensità</b>',list:[['Mai trattenere il fiato sotto sforzo','Si espira nella fase di spinta'],['Carichi moderati, nessuno sforzo massimale',''],['Attenzione alle tenute isometriche lunghe','']],mark:'✓'},
+ {k:'point',n:'2',title:'Il <b>betabloccante</b>',text:'Tiene bassa la frequenza cardiaca: i battiti non dicono quanto sta faticando.',box:'Usa la <b>scala RPE</b> o il test del parlato: deve riuscire a parlare a frasi brevi.'},
+ {k:'point',n:'3',title:'<b>Prima</b> e <b>dopo</b>',list:[['Misura la pressione prima e dopo la seduta',''],['Defaticamento graduale, niente stop di colpo',''],['Attenzione quando si rialza da terra','Può girare la testa']],mark:'✓'},
  {k:'point',title:'In PT Board le <b>precauzioni</b> sono nel programma.',text:'Segni ipertensione e farmaci nell\'anamnesi: il programma riporta le precauzioni da seguire.',box:'Contenuto informativo per professionisti. Con una patologia serve sempre il via libera del medico.',cta:1}
 ]},
-'m2-diabete':{slides:[
+'m2-diabete':{light:1,slides:[
  {k:'cover',tag:'Caso clinico',title:'Cliente con <b>diabete di tipo 2</b>: cosa sapere prima di allenarlo.',fs:96,sub:'Esempio: donna, 58 anni, prende un antidiabetico orale. Il medico ha dato il via libera.'},
- {k:'point',n:'1',title:'<b>Forza</b> e <b>aerobico</b>',text:'Servono entrambi, nella stessa settimana.',box:'Meglio non lasciare più di 2 giorni di fila senza attività.'},
- {k:'point',n:'2',title:'Quando <b>allenarsi</b>',text:'Mai a digiuno. Di solito <b>1-3 ore dopo un pasto</b>.',box:'Con insulina o alcuni antidiabetici orali c\'è il rischio di ipoglicemia: tieni sempre a portata di mano zuccheri semplici.'},
- {k:'point',n:'3',title:'I segnali dell\'<b>ipoglicemia</b>',list:[['Tremore e sudore freddo',''],['Fame improvvisa, debolezza',''],['Confusione, difficoltà a concentrarsi','']],mark:'!',box:'Stop alla seduta, zuccheri subito, e avvisa il medico se succede spesso.'},
- {k:'point',n:'4',title:'I <b>piedi</b>',text:'Scarpe comode e calze asciutte. Se c\'è neuropatia, controlla che non ci siano vesciche o ferite.'},
+ {k:'point',n:'1',title:'Cosa e <b>quando</b>',list:[['Forza e aerobico, nella stessa settimana','Non più di 2 giorni di fila senza attività'],['Mai a digiuno','Di solito 1-3 ore dopo un pasto'],['Zuccheri semplici sempre a portata di mano','Con insulina o alcuni antidiabetici orali']],mark:'✓'},
+ {k:'point',n:'2',title:'I segnali dell\'<b>ipoglicemia</b>',list:[['Tremore e sudore freddo',''],['Fame improvvisa, debolezza',''],['Confusione, difficoltà a concentrarsi','']],mark:'!',box:'Stop alla seduta, zuccheri subito, e avvisa il medico se succede spesso.'},
+ {k:'point',n:'3',title:'I <b>piedi</b>',text:'Scarpe comode e calze asciutte. Se c\'è neuropatia, controlla che non ci siano vesciche o ferite.'},
  {k:'point',title:'In PT Board le <b>precauzioni</b> sono nel programma.',text:'Segni diabete e farmaci nell\'anamnesi: il programma riporta le precauzioni da seguire.',box:'Contenuto informativo per professionisti. Con una patologia serve sempre il via libera del medico.',cta:1}
 ]},
-'m3-schiena':{slides:[
+'m3-schiena':{light:1,slides:[
  {k:'cover',tag:'Caso clinico',title:'Cliente con <b>ernia lombare</b>: come allenarlo in sicurezza.',sub:'Esempio: uomo, 41 anni, lavoro d\'ufficio. Diagnosi del medico, fase senza dolore acuto.'},
  {k:'point',n:'1',title:'Cosa <b>evitare</b>',list:[['Flessione della schiena sotto carico','Sit-up, stacchi a schiena tonda'],['Carichi pesanti sulla colonna','Squat pesante con bilanciere'],['Movimenti bruschi','']],mark:'✕'},
- {k:'point',n:'2',title:'Il <b>core</b> giusto',text:'Più <b>resistenza</b> che forza massima: tenute brevi e ripetute.',list:[['Bird dog',''],['Plank laterale',''],['Dead bug','']],mark:'✓'},
- {k:'point',n:'3',title:'Insegna la <b>cerniera d\'anca</b>',text:'Piegarsi dalle anche con la schiena neutra. Prima a corpo libero, poi con carichi leggeri.',box:'Serve in palestra e nella vita di tutti i giorni: raccogliere qualcosa da terra, sollevare una borsa.'},
- {k:'point',n:'4',title:'Quando <b>fermarsi</b>',list:[['Dolore che scende lungo la gamba',''],['Formicolii o intorpidimento',''],['Perdita di forza in una gamba','']],mark:'!',box:'Stop e invia il cliente dal medico.'},
- {k:'point',title:'In PT Board le <b>precauzioni</b> sono nel programma.',text:'Segni l\'ernia nell\'anamnesi: il programma riporta cosa evitare e cosa preferire.',box:'Contenuto informativo per professionisti. Lavora sempre in accordo con medico e fisioterapista.',cta:1}
+ {k:'point',n:'2',title:'Cosa <b>preferire</b>',list:[['Core di resistenza','Bird dog, plank laterale, dead bug'],['Cerniera d\'anca','Piegarsi dalle anche con la schiena neutra, prima a corpo libero'],['Carichi leggeri e progressivi','']],mark:'✓'},
+ {k:'point',n:'3',title:'Quando <b>fermarsi</b>',list:[['Dolore che scende lungo la gamba',''],['Formicolii o intorpidimento',''],['Perdita di forza in una gamba','']],mark:'!',box:'Stop e invia il cliente dal medico.'},
+ {k:'point',title:'In PT Board le <b>precauzioni</b> sono nel programma.',text:'Segni l\'ernia nell\'anamnesi: il programma riporta le precauzioni da seguire.',box:'Contenuto informativo per professionisti. Lavora sempre in accordo con medico e fisioterapista.',cta:1}
 ]},
-'m4-osteoporosi':{slides:[
+'m4-osteoporosi':{light:1,slides:[
  {k:'cover',tag:'Caso clinico',title:'Cliente con <b>osteoporosi</b>: forza sì, ma con le giuste attenzioni.',fs:96,sub:'Esempio: donna, 64 anni, in menopausa. Il medico ha dato il via libera.'},
  {k:'point',n:'1',title:'Il <b>carico</b> serve',text:'Le ossa rispondono al carico: <b>esercizi in piedi</b> e forza progressiva.',list:[['Camminata, step',''],['Squat e affondi assistiti',''],['Rematori e lavoro per la schiena','']],mark:'✓'},
  {k:'point',n:'2',title:'Cosa <b>evitare</b>',list:[['Flessione della schiena con carico','Crunch, sit-up, toccare le punte'],['Torsioni forzate del busto',''],['Salti, se non autorizzati','']],mark:'✕'},
- {k:'point',n:'3',title:'<b>Equilibrio</b>',text:'Una caduta è il rischio più grande. Lavora l\'equilibrio <b>ogni settimana</b>.',box:'Appoggio su una gamba, camminata tacco-punta, sempre vicino a un sostegno.'},
- {k:'point',n:'4',title:'La <b>postura</b>',text:'Rinforza i muscoli che tengono dritta la schiena. Aiuta nella vita di tutti i giorni.'},
- {k:'point',title:'In PT Board le <b>precauzioni</b> sono nel programma.',text:'Segni l\'osteoporosi nell\'anamnesi: il programma riporta cosa includere e cosa evitare.',box:'Contenuto informativo per professionisti. Con una patologia serve sempre il via libera del medico.',cta:1}
+ {k:'point',n:'3',title:'<b>Equilibrio</b> e postura',text:'Una caduta è il rischio più grande: lavora l\'equilibrio <b>ogni settimana</b>.',box:'Appoggio su una gamba, camminata tacco-punta, sempre vicino a un sostegno. E rinforza i muscoli che tengono dritta la schiena.'},
+ {k:'point',title:'In PT Board le <b>precauzioni</b> sono nel programma.',text:'Segni l\'osteoporosi nell\'anamnesi: il programma riporta le precauzioni da seguire.',box:'Contenuto informativo per professionisti. Con una patologia serve sempre il via libera del medico.',cta:1}
 ]},
-'m5-artrosi':{slides:[
+'m5-artrosi':{light:1,slides:[
  {k:'cover',tag:'Caso clinico',title:'Cliente con <b>artrosi al ginocchio</b>: muoversi fa parte della cura.',fs:96,sub:'Esempio: uomo, 67 anni, ex calciatore amatoriale. Il medico ha dato il via libera.'},
  {k:'point',n:'1',title:'<b>Rinforzo</b> mirato',text:'Quadricipiti e glutei forti aiutano a scaricare il ginocchio.',list:[['Alzarsi dalla sedia (sit-to-stand)',''],['Step basso',''],['Ponte per i glutei','']],mark:'✓'},
- {k:'point',n:'2',title:'<b>Basso impatto</b>',text:'Per la parte aerobica: <b>cyclette, nuoto, camminata</b>.',box:'Meglio evitare corsa e salti finché il ginocchio non li tollera.'},
+ {k:'point',n:'2',title:'<b>Basso impatto</b>',list:[['Cyclette, nuoto, camminata','Per la parte aerobica'],['Niente corsa e salti','Finché il ginocchio non li tollera'],['Riscaldamento lungo','10 minuti di mobilità e cyclette prima di caricare']],mark:'✓'},
  {k:'point',n:'3',title:'La regola del <b>dolore</b>',text:'Un fastidio lieve durante l\'esercizio può andare bene.',box:'Se il <b>giorno dopo</b> il dolore è peggiorato o il ginocchio è gonfio, riduci carico o volume.'},
- {k:'point',n:'4',title:'<b>Riscaldamento</b> lungo',text:'10 minuti di mobilità e cyclette prima di caricare. Le articolazioni rigide hanno bisogno di più tempo.'},
- {k:'point',title:'In PT Board le <b>precauzioni</b> sono nel programma.',text:'Segni l\'artrosi nell\'anamnesi: il programma riporta cosa preferire ed evitare.',box:'Contenuto informativo per professionisti. Con una patologia serve sempre il via libera del medico.',cta:1}
+ {k:'point',title:'In PT Board le <b>precauzioni</b> sono nel programma.',text:'Segni l\'artrosi nell\'anamnesi: il programma riporta le precauzioni da seguire.',box:'Contenuto informativo per professionisti. Con una patologia serve sempre il via libera del medico.',cta:1}
 ]},
-'m6-fermarsi':{slides:[
+'m6-fermarsi':{light:1,slides:[
  {k:'point',top:170,title:'4 segnali per <b>fermare subito</b> la seduta.',list:[['Dolore o peso al petto',''],['Vertigini o sensazione di svenimento',''],['Fiato corto fuori misura per lo sforzo',''],['Battito irregolare o molto accelerato','']],mark:'!',box:'Stop, fai sedere il cliente e invitalo a sentire il medico. Se il dolore al petto è forte o non passa: <b>112</b>.'}
 ]}
 };

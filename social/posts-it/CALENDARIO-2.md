@@ -1,6 +1,6 @@
 # Calendario post · seconda parte · 14 gennaio – 4 febbraio 2027 (PROPOSTA)
 
-Temi: **Spazio Palestra** (g1-g4) e **casi clinici** (m1-m6). Ora 18:30 (Italia). Formato 1080×1350.
+Temi: **Spazio Palestra** (g1-g4) e **casi clinici** (m1-m6). Ora 18:30 (Italia). Formato 1080×1350, sfondo chiaro, caroselli di 5 slide al massimo.
 **Niente si pubblica senza l'ok di Steve.**
 
 - Palestre: il piano Palestra non è ancora acquistabile online (in app "in arrivo"), quindi niente prezzi; la chiamata all'azione è "Scrivici in DM".
@@ -9,20 +9,20 @@ Temi: **Spazio Palestra** (g1-g4) e **casi clinici** (m1-m6). Ora 18:30 (Italia)
 
 | Data | Tipo | Cartella | Tema |
 |---|---|---|---|
-| Gio 14/1 | Carosello (6) | `m1-ipertensione/` | Caso clinico: ipertensione |
-| Sab 16/1 | Carosello (6) | `g1-palestra/` | Una palestra, tanti PT |
+| Gio 14/1 | Carosello (5) | `m1-ipertensione/` | Caso clinico: ipertensione |
+| Sab 16/1 | Carosello (5) | `g1-palestra/` | Una palestra, tanti PT |
 | Mar 19/1 | Post | `m6-fermarsi/01.jpg` | 4 segnali per fermare la seduta |
-| Gio 21/1 | Carosello (6) | `m2-diabete/` | Caso clinico: diabete tipo 2 |
+| Gio 21/1 | Carosello (5) | `m2-diabete/` | Caso clinico: diabete tipo 2 |
 | Sab 23/1 | Carosello (5) | `g2-cambio-pt/` | Il cliente cambia PT |
-| Mar 26/1 | Carosello (6) | `m3-schiena/` | Caso clinico: ernia lombare |
+| Mar 26/1 | Carosello (5) | `m3-schiena/` | Caso clinico: ernia lombare |
 | Gio 28/1 | Post | `g3-come-funziona/01.jpg` | Spazio Palestra: come funziona |
-| Sab 30/1 | Carosello (6) | `m4-osteoporosi/` | Caso clinico: osteoporosi |
+| Sab 30/1 | Carosello (5) | `m4-osteoporosi/` | Caso clinico: osteoporosi |
 | Mar 2/2 | Post | `g4-libreria/01.jpg` | Libreria esercizi della palestra |
-| Gio 4/2 | Carosello (6) | `m5-artrosi/` | Caso clinico: artrosi al ginocchio |
+| Gio 4/2 | Carosello (5) | `m5-artrosi/` | Caso clinico: artrosi al ginocchio |
 
 ---
 
-## Gio 14/1 · Ipertensione (`m1-ipertensione/`, 6 immagini)
+## Gio 14/1 · Ipertensione (`m1-ipertensione/`, 5 immagini)
 Cliente con ipertensione: come impostare l'allenamento? 👇
 
 1️⃣ Mai trattenere il fiato sotto sforzo: si espira nella fase di spinta
@@ -36,7 +36,7 @@ In PT Board, se segni ipertensione e farmaci nell'anamnesi, il programma riporta
 
 #personaltrainer #ipertensione #allenamentoesalute #esercizioterapeutico #coachitaliani
 
-## Sab 16/1 · Una palestra, tanti PT (`g1-palestra/`, 6 immagini)
+## Sab 16/1 · Una palestra, tanti PT (`g1-palestra/`, 5 immagini)
 Nella tua palestra ogni PT ha il suo Excel? 👇
 
 Con lo Spazio Palestra di PT Board:
@@ -65,7 +65,7 @@ Nell'anamnesi di PT Board segni anche i sintomi sotto sforzo, così li hai sempr
 
 #personaltrainer #sicurezza #primosoccorso #allenamentoesalute #coachitaliani
 
-## Gio 21/1 · Diabete di tipo 2 (`m2-diabete/`, 6 immagini)
+## Gio 21/1 · Diabete di tipo 2 (`m2-diabete/`, 5 immagini)
 Cliente con diabete di tipo 2: cosa sapere prima di allenarlo 👇
 
 1️⃣ Forza e aerobico, entrambi, nella stessa settimana
@@ -91,7 +91,7 @@ Vuoi provarlo nella tua palestra? Scrivici in DM 📩
 
 #palestra #personaltrainer #gestionepalestra #fitnessclub #clienti
 
-## Mar 26/1 · Ernia lombare (`m3-schiena/`, 6 immagini)
+## Mar 26/1 · Ernia lombare (`m3-schiena/`, 5 immagini)
 Cliente con ernia lombare: come allenarlo in sicurezza 👇
 
 ❌ Niente flessione della schiena sotto carico (sit-up, stacchi a schiena tonda)
@@ -118,7 +118,7 @@ Vuoi attivarlo nella tua palestra? Scrivici in DM 📩
 
 #palestra #personaltrainer #gestionepalestra #softwarepalestra #fitnessclub
 
-## Sab 30/1 · Osteoporosi (`m4-osteoporosi/`, 6 immagini)
+## Sab 30/1 · Osteoporosi (`m4-osteoporosi/`, 5 immagini)
 Cliente con osteoporosi: forza sì, ma con le giuste attenzioni 👇
 
 ✅ Esercizi in piedi e forza progressiva: le ossa rispondono al carico
@@ -141,7 +141,7 @@ Vuoi provarlo nella tua palestra? Scrivici in DM 📩
 
 #palestra #personaltrainer #softwarepalestra #schedadiallenamento #fitnessclub
 
-## Gio 4/2 · Artrosi al ginocchio (`m5-artrosi/`, 6 immagini)
+## Gio 4/2 · Artrosi al ginocchio (`m5-artrosi/`, 5 immagini)
 Cliente con artrosi al ginocchio: muoversi fa parte della cura 👇
 
 1️⃣ Rinforzo di quadricipiti e glutei: sit-to-stand, step basso, ponte
