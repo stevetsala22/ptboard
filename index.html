@@ -6190,9 +6190,9 @@ function PatientDetail({patient,exercises,T,onBack,onEdit,onDelete,onUpdate,onUp
         var ripCol=ex.reps||'—';
         var recCol=ex.rec?fmtSec(ex.rec):'—';
         // Esercizio con unita' 'time' (toggle PT): suffisso 's' sui secondi.
-        if(ex.repsMode==='time'||ex.repsMode==='dist'||ex.repsMode==='cal'||ex.perLato) ripCol=fmtDose(ex,T);
         var _ts=tipoSerieOf(ex);
         if(_ts==='piramide'||_ts==='piramideInv'||_ts==='v21') ripCol=ripSerie(ex,T);
+        else if(ex.repsMode==='time'||ex.repsMode==='dist'||ex.repsMode==='cal'||ex.perLato)ripCol=fmtDose(ex,T);
         else if(isCardio){ripCol=String(ex.reps||'15').indexOf('min')!==-1?ex.reps:(ex.reps||'15')+' min';recCol='—';}
         else if(isCore&&String(ex.reps).indexOf('s')!==-1){ripCol=ex.reps;}
         var rowBg=ei%2===0?'#f8fafc':'#ffffff';
