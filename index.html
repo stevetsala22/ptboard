@@ -6211,7 +6211,7 @@ function PatientDetail({patient,exercises,T,onBack,onEdit,onDelete,onUpdate,onUp
         var _car=fmtCarico(ex.peso);
         var _sub=[];
         if(gruppo) _sub.push(esc(gruppo));
-        if(livello) _sub.push('<span class="lv-badge" style="background:'+livBg+';color:'+livClr+'">'+esc(livello)+'</span>');
+        // Il livello dell'esercizio (Base/Intermedio/Avanzato) serve al PT, non al cliente: niente nel PDF.
         if(_ts){var _ti=TIPI_SERIE[_ts];_sub.unshift('<span class="lv-badge" style="background:'+_ti.bg+';color:'+_ti.col+'">'+esc((_ti.icon?_ti.icon+' ':'')+nomeTipoSerie(_ts,T))+'</span>');}
         return blkHdr+'<tr class="'+rowClass+'" style="background:'+rowBg+'">'+
           '<td class="num-cell"'+_firstSt+'><div class="num-circle"'+_numSt+'>'+esc(String(_numeri[ei]||ei+1))+'</div></td>'+
