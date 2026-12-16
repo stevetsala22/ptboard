@@ -64,6 +64,29 @@ var fbDb=firebase.firestore();
   .day-chips{flex:1;display:flex;gap:6px;flex-wrap:wrap}
   .day-chip{padding:7px 12px;border-radius:10px;border:1px solid #d3d1c7;background:#fff;color:#5F5E5A;font:700 12px inherit;font-family:inherit;cursor:pointer}
   .day-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .st-last{margin-top:6px;font-size:12px;background:#f0fdf4;border-left:3px solid #16a34a;border-radius:6px;padding:5px 8px;color:#166534;line-height:1.4}
+  .st-last b{color:#14532d}.st-last.first{background:#f8fafc;border-left-color:#cbd5e1;color:#64748b}
+  .st-btn{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 48px);margin:12px 24px 0;padding:11px 14px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;font:800 14px inherit;font-family:inherit;cursor:pointer;text-align:left}
+  .st-ov{position:fixed;inset:0;z-index:9000;background:#fafafa;overflow:auto;-webkit-overflow-scrolling:touch}
+  .st-wrap{max-width:480px;margin:0 auto;padding-bottom:40px}
+  .st-top{position:sticky;top:0;background:#fff;border-bottom:1px solid #f0f0ec;padding:12px 16px;display:flex;align-items:center;gap:10px;z-index:2}
+  .st-top button{border:none;background:transparent;font:700 14px inherit;font-family:inherit;color:#185FA5;cursor:pointer;padding:4px 0}
+  .st-top b{font-size:16px;color:#042C53}
+  .st-tabs{display:flex;margin:12px 16px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;background:#fff}
+  .st-tabs button{flex:1;padding:9px;border:none;background:transparent;font:700 13px inherit;font-family:inherit;color:#64748b;cursor:pointer}
+  .st-tabs button.on{background:var(--accent);color:#fff}
+  .st-card{margin:0 16px 10px;border:1px solid #eef0f3;border-radius:12px;overflow:hidden;background:#fff}
+  .st-h{background:#f8fafc;padding:8px 12px;font-size:13px;font-weight:800;color:#042C53;display:flex;justify-content:space-between;gap:8px}
+  .st-h span{color:#64748b;font-weight:600}
+  .st-r{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;font-size:13px;border-top:1px solid #f1f5f9;color:#042C53}
+  .st-r i{font-style:normal;color:#475569;text-align:right}
+  .st-pr{margin:0 16px 10px;padding:11px 12px;border:1px solid #eef0f3;border-radius:12px;background:#fff}
+  .st-prh{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:#042C53}
+  .st-up{color:#16a34a;font-size:13px;font-weight:800}.st-eq{color:#64748b;font-size:13px;font-weight:700}
+  .st-bars{display:flex;align-items:flex-end;gap:5px;height:46px;margin-top:8px}
+  .st-bars div{flex:1;background:#bfdbfe;border-radius:4px 4px 0 0;min-height:6px}.st-bars div:last-child{background:var(--accent)}
+  .st-lab{display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;margin-top:4px}
+  .st-empty{margin:24px 16px;font-size:14px;color:#64748b;text-align:center;line-height:1.5}
   .ts-row{margin-top:5px}
   .ts-tag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;padding:2px 8px;border-radius:10px}
   .ts-how{font-size:12px;color:#475569;background:#f8fafc;border-left:3px solid #7c3aed;padding:6px 9px;border-radius:6px;margin-top:6px;line-height:1.4}
@@ -216,6 +239,7 @@ var fbDb=firebase.firestore();
     </section>
 
     <section id="schedaBox"></section>
+    <div id="mieSeduteBox"></div>
 
     <section class="top-controls">
       <div class="ctrl-row">
@@ -277,7 +301,7 @@ var fbDb=firebase.firestore();
       attuale:'✅ Scheda attuale',dal:'Dal {d}',vecchia:'🕓 Scheda vecchia · non più in uso',tornaAttuale:'← Torna alla scheda attuale',soloConsultare:'Questa scheda è solo da consultare: le sedute si salvano sulla scheda attuale.',precedenti:'📁 Schede precedenti ({n})',aperta:'Aperta',apri:'Apri ›',
       regole:'📌 Regole',progressione:'📈 Progressione',risc:'🔥 Riscaldamento',defat:'🧘 Defaticamento',principale:'Parte principale',perLato:' per lato',rec:'rec',chiudi:'Chiudi',comeSiEsegue:'▶ Come si esegue',esecuzione:'Esecuzione: {n}',posRif:'Posizione di riferimento · ',posPart:'Posizione di partenza e di arrivo · ',
       reps:'reps',inserisci:'Inserisci peso o reps prima',completati:'✓ {n}s completati',aTempo:'A tempo: {n} secondi',rifai:'↻ Rifai',start:'▶ Start',salvataggio:'Salvataggio...',salvato:'✓ Salvato',sedutaSalvata:'Seduta salvata',errSalva:'Errore salvataggio, riprova',
-      linkNonValido:'Link non valido.',nonTrovata:'Scheda non trovata. Controlla il link.',nonAttivo:'Questo link non è più attivo. Contatta il tuo personal trainer.',vuota:'La scheda non contiene esercizi. Contatta il tuo personal trainer.',
+      mieSedute:'📈 Le mie sedute ({n})',titSedute:'Le mie sedute',indietro:'← Indietro',tSedute:'Sedute',tProgressi:'Progressi',ultimaVolta:'↺ Ultima volta ({d}):',tutteFatte:'💪 tutte fatte: prova ad aumentare',primaVolta:'Prima volta: scegli un carico con cui fai tutte le ripetizioni bene',nessunaSeduta:'Nessuna seduta salvata. Alla fine dell\'allenamento premi "Salva seduta".',nEs1:'1 esercizio',nEsN:'{n} esercizi',nessunCarico:'I progressi compaiono quando segni i kg nelle sedute.',fatte:'fatte',linkNonValido:'Link non valido.',nonTrovata:'Scheda non trovata. Controlla il link.',nonAttivo:'Questo link non è più attivo. Contatta il tuo personal trainer.',vuota:'La scheda non contiene esercizi. Contatta il tuo personal trainer.',
       ts:{piramide:['▲ Piramidale','Più carico a ogni serie, meno ripetizioni.'],piramideInv:['▼ Piramide inversa','Si parte pesanti, poi meno carico e più ripetizioni a ogni serie.'],drop:['Drop set','All\'ultima serie: togli il 20-30% del peso e continua senza pausa.'],restpause:['Rest-pause','Arriva quasi al cedimento, riposa 15 secondi e fai altre ripetizioni (2-3 volte).'],stripping:['Stripping','All\'ultima serie: togli peso più volte di fila, senza pausa.'],negative:['Negative','Discesa lenta, 3-5 secondi, in ogni ripetizione.'],v21:['21','7 ripetizioni dal basso a metà, 7 da metà in alto, 7 complete.'],cluster:['Cluster','Dividi la serie in mini-blocchi di 2-3 ripetizioni con 10-15 secondi di pausa.'],cedimento:['A cedimento','Continua fino all\'ultima ripetizione fatta bene.']}},
     en:{loading:'Loading your plan...',tuaScheda:'Your workout plan',pt:'Coach',dataSeduta:'📅 Session date',giorno:'📋 Day',salva:'Save session',firma:'Plan created with <b>PT Board</b> · create your plans for free',recupero:'Rest',salta:'Skip',esercizio:'Exercise',
       superset:'Superset',circuito:'Circuit',emom:'EMOM',amrap:'AMRAP',hyrox:'Hyrox',finisher:'Finisher',giro:'round',giri:'rounds',
@@ -288,7 +312,7 @@ var fbDb=firebase.firestore();
       attuale:'✅ Current plan',dal:'From {d}',vecchia:'🕓 Old plan · no longer in use',tornaAttuale:'← Back to the current plan',soloConsultare:'This plan is for reference only: sessions are saved on the current plan.',precedenti:'📁 Previous plans ({n})',aperta:'Open',apri:'Open ›',
       regole:'📌 Rules',progressione:'📈 Progression',risc:'🔥 Warm-up',defat:'🧘 Cool-down',principale:'Main part',perLato:' per side',rec:'rest',chiudi:'Close',comeSiEsegue:'▶ How to do it',esecuzione:'How to do: {n}',posRif:'Reference position · ',posPart:'Start and end position · ',
       reps:'reps',inserisci:'Enter weight or reps first',completati:'✓ {n}s done',aTempo:'Timed: {n} seconds',rifai:'↻ Redo',start:'▶ Start',salvataggio:'Saving...',salvato:'✓ Saved',sedutaSalvata:'Session saved',errSalva:'Could not save, try again',
-      linkNonValido:'Invalid link.',nonTrovata:'Plan not found. Check the link.',nonAttivo:'This link is no longer active. Contact your coach.',vuota:'This plan has no exercises. Contact your coach.',
+      mieSedute:'📈 My sessions ({n})',titSedute:'My sessions',indietro:'← Back',tSedute:'Sessions',tProgressi:'Progress',ultimaVolta:'↺ Last time ({d}):',tutteFatte:'💪 all done: try a bit more weight',primaVolta:'First time: pick a weight you can do all the reps with good form',nessunaSeduta:'No sessions saved yet. At the end of your workout tap "Save session".',nEs1:'1 exercise',nEsN:'{n} exercises',nessunCarico:'Progress shows up once you log the weight (kg) in your sessions.',fatte:'done',linkNonValido:'Invalid link.',nonTrovata:'Plan not found. Check the link.',nonAttivo:'This link is no longer active. Contact your coach.',vuota:'This plan has no exercises. Contact your coach.',
       ts:{piramide:['▲ Pyramid','More weight each set, fewer reps.'],piramideInv:['▼ Reverse pyramid','Start heavy, then less weight and more reps each set.'],drop:['Drop set','On the last set: remove 20-30% of the weight and keep going without rest.'],restpause:['Rest-pause','Go close to failure, rest 15 seconds and do a few more reps (2-3 times).'],stripping:['Stripping','On the last set: remove weight several times in a row, without rest.'],negative:['Negatives','Slow lowering, 3-5 seconds, on every rep.'],v21:['21s','7 reps bottom to middle, 7 middle to top, 7 full.'],cluster:['Cluster','Split the set into mini-blocks of 2-3 reps with 10-15 seconds of rest.'],cedimento:['To failure','Keep going until the last rep done with good form.']}},
     fr:{loading:'Chargement du programme...',tuaScheda:'Ton programme',pt:'Coach ',dataSeduta:'📅 Date de la séance',giorno:'📋 Jour',salva:'Enregistrer la séance',firma:'Programme créé avec <b>PT Board</b> · crée tes programmes gratuitement',recupero:'Récupération',salta:'Passer',esercizio:'Exercice',
       superset:'Superset',circuito:'Circuit',emom:'EMOM',amrap:'AMRAP',hyrox:'Hyrox',finisher:'Finisher',giro:'tour',giri:'tours',
@@ -299,7 +323,7 @@ var fbDb=firebase.firestore();
       attuale:'✅ Programme actuel',dal:'Depuis le {d}',vecchia:'🕓 Ancien programme · plus utilisé',tornaAttuale:'← Revenir au programme actuel',soloConsultare:'Ce programme est seulement à consulter : les séances s\'enregistrent sur le programme actuel.',precedenti:'📁 Programmes précédents ({n})',aperta:'Ouvert',apri:'Ouvrir ›',
       regole:'📌 Règles',progressione:'📈 Progression',risc:'🔥 Échauffement',defat:'🧘 Retour au calme',principale:'Partie principale',perLato:' par côté',rec:'récup',chiudi:'Fermer',comeSiEsegue:'▶ Comment le faire',esecuzione:'Exécution : {n}',posRif:'Position de référence · ',posPart:'Position de départ et d\'arrivée · ',
       reps:'rép.',inserisci:'Saisis d\'abord le poids ou les répétitions',completati:'✓ {n}s faites',aTempo:'En temps : {n} secondes',rifai:'↻ Refaire',start:'▶ Démarrer',salvataggio:'Enregistrement...',salvato:'✓ Enregistré',sedutaSalvata:'Séance enregistrée',errSalva:'Erreur d\'enregistrement, réessaie',
-      linkNonValido:'Lien non valide.',nonTrovata:'Programme introuvable. Vérifie le lien.',nonAttivo:'Ce lien n\'est plus actif. Contacte ton coach.',vuota:'Ce programme ne contient pas d\'exercices. Contacte ton coach.',
+      mieSedute:'📈 Mes séances ({n})',titSedute:'Mes séances',indietro:'← Retour',tSedute:'Séances',tProgressi:'Progrès',ultimaVolta:'↺ La dernière fois ({d}) :',tutteFatte:'💪 tout fait : essaie un peu plus lourd',primaVolta:'Première fois : choisis une charge avec laquelle tu fais toutes les répétitions correctement',nessunaSeduta:'Aucune séance enregistrée. À la fin de l\'entraînement, appuie sur « Enregistrer la séance ».',nEs1:'1 exercice',nEsN:'{n} exercices',nessunCarico:'Les progrès apparaissent quand tu notes les kg dans tes séances.',fatte:'faites',linkNonValido:'Lien non valide.',nonTrovata:'Programme introuvable. Vérifie le lien.',nonAttivo:'Ce lien n\'est plus actif. Contacte ton coach.',vuota:'Ce programme ne contient pas d\'exercices. Contacte ton coach.',
       ts:{piramide:['▲ Pyramide','Plus de charge à chaque série, moins de répétitions.'],piramideInv:['▼ Pyramide inversée','On commence lourd, puis moins de charge et plus de répétitions à chaque série.'],drop:['Drop set','À la dernière série : retire 20-30 % du poids et continue sans pause.'],restpause:['Rest-pause','Va presque jusqu\'à l\'échec, repose-toi 15 secondes et refais quelques répétitions (2-3 fois).'],stripping:['Stripping','À la dernière série : retire du poids plusieurs fois de suite, sans pause.'],negative:['Négatives','Descente lente, 3-5 secondes, à chaque répétition.'],v21:['21','7 répétitions du bas au milieu, 7 du milieu en haut, 7 complètes.'],cluster:['Cluster','Divise la série en mini-blocs de 2-3 répétitions avec 10-15 secondes de pause.'],cedimento:['Jusqu\'à l\'échec','Continue jusqu\'à la dernière répétition bien faite.']}}
   };
   var LANG=(function(){var l=String(navigator.language||'it').slice(0,2).toLowerCase();return TXT[l]?l:'it';})();
@@ -582,6 +606,7 @@ var fbDb=firebase.firestore();
       chips.hidden=false;sel.style.display='none';
     }else{chips.hidden=true;sel.style.display='';}
 
+    renderMieSedute();
     renderExerciseList();
     $('loadingScreen').style.display='none';
     $('mainContent').style.display='block';
@@ -623,6 +648,82 @@ var fbDb=firebase.firestore();
     cluster:{n:'Cluster',c:'#b45309',bg:'#fef3c7',d:'Dividi la serie in mini-blocchi di 2-3 ripetizioni con 10-15 secondi di pausa.'},
     cedimento:{n:'A cedimento',c:'#b91c1c',bg:'#fee2e2',d:'Continua fino all\'ultima ripetizione fatta bene.'}
   };
+  // ── STORICO DEL CLIENTE (sharedClients.log): "ultima volta" sotto l'esercizio e pagina "Le mie sedute" ──
+  var LOG=[];
+  function pulisciLog(arr){
+    return (Array.isArray(arr)?arr:[]).filter(function(x){return x&&typeof x==='object';}).map(function(x){
+      var ts=+x.ts||0;if(!ts&&x.data){var d=new Date(x.data);ts=isNaN(d)?0:d.getTime();}
+      return {ts:ts,giorno:String(x.giorno||''),esercizi:(Array.isArray(x.esercizi)?x.esercizi:[]).filter(function(e){return e&&e.nome;}).map(function(e){
+        var sets=(Array.isArray(e.sets)?e.sets:[]).filter(function(z){return z&&typeof z==='object';}).map(function(z){return {reps:String(z.reps==null?'':z.reps),kg:String(z.kg==null?'':z.kg),sec:String(z.sec==null?'':z.sec),fatto:!!z.fatto};});
+        // Sedute salvate con il formato piu' vecchio: {serie, reps, carico} senza le singole serie.
+        if(!sets.length&&(e.reps||e.carico)){var kg=(String(e.carico||'').match(/\d+([.,]\d+)?/)||[''])[0];for(var n=0;n<Math.min(10,+e.serie||1);n++)sets.push({reps:String(e.reps||''),kg:kg,sec:'',fatto:false});}
+        return {nome:String(e.nome),timed:!!e.timed,sets:sets};
+      })};
+    }).sort(function(a,b){return a.ts-b.ts;});
+  }
+  function nkey(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+  function numKg(v){var n=parseFloat(String(v||'').replace(',','.'));return isFinite(n)&&n>0?n:0;}
+  function setsUtili(ex){return ex.sets.filter(function(z){return z.reps||z.kg||z.sec||z.fatto;});}
+  function dataBreve(ts){if(!ts)return '';var d=new Date(ts);try{return d.toLocaleDateString(LANG,{day:'numeric',month:'short'});}catch(e){var m=t('mesi')||[];return d.getDate()+' '+String(m[d.getMonth()]||'').slice(0,4);}}
+  // Testo compatto delle serie: "16 kg × 10 · 10 · 9" (stesso peso) oppure "16×10 · 18×8".
+  function testoSerie(ex){
+    var ss=setsUtili(ex);if(!ss.length)return '';
+    if(ex.timed)return ss.map(function(z){return z.sec?fmtSec(z.sec):'✓';}).join(' · ');
+    var kgs=ss.map(function(z){return z.kg;}).filter(Boolean);
+    var stesso=kgs.length===ss.length&&kgs.every(function(k){return k===kgs[0];});
+    if(stesso)return kgs[0]+' kg × '+ss.map(function(z){return z.reps||'—';}).join(' · ');
+    if(!kgs.length)return ss.map(function(z){return z.reps||'—';}).join(' · ')+' '+t('reps');
+    return ss.map(function(z){return (z.kg?z.kg+'×':'')+(z.reps||'—');}).join(' · ');
+  }
+  function ultimaVolta(nome){
+    var k=nkey(nome);
+    for(var i=LOG.length-1;i>=0;i--){var es=LOG[i].esercizi;for(var j=0;j<es.length;j++){if(nkey(es[j].nome)===k&&setsUtili(es[j]).length)return {entry:LOG[i],ex:es[j]};}}
+    return null;
+  }
+  function tutteFatte(e,ex){
+    if(ex.timed)return false;
+    var ss=setsUtili(ex);if(ss.length<(+e.serie||1))return false;
+    return ss.every(function(z,i){var obj=parseInt(ripPerSerie(e,i)||e.reps,10);var r=parseInt(z.reps,10);return obj>0&&r>=obj&&!!z.kg;});
+  }
+  function htmlUltimaVolta(e){
+    if(!LOG.length)return '';
+    var u=ultimaVolta(e.nome);
+    if(!u)return '<div class="st-last first">'+esc(t('primaVolta'))+'</div>';
+    return '<div class="st-last">'+esc(t('ultimaVolta',{d:dataBreve(u.entry.ts)}))+' <b>'+esc(testoSerie(u.ex))+'</b>'+(tutteFatte(e,u.ex)?' '+esc(t('tutteFatte')):'')+'</div>';
+  }
+  function renderMieSedute(){
+    var box=$('mieSeduteBox');if(!box)return;
+    box.innerHTML=LOG.length?'<button type="button" class="st-btn" id="stOpen">'+esc(t('mieSedute',{n:LOG.length}))+'<span>›</span></button>':'';
+    var b=$('stOpen');if(b)b.addEventListener('click',function(){apriStorico('sedute');});
+  }
+  function apriStorico(tab){
+    var ov=$('stOv');
+    if(!ov){ov=document.createElement('div');ov.id='stOv';ov.className='st-ov';document.body.appendChild(ov);}
+    var h='<div class="st-wrap"><div class="st-top"><button type="button" data-st="chiudi">'+esc(t('indietro'))+'</button><b>'+esc(t('titSedute'))+'</b></div>'+
+      '<div class="st-tabs"><button type="button" data-st="sedute" class="'+(tab==='sedute'?'on':'')+'">'+esc(t('tSedute'))+'</button><button type="button" data-st="progressi" class="'+(tab==='progressi'?'on':'')+'">'+esc(t('tProgressi'))+'</button></div>';
+    if(!LOG.length) h+='<div class="st-empty">'+esc(t('nessunaSeduta'))+'</div>';
+    else if(tab==='sedute'){
+      LOG.slice().reverse().forEach(function(en){
+        var es=en.esercizi.filter(function(x){return setsUtili(x).length;});
+        if(!es.length)return;
+        h+='<div class="st-card"><div class="st-h">'+esc(dataBreve(en.ts)+(en.giorno?' · '+en.giorno:''))+'<span>'+esc(es.length===1?t('nEs1'):t('nEsN',{n:es.length}))+'</span></div>'+
+          es.map(function(x){return '<div class="st-r">'+esc(x.nome)+'<i>'+esc(testoSerie(x))+'</i></div>';}).join('')+'</div>';
+      });
+    }else{
+      var per={},ord=[];
+      LOG.forEach(function(en){en.esercizi.forEach(function(x){var mx=0;setsUtili(x).forEach(function(z){mx=Math.max(mx,numKg(z.kg));});if(!mx)return;var k=nkey(x.nome);if(!per[k]){per[k]={nome:x.nome,v:[]};ord.push(k);}per[k].v.push(mx);});});
+      if(!ord.length) h+='<div class="st-empty">'+esc(t('nessunCarico'))+'</div>';
+      ord.forEach(function(k){
+        var it=per[k],v=it.v.slice(-8),max=Math.max.apply(null,v),d=Math.round((v[v.length-1]-v[0])*10)/10;
+        var fmt=function(n){return String(Math.round(n*10)/10).replace('.',',')+' kg';};
+        h+='<div class="st-pr"><div class="st-prh">'+esc(it.nome)+(d>0?'<span class="st-up">+'+esc(fmt(d))+'</span>':'<span class="st-eq">'+(d<0?esc('−'+fmt(-d)):'= '+esc(fmt(v[v.length-1])))+'</span>')+'</div>'+
+          '<div class="st-bars">'+v.map(function(n){return '<div style="height:'+Math.max(14,Math.round(n/max*100))+'%"></div>';}).join('')+'</div>'+
+          '<div class="st-lab"><span>'+esc(fmt(v[0]))+'</span><span>'+esc(fmt(v[v.length-1]))+'</span></div></div>';
+      });
+    }
+    ov.innerHTML=h+'</div>';ov.scrollTop=0;
+    ov.onclick=function(ev){var b=ev.target.closest('[data-st]');if(!b)return;var a=b.getAttribute('data-st');if(a==='chiudi'){ov.remove();return;}apriStorico(a);};
+  }
   function ripPerSerie(e,i){if(e.schemaRip){var p=e.schemaRip.split('-');if(p[i])return p[i];}return null;}
   function renderExerciseBlock(e,ei){
     var st=stato.giorni[giornoAttivo].esercizi[ei];
@@ -666,7 +767,7 @@ var fbDb=firebase.firestore();
     if(e.schemaRip) dose=e.schemaRip+(e.lato?t('perLato'):'');
     else if(e.tipoSerie==='v21') dose='7+7+7';
     var tsHtml=ts?'<div class="ts-row"><span class="ts-tag" style="background:'+ts.bg+';color:'+ts.c+'">'+esc(t('ts')[e.tipoSerie][0])+'</span></div><div class="ts-how" style="border-left-color:'+ts.c+'">'+esc(t('ts')[e.tipoSerie][1])+'</div>':'';
-    header.innerHTML='<div class="ex-header-left"><div class="ex-name"><span class="ex-num">'+esc(num)+'</span>'+esc(e.nome)+'</div><div class="ex-target">'+(aDurata?'':esc(String(e.serie||''))+' × ')+esc(dose)+esc(carico)+(e.rec?' · '+esc(fmtT(e.rec))+' '+t('rec'):'')+'</div>'+tsHtml+(e.muscoli?'<div class="ex-muscles">'+esc(e.muscoli)+'</div>':'')+(e.nota?'<div class="ex-nota">'+esc(e.nota)+'</div>':'')+'</div><div class="ex-progress'+(allDone?' done':'')+'">'+doneSets+'/'+totalSets+'</div>';
+    header.innerHTML='<div class="ex-header-left"><div class="ex-name"><span class="ex-num">'+esc(num)+'</span>'+esc(e.nome)+'</div><div class="ex-target">'+(aDurata?'':esc(String(e.serie||''))+' × ')+esc(dose)+esc(carico)+(e.rec?' · '+esc(fmtT(e.rec))+' '+t('rec'):'')+'</div>'+tsHtml+htmlUltimaVolta(e)+(e.muscoli?'<div class="ex-muscles">'+esc(e.muscoli)+'</div>':'')+(e.nota?'<div class="ex-nota">'+esc(e.nota)+'</div>':'')+'</div><div class="ex-progress'+(allDone?' done':'')+'">'+doneSets+'/'+totalSets+'</div>';
     block.appendChild(header);
 
     // Animazione "Come si esegue" (anim-esercizi.js), dentro il blocco: updateProgress usa l'indice dei figli.
@@ -830,6 +931,7 @@ var fbDb=firebase.firestore();
       log:firebase.firestore.FieldValue.arrayUnion(entry),
       updatedAt:Date.now()
     }).then(function(){
+      LOG=LOG.concat(pulisciLog([entry]));renderMieSedute();
       btn.textContent=t('salvato');
       btn.classList.add('saved');
       showToast(t('sedutaSalvata'),'ok');
@@ -939,6 +1041,7 @@ var fbDb=firebase.firestore();
       var data=doc.data();
       if(data.attivo===false){mostraErrore(t('nonAttivo'));return;}
       SCHEDA=adatta(data);
+      LOG=pulisciLog(data.log);
       var _l=data.schedaAttuale&&data.schedaAttuale.lingua;if(typeof _l==='string'&&TXT[_l])setLang(_l);
       applyGymBrandingSnapshot(SCHEDA.gymBranding);
       if(!SCHEDA.giorni.length){mostraErrore(t('vuota'));return;}
