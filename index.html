@@ -6070,6 +6070,60 @@ function PatientDetail({patient,exercises,T,onBack,onEdit,onDelete,onUpdate,onUp
   const fcMax=p.annoNascita?Math.round(208-(0.7*(new Date().getFullYear()-p.annoNascita))):null;
 
   const upd=(fn)=>onUpdate({...p,...fn(p)});
+  // Sedute salvate dal cliente nel link (sharedClients/{shareId}.log): tab Sedute; in palestra dentro Programma.
+  const sezioneLogCliente=function(){return (
+
+            <div style={{marginTop:8}}>
+              <div onClick={async function(){
+                var next=!openClientLog;
+                setOpenClientLog(next);
+                if(next&&clientLog===null){
+                  setClientLogLoading(true);
+                  try{
+                    var snap=await fbDb.collection('sharedClients').doc(p.shareId).get();
+                    setClientLog(snap.exists?(snap.data().log||[]):[]);
+                  }catch(e){ setClientLog([]); }
+                  setClientLogLoading(false);
+                }
+              }} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'10px 14px',background:C.card,border:'1px solid '+C.border2,borderRadius:10,cursor:'pointer',marginBottom:8}}>
+                <div style={{display:'flex',alignItems:'center',gap:8}}>
+                  <span>📱</span>
+                  <span style={{fontSize:13,fontWeight:700,color:C.strong}}>{T.shareClientLog||'Sedute dal cliente'}</span>
+                  {clientLog!==null&&<span style={{background:C.cyan+'20',color:C.cyan,fontSize:11,padding:'2px 8px',borderRadius:10}}>{clientLog.length}</span>}
+                </div>
+                <span style={{fontSize:12,color:C.muted}}>{openClientLog?'▲':'▼'}</span>
+              </div>
+              {openClientLog&&(
+                <div>
+                  {clientLogLoading&&<div style={{color:C.muted,fontSize:13,padding:'8px 14px'}}>Caricamento…</div>}
+                  {!clientLogLoading&&clientLog!==null&&clientLog.length===0&&(
+                    <div style={{color:C.muted,fontSize:13,padding:'8px 14px'}}>{T.shareNoLog||'Nessuna seduta registrata dal cliente. Condividi la scheda per iniziare.'}</div>
+                  )}
+                  {!clientLogLoading&&clientLog!==null&&clientLog.length>0&&clientLog.slice().reverse().map(function(entry,idx){
+                    var fmtD=function(ts){try{return new Date(ts).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'});}catch(e){return String(ts);}};
+                    var ts=entry.ts||entry.data||entry.createdAt||0;
+                    return <div key={entry.id||idx} style={{marginBottom:10,border:'1px solid '+C.border2,borderRadius:10,overflow:'hidden'}}>
+                      <div style={{padding:'8px 14px',background:C.card,borderBottom:'1px solid '+C.border,display:'flex',alignItems:'center',gap:8}}>
+                        <span style={{fontSize:12,fontWeight:700,color:C.strong}}>{'📅 '+fmtD(ts)}</span>
+                        {entry.giorno&&<span style={{fontSize:12,color:C.muted}}>{'— '+entry.giorno}</span>}
+                      </div>
+                      {(entry.esercizi||[]).length>0&&<div style={{padding:'6px 14px'}}>
+                        {(entry.esercizi||[]).map(function(ex,ei){
+                          var setsStr=(ex.sets||[]).map(function(s,si){return (si>0?' · ':'')+s.reps+'r'+(s.kg?' / '+s.kg+'kg':'')+(s.sec?' / '+s.sec+'s':'');}).join('');
+                          var fallback=[ex.serie&&(ex.serie+' serie'),ex.reps&&(ex.reps+' reps'),ex.carico&&ex.carico].filter(Boolean).join(' × ');
+                          return <div key={ei} style={{fontSize:12,padding:'4px 0',borderBottom:'1px solid '+C.border,display:'flex',gap:8,alignItems:'baseline'}}>
+                            <span style={{fontWeight:700,color:C.strong,flex:1}}>{ex.nome||ex.eId||'Esercizio'}</span>
+                            <span style={{color:C.muted}}>{setsStr||fallback||'—'}</span>
+                          </div>;
+                        })}
+                      </div>}
+                    </div>;
+                  })}
+                </div>
+              )}
+            </div>
+          
+  );};
   // Schede con un giorno "spezzato" (es. esercizio aggiunto finito dopo l'ultimo giorno): riordina e salva una volta.
   useEffect(function(){
     if(!(p.schede||[]).some(function(sch){return sezioniSpezzate(sch&&sch.esercizi);})) return;
@@ -6190,9 +6244,9 @@ function PatientDetail({patient,exercises,T,onBack,onEdit,onDelete,onUpdate,onUp
         var ripCol=ex.reps||'—';
         var recCol=ex.rec?fmtSec(ex.rec):'—';
         // Esercizio con unita' 'time' (toggle PT): suffisso 's' sui secondi.
-        if(ex.repsMode==='time'||ex.repsMode==='dist'||ex.repsMode==='cal'||ex.perLato) ripCol=fmtDose(ex,T);
         var _ts=tipoSerieOf(ex);
         if(_ts==='piramide'||_ts==='piramideInv'||_ts==='v21') ripCol=ripSerie(ex,T);
+        else if(ex.repsMode==='time'||ex.repsMode==='dist'||ex.repsMode==='cal'||ex.perLato)ripCol=fmtDose(ex,T);
         else if(isCardio){ripCol=String(ex.reps||'15').indexOf('min')!==-1?ex.reps:(ex.reps||'15')+' min';recCol='—';}
         else if(isCore&&String(ex.reps).indexOf('s')!==-1){ripCol=ex.reps;}
         var rowBg=ei%2===0?'#f8fafc':'#ffffff';
@@ -6211,7 +6265,7 @@ function PatientDetail({patient,exercises,T,onBack,onEdit,onDelete,onUpdate,onUp
         var _car=fmtCarico(ex.peso);
         var _sub=[];
         if(gruppo) _sub.push(esc(gruppo));
-        if(livello) _sub.push('<span class="lv-badge" style="background:'+livBg+';color:'+livClr+'">'+esc(livello)+'</span>');
+        // Il livello dell'esercizio (Base/Intermedio/Avanzato) serve al PT, non al cliente: niente nel PDF.
         if(_ts){var _ti=TIPI_SERIE[_ts];_sub.unshift('<span class="lv-badge" style="background:'+_ti.bg+';color:'+_ti.col+'">'+esc((_ti.icon?_ti.icon+' ':'')+nomeTipoSerie(_ts,T))+'</span>');}
         return blkHdr+'<tr class="'+rowClass+'" style="background:'+rowBg+'">'+
           '<td class="num-cell"'+_firstSt+'><div class="num-circle"'+_numSt+'>'+esc(String(_numeri[ei]||ei+1))+'</div></td>'+
@@ -7653,6 +7707,7 @@ footer .center b{color:#3b82f6;font-weight:700}
         </div>
       )}
 
+      {tab==='programma'&&isGymLite&&p.shareId&&<div style={{marginTop:16}}>{sezioneLogCliente()}</div>}
       {tab==='nutri'&&(
         <div style={{display:'flex',flexDirection:'column',gap:14}}>
           <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:2}}>
@@ -7754,57 +7809,7 @@ footer .center b{color:#3b82f6;font-weight:700}
             </div>}
           </div>
           {/* SEZIONE C — Sedute dal cliente (sharedClients log) */}
-          {p.shareId&&(
-            <div style={{marginTop:8}}>
-              <div onClick={async function(){
-                var next=!openClientLog;
-                setOpenClientLog(next);
-                if(next&&clientLog===null){
-                  setClientLogLoading(true);
-                  try{
-                    var snap=await fbDb.collection('sharedClients').doc(p.shareId).get();
-                    setClientLog(snap.exists?(snap.data().log||[]):[]);
-                  }catch(e){ setClientLog([]); }
-                  setClientLogLoading(false);
-                }
-              }} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'10px 14px',background:C.card,border:'1px solid '+C.border2,borderRadius:10,cursor:'pointer',marginBottom:8}}>
-                <div style={{display:'flex',alignItems:'center',gap:8}}>
-                  <span>📱</span>
-                  <span style={{fontSize:13,fontWeight:700,color:C.strong}}>{T.shareClientLog||'Sedute dal cliente'}</span>
-                  {clientLog!==null&&<span style={{background:C.cyan+'20',color:C.cyan,fontSize:11,padding:'2px 8px',borderRadius:10}}>{clientLog.length}</span>}
-                </div>
-                <span style={{fontSize:12,color:C.muted}}>{openClientLog?'▲':'▼'}</span>
-              </div>
-              {openClientLog&&(
-                <div>
-                  {clientLogLoading&&<div style={{color:C.muted,fontSize:13,padding:'8px 14px'}}>Caricamento…</div>}
-                  {!clientLogLoading&&clientLog!==null&&clientLog.length===0&&(
-                    <div style={{color:C.muted,fontSize:13,padding:'8px 14px'}}>{T.shareNoLog||'Nessuna seduta registrata dal cliente. Condividi la scheda per iniziare.'}</div>
-                  )}
-                  {!clientLogLoading&&clientLog!==null&&clientLog.length>0&&clientLog.slice().reverse().map(function(entry,idx){
-                    var fmtD=function(ts){try{return new Date(ts).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'});}catch(e){return String(ts);}};
-                    var ts=entry.ts||entry.data||entry.createdAt||0;
-                    return <div key={entry.id||idx} style={{marginBottom:10,border:'1px solid '+C.border2,borderRadius:10,overflow:'hidden'}}>
-                      <div style={{padding:'8px 14px',background:C.card,borderBottom:'1px solid '+C.border,display:'flex',alignItems:'center',gap:8}}>
-                        <span style={{fontSize:12,fontWeight:700,color:C.strong}}>{'📅 '+fmtD(ts)}</span>
-                        {entry.giorno&&<span style={{fontSize:12,color:C.muted}}>{'— '+entry.giorno}</span>}
-                      </div>
-                      {(entry.esercizi||[]).length>0&&<div style={{padding:'6px 14px'}}>
-                        {(entry.esercizi||[]).map(function(ex,ei){
-                          var setsStr=(ex.sets||[]).map(function(s,si){return (si>0?' · ':'')+s.reps+'r'+(s.kg?' / '+s.kg+'kg':'')+(s.sec?' / '+s.sec+'s':'');}).join('');
-                          var fallback=[ex.serie&&(ex.serie+' serie'),ex.reps&&(ex.reps+' reps'),ex.carico&&ex.carico].filter(Boolean).join(' × ');
-                          return <div key={ei} style={{fontSize:12,padding:'4px 0',borderBottom:'1px solid '+C.border,display:'flex',gap:8,alignItems:'baseline'}}>
-                            <span style={{fontWeight:700,color:C.strong,flex:1}}>{ex.nome||ex.eId||'Esercizio'}</span>
-                            <span style={{color:C.muted}}>{setsStr||fallback||'—'}</span>
-                          </div>;
-                        })}
-                      </div>}
-                    </div>;
-                  })}
-                </div>
-              )}
-            </div>
-          )}
+          {p.shareId&&sezioneLogCliente()}
         </div>
       )}
 
