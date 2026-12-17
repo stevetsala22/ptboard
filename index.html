@@ -1063,7 +1063,9 @@ input,select,textarea{background:var(--input-bg);color:var(--text)}
   /* Bottoni header: testo piccolo */
   button{font-size:12px !important;}
   /* Wizard mobile: input più grandi */
-  input,select,textarea{font-size:16px !important;padding:14px 16px !important;}
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not(.inp-ico),select,textarea{font-size:16px !important;padding:14px 16px !important;}
+  /* Campo con icona a sinistra (ricerca): lascia spazio alla lente */
+  input.inp-ico{font-size:16px !important;padding:14px 16px 14px 36px !important;}
   /* Wizard mobile: step pills nascoste */
   .wiz-step-pills{display:none !important;}
 }
@@ -10758,8 +10760,16 @@ function GymBrandingPage({T,gymId,gymDoc,refreshGymDoc}){
 
 // Pannello notifiche: "Nuove" e "Gia' lette", etichetta per tipo, anteprima di 2 righe e "Leggi tutto".
 const NOTIF_TIPI={novita:{icon:'✨',col:'#2563eb',k:'notifTagNew'},miglioramento:{icon:'🛠️',col:'#059669',k:'notifTagImp'},avviso:{icon:'📣',col:'#d97706',k:'notifTagWarn'}};
-function NotifPanel({T,lang,readIds,onReadAll}){
+function NotifPanel({T,lang,readIds,onReadAll,onClose}){
   const [aperta,setAperta]=useState(null);
+  // Su telefono il pannello si apre a tutta larghezza sotto la barra (prima usciva a sinistra dallo schermo).
+  const panelRef=useRef(null);
+  const [mob,setMob]=useState(null);
+  useEffect(function(){
+    if(window.innerWidth>=600)return;
+    var el=panelRef.current&&panelRef.current.parentElement;
+    if(el){var r=el.getBoundingClientRect();setMob({top:Math.round(r.bottom+8)});}
+  },[]);
   const nuove=NOTIFICHE.filter(function(n){return readIds.indexOf(n.id)===-1;});
   const lette=NOTIFICHE.filter(function(n){return readIds.indexOf(n.id)!==-1;});
   const dataN=function(n){return lang==='it'&&typeof fmtDateIT==='function'?fmtDateIT(n.data):n.data;};
@@ -10781,12 +10791,13 @@ function NotifPanel({T,lang,readIds,onReadAll}){
     </div>;
   };
   const sez=function(t){return <div style={{padding:'8px 16px 6px',fontSize:10.5,fontWeight:800,letterSpacing:0.6,textTransform:'uppercase',color:C.muted,background:C.bg}}>{t}</div>;};
-  return <div style={{position:'absolute',right:0,top:'calc(100% + 8px)',width:360,maxWidth:'92vw',background:C.card,border:'1px solid '+C.border2,borderRadius:14,boxShadow:'0 12px 40px rgba(0,0,0,.25)',zIndex:91,overflow:'hidden'}}>
+  return <div ref={panelRef} style={Object.assign({position:'absolute',right:0,top:'calc(100% + 8px)',width:360,maxWidth:'92vw'},mob?{position:'fixed',left:10,right:10,top:mob.top,width:'auto',maxWidth:'none'}:{},{background:C.card,border:'1px solid '+C.border2,borderRadius:14,boxShadow:'0 12px 40px rgba(0,0,0,.25)',zIndex:91,overflow:'hidden'})}>
     <div style={{padding:'12px 16px',borderBottom:'1px solid '+C.border2,display:'flex',alignItems:'center',gap:8}}>
       <div style={{fontWeight:800,fontSize:14,color:C.strong,flex:1}}>{T.notifTitle||'Notifiche'}{nuove.length>0&&<span style={{marginLeft:8,fontSize:11,fontWeight:800,color:'#fff',background:'#ef4444',borderRadius:10,padding:'1px 7px'}}>{nuove.length}</span>}</div>
       {nuove.length>0&&<button type="button" onClick={function(e){e.stopPropagation();onReadAll();}} style={{background:'transparent',border:'none',color:C.blue,fontSize:11.5,fontWeight:700,cursor:'pointer',fontFamily:'inherit',padding:0}}>{T.notifReadAll||'Segna tutte come lette'}</button>}
+      {mob&&onClose&&<button type="button" aria-label={T.close||'Chiudi'} onClick={function(e){e.stopPropagation();onClose();}} style={{background:'transparent',border:'none',color:C.dim,fontSize:20,lineHeight:1,cursor:'pointer',padding:'2px 4px',marginLeft:10}}>✕</button>}
     </div>
-    <div style={{maxHeight:420,overflowY:'auto'}}>
+    <div style={{maxHeight:mob?'calc(100vh - '+(mob.top+90)+'px)':420,overflowY:'auto'}}>
       {NOTIFICHE.length===0
         ?<div style={{padding:24,textAlign:'center',color:C.muted,fontSize:13}}>{T.notifEmpty||'Nessuna notifica'}</div>
         :<>
@@ -11779,7 +11790,7 @@ function AppInner({user,profile,setProfile,trialLeft,gratuito}){
                   </button>
                   {showNotif&&<>
                     <div onClick={function(){setShowNotif(false);}} style={{position:'fixed',inset:0,zIndex:90}}/>
-                    <NotifPanel T={T} lang={lang} readIds={readIds} onReadAll={function(){markAllRead();setReadIds(getReadIds());}}/>
+                    <NotifPanel T={T} lang={lang} readIds={readIds} onReadAll={function(){markAllRead();setReadIds(getReadIds());}} onClose={function(){setShowNotif(false);}}/>
                   </>}
                 </div>
                 <div className="tt"><button onClick={()=>setShowLogoutModal(true)} style={{background:C.card,border:'1px solid '+C.border2,color:C.text,padding:'6px 14px',borderRadius:7,fontSize:13,fontWeight:600,cursor:'pointer',transition:'all .2s'}}>{T.logout}</button><span className="tp">{T.disconnectAcc}</span></div>
@@ -11789,7 +11800,7 @@ function AppInner({user,profile,setProfile,trialLeft,gratuito}){
             <>
               <div style={{position:'relative',flex:1,maxWidth:300}}>
                 <span style={{position:'absolute',left:10,top:'50%',transform:'translateY(-50%)',color:C.dim,fontSize:13}}>🔍</span>
-                <input aria-label={T.search} style={{...S.inp,paddingLeft:32}} placeholder={T.search} value={search} onChange={e=>{setSearch(e.target.value);if(e.target.value&&page!=='patients'){setPage('patients');setSelectedId(null);}}}/>
+                <input className="inp-ico" aria-label={T.search} style={{...S.inp,paddingLeft:32}} placeholder={T.search} value={search} onChange={e=>{setSearch(e.target.value);if(e.target.value&&page!=='patients'){setPage('patients');setSelectedId(null);}}}/>
               </div>
               <div onClick={function(){setPage('home');}} style={{cursor:'pointer',flexShrink:0}}>
                 <div style={{fontSize:14,fontWeight:900,color:'#3b82f6',letterSpacing:0.5}}>PT Board</div>
@@ -11806,7 +11817,7 @@ function AppInner({user,profile,setProfile,trialLeft,gratuito}){
                   </button>
                   {showNotif&&<>
                     <div onClick={function(){setShowNotif(false);}} style={{position:'fixed',inset:0,zIndex:90}}/>
-                    <NotifPanel T={T} lang={lang} readIds={readIds} onReadAll={function(){markAllRead();setReadIds(getReadIds());}}/>
+                    <NotifPanel T={T} lang={lang} readIds={readIds} onReadAll={function(){markAllRead();setReadIds(getReadIds());}} onClose={function(){setShowNotif(false);}}/>
                   </>}
                 </div>
                 <div className="tt"><button onClick={()=>setShowLogoutModal(true)} style={{background:C.card,border:'1px solid '+C.border2,color:C.text,padding:'6px 14px',borderRadius:7,fontSize:13,fontWeight:600,cursor:'pointer',transition:'all .2s'}}>{T.logout}</button><span className="tp">{T.disconnectAcc}</span></div>
@@ -11858,7 +11869,7 @@ function AppInner({user,profile,setProfile,trialLeft,gratuito}){
           <div style={{padding:'6px 10px',background:C.sidebar,borderBottom:`1px solid ${C.border}`}}>
             <div style={{position:'relative'}}>
               <span style={{position:'absolute',left:9,top:'50%',transform:'translateY(-50%)',color:C.dim,fontSize:12}}>🔍</span>
-              <input aria-label={T.search} style={{...S.inp,fontSize:13,padding:'7px 10px 7px 30px'}} placeholder={T.search} value={search} onChange={e=>{setSearch(e.target.value);if(e.target.value&&page!=='patients'){setPage('patients');setSelectedId(null);}}}/>
+              <input className="inp-ico" aria-label={T.search} style={{...S.inp,fontSize:13,padding:'7px 10px 7px 30px'}} placeholder={T.search} value={search} onChange={e=>{setSearch(e.target.value);if(e.target.value&&page!=='patients'){setPage('patients');setSelectedId(null);}}}/>
             </div>
           </div>
         )}
