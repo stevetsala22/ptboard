@@ -88,13 +88,12 @@ if(AD==='E'){
 }
 if(AD==='F'){
   brand(V?270:56);
-  css(el('<div class="h1">PT Board è <b>gratis</b>.</div>'),{top:V?360:140,fontSize:V?92:78});
-  css(el('<div class="sub">Valutazioni, schede e PDF col tuo logo per i tuoi clienti. Ti iscrivi in un minuto, senza carta di credito.</div>'),{top:V?500:250,fontSize:V?38:33});
-  var pw=V?960:900,px=(W-pw)/2,py=V?860:560,ph2=Math.round(pw*850/1500);
+  css(el('<div class="h1">Lo strumento di lavoro<br>del personal trainer.<br><b>Gratis.</b></div>'),{top:V?360:140,fontSize:V?84:70});
+  css(el('<div class="sub">Valuti il cliente, costruisci la scheda come la imposti tu e gliela consegni con il tuo logo.</div>'),{top:V?680:400,fontSize:V?38:32});
+  var pw=V?960:900,px=(W-pw)/2,py=V?850:560,ph2=Math.round(pw*850/1500);
   css(el('<div class="card"><img src="img/plan-table.png"></div>'),{left:px,top:py,width:pw,height:V?ph2:Math.min(ph2,H-170-py-40)});
-  css(el('<div class="badge">0 € · senza carta</div>'),{left:px+20,top:py-34});
-  var FC='<div class="cta"><div class="l">Inizia gratis<small>Senza carta di credito</small></div><div class="r">Iscriviti</div></div>';
-  if(V)css(el('<div class="cta" style="justify-content:center;padding:22px 30px"><div class="l" style="font-size:36px;text-align:center">Inizia gratis · senza carta di credito</div></div>'),{top:1440,zIndex:5});else css(el(FC),{top:H-170,zIndex:5});
+  var FC='<div class="cta"><div class="l">Inizia gratis<small>Nessuna carta di credito richiesta</small></div><div class="r">Iscriviti</div></div>';
+  if(V)css(el('<div class="cta" style="justify-content:center;padding:22px 30px"><div class="l" style="font-size:36px;text-align:center">Inizia gratis · nessuna carta richiesta</div></div>'),{top:1470,zIndex:5});else css(el(FC),{top:H-170,zIndex:5});
 }
 if(AD==='A'){
   var S={};
