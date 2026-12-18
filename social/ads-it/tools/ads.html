@@ -86,6 +86,16 @@ if(AD==='E'){
   css(el('<div class="feat" style="font-size:'+(V?30:28)+'px;right:auto;width:440px;flex-direction:column;align-items:flex-start"><span>👥 Clienti condivisi</span><span>🔑 Inviti con codice</span><span>🎨 Logo e colori</span></div>'),{top:cy+ch+(V?40:40),left:60});
   if(V)css(el(PILL),{top:1440,zIndex:5});else css(el(CTA),{top:H-170,zIndex:5});
 }
+if(AD==='F'){
+  brand(V?270:56);
+  css(el('<div class="h1">Gratis <b>per sempre</b>,<br>fino a 3 clienti.</div>'),{top:V?360:140,fontSize:V?92:78});
+  css(el('<div class="sub">Valutazione, scheda e PDF per i tuoi clienti. 15 giorni con tutto incluso, poi continui gratis con 3 clienti.</div>'),{top:V?600:350,fontSize:V?38:33});
+  var pw=V?960:900,px=(W-pw)/2,py=V?860:560,ph2=Math.round(pw*850/1500);
+  css(el('<div class="card"><img src="img/plan-table.png"></div>'),{left:px,top:py,width:pw,height:V?ph2:Math.min(ph2,H-170-py-40)});
+  css(el('<div class="badge">0 € · senza carta</div>'),{left:px+20,top:py-34});
+  var FC='<div class="cta"><div class="l">Inizia gratis<small>Senza carta di credito</small></div><div class="r">Iscriviti</div></div>';
+  if(V)css(el('<div class="cta" style="justify-content:center;padding:22px 30px"><div class="l" style="font-size:36px;text-align:center">Inizia gratis · senza carta di credito</div></div>'),{top:1440,zIndex:5});else css(el(FC),{top:H-170,zIndex:5});
+}
 if(AD==='A'){
   var S={};
   S.brand=css(el('<div class="brand"><i>PT</i>PT Board</div>'),{top:V?110:56});
