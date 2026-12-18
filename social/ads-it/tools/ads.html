@@ -99,9 +99,9 @@ if(AD==='G'){
   document.querySelector('.bg').style.background='radial-gradient(900px 700px at 90% 100%,rgba(37,99,235,.14),transparent 60%),radial-gradient(800px 600px at 0% 0%,rgba(20,184,166,.12),transparent 60%),#f6f8fc';
   document.body.style.color='#0f172a';
   var br=css(el('<div class="brand"><i style="color:#fff">PT</i>PT Board</div>'),{top:V?240:56});
-  css(el('<div class="h1" style="color:#0f172a">Valutazione, scheda e cliente.<br><b style="color:#2563eb">In un\'unica app.</b></div>'),{top:V?330:136,fontSize:V?64:62});
-  css(el('<div class="sub" style="color:#475569">Tutto quello che fai con i tuoi clienti, in un solo posto. Gratis.</div>'),{top:V?520:300,fontSize:V?34:31});
-  var pw=V?310:290,gap=V?24:32,x0=(W-(3*pw+2*gap))/2,py=V?660:400;
+  css(el('<div class="h1" style="color:#0f172a">L\'app per <b style="color:#2563eb">personal trainer</b>.</div>'),{top:V?330:136,fontSize:V?64:62});
+  css(el('<div class="sub" style="color:#475569">Valuti i clienti, crei le schede e gliele invii.<br>Tutto in un\'unica app. Gratis.</div>'),{top:V?440:220,fontSize:V?34:31});
+  var pw=V?310:290,gap=V?24:32,x0=(W-(3*pw+2*gap))/2,py=V?620:380;
   var P=[['img/s2.png',0,'1','Valuti il cliente','test guidati e punteggio'],['img/s3.png',-700,'2','Generi la scheda','e la modifichi come vuoi'],['img/share-it-emom.png',-120,'3','La invii al cliente','sul telefono o in PDF']];
   P.forEach(function(p,i){var x=x0+i*(pw+gap);var ph=phone(p[0],x,py,pw,Math.round(p[1]*(pw-32)/860));ph.style.boxShadow='0 30px 60px rgba(15,23,42,.25),0 0 0 2px #cbd5e1';
     css(el('<div style="position:absolute;text-align:center;font-weight:800;color:#0f172a;line-height:1.2"><span style="display:inline-flex;width:46px;height:46px;border-radius:50%;background:#2563eb;color:#fff;align-items:center;justify-content:center;font-size:26px;margin-bottom:10px">'+p[2]+'</span><div style="font-size:'+(V?31:28)+'px">'+p[3]+'</div><div style="font-size:'+(V?24:22)+'px;font-weight:600;color:#64748b;margin-top:4px">'+p[4]+'</div></div>'),{left:x-10,width:pw+20,top:py+Math.round(pw*2.06)+24});});
