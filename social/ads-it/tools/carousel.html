@@ -75,6 +75,16 @@ C2s:function(){prova(2,'Un link sul <b>suo telefono</b>','Nessuna app da install
 C3s:function(){prova(3,'Timer, carichi e <b>storico</b>','Timer per EMOM e AMRAP. Segna carichi e ripetizioni, ritrova le sedute.',function(){phone(I+'share-it-emom.png',220,450,640,0);});},
 C4s:function(){prova(4,'Oppure un PDF <b>con il tuo logo</b>','Come preferisce il tuo cliente.',function(){paper(L+'pdf-it.jpg',90,450,900,700,0);});},
 C5s:chiusura,
+// ── Immagine statica B2 (4:5 e 9:16), sostituisce B (che diceva "Prova gratis 15 giorni") ──
+B2:function(){var V=FMT==='916';
+  brand(V?250:56);
+  h1('Valutazioni da <b>professionista</b>.',V?340:140,V?92:78);
+  sub('Test guidati, risultati confrontati con norme ACSM e NSCA e un PDF con il tuo logo, pronto da inviare al cliente.',V?570:330,V?38:32);
+  if(V){paper(I+'bilan.png',90,800,900,620,0);badge('PDF col tuo logo',640,760);
+    css(el('<div class="cta" style="justify-content:center;padding:22px 30px"><div class="l" style="font-size:36px;text-align:center">Inizia gratis · nessuna carta richiesta</div></div>'),{top:1470,zIndex:7});}
+  else{paper(I+'bilan.png',110,520,860,600,0);badge('PDF col tuo logo',640,480);
+    css(el(CTA),{top:H-200,zIndex:7});}
+},
 // ── Immagine statica C2 (4:5 e 9:16) ──
 C2:function(){var V=FMT==='916';
   brand(V?250:56);
