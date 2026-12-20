@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<!-- Pagina dedicata alle pubblicita' (Meta, palier 3). Un solo obiettivo: "Inizia gratis" -> /?login=1. Non indicizzata. -->
+<!-- Google Analytics e Meta Pixel: caricati solo dopo il consenso (cookie-consent.js) -->
+<script src="/cookie-consent.js"></script>
+<link rel="icon" type="image/png" href="/favicon.png"/>
+<link rel="apple-touch-icon" href="/favicon.png"/>
+<meta name="theme-color" content="#ffffff"/>
+<meta name="color-scheme" content="light"/>
+<meta name="robots" content="noindex,follow"/>
+<title>PT Board · Valutazione, scheda e PDF in un'unica app. Gratis.</title>
+<meta name="description" content="L'app per personal trainer: valuti il cliente, generi la scheda e gliela mandi sul telefono o in PDF con il tuo logo. Gratis, nessuna carta di credito richiesta."/>
+<link rel="canonical" href="https://personaltrainerboard.com/landing.html"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#ffffff; --bg2:#f4f6fb; --ink:#0f172a; --text:#334155; --muted:#64748b; --line:#e2e8f0;
+  --blue:#2563eb; --on-blue:#ffffff; --green:#059669;
+  --shadow:0 20px 50px rgba(15,23,42,.14);
+  --font:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:17px;line-height:1.6;margin:0;-webkit-font-smoothing:antialiased;padding-bottom:84px}
+img{max-width:100%;height:auto;display:block}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{color:var(--ink);text-wrap:balance;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(32px,6.4vw,54px);line-height:1.06;font-weight:900}
+h2{font-size:clamp(25px,4vw,36px);line-height:1.15;font-weight:800;text-align:center}
+h3{font-size:19px;font-weight:800}
+p{margin:0}
+.top{display:flex;align-items:center;justify-content:space-between;padding-block:14px}
+.logo{font-size:21px;font-weight:900;color:var(--ink);text-decoration:none;letter-spacing:-.03em}
+.logo span{color:var(--blue)}
+.btn{display:inline-flex;align-items:center;justify-content:center;border-radius:12px;font:inherit;font-weight:800;text-decoration:none;border:1px solid transparent;padding:15px 26px;font-size:17px;min-height:48px}
+.btn-primary{background:var(--blue);color:var(--on-blue);box-shadow:0 8px 24px rgba(37,99,235,.3)}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-sm{padding:9px 16px;font-size:15px;min-height:40px;border-radius:10px;box-shadow:none}
+.btn:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.note{font-size:14px;color:var(--muted);margin-top:10px}
+.note b{color:var(--green)}
+section{padding-block:56px}
+.alt{background:var(--bg2)}
+/* HERO */
+.hero{padding-block:24px 56px}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.hero p.sub{font-size:clamp(17px,2.2vw,20px);margin:18px 0 26px;color:var(--text)}
+.shots{position:relative;display:flex;justify-content:center;gap:14px}
+.shots img{border-radius:22px;box-shadow:var(--shadow);border:1px solid var(--line);background:#fff}
+.shots .phone{width:46%;max-width:240px}
+.shots .pdf{width:50%;max-width:260px;align-self:flex-end}
+.cap{font-size:13px;color:var(--muted);text-align:center;margin-top:8px}
+/* BENEFICI */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:32px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px}
+.card .n{width:40px;height:40px;border-radius:12px;background:var(--blue);color:#fff;font-weight:900;display:grid;place-items:center;margin-bottom:12px}
+.card p{margin-top:8px}
+/* STEP */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:32px;counter-reset:s}
+.step{text-align:center;padding:10px}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:48px;height:48px;margin:0 auto 12px;border-radius:50%;background:var(--ink);color:#fff;font-weight:900;font-size:20px}
+.center{text-align:center;margin-top:32px}
+/* FAQ */
+.faq{max-width:760px;margin:28px auto 0}
+details{border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:10px}
+summary{cursor:pointer;font-weight:800;color:var(--ink);padding:16px 18px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-weight:900;color:var(--blue)}
+details[open] summary::after{content:"–"}
+details p{padding:0 18px 16px}
+footer{padding-block:28px;font-size:14px;color:var(--muted);text-align:center;border-top:1px solid var(--line)}
+footer a{color:var(--muted)}
+/* Barra fissa in basso (mobile) */
+.sticky{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px))}
+.sticky .btn{width:100%}
+@media (min-width:861px){.sticky{display:none}body{padding-bottom:0}}
+@media (max-width:860px){
+  .hero-grid{grid-template-columns:1fr;gap:28px}
+  .hero{text-align:center}
+  .cards,.steps{grid-template-columns:1fr}
+  .top .btn{display:none}
+  .shots .phone{max-width:170px}
+  .shots .pdf{max-width:190px}
+}
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="logo" href="/landing.html">PT <span>Board</span></a>
+  <a class="btn btn-primary btn-sm" href="/?login=1">Inizia gratis</a>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Valutazione, scheda e PDF in un'unica app. Gratis.</h1>
+      <p class="sub">PT Board è l'app per personal trainer: valuti il cliente, generi la scheda e gliela mandi sul telefono o in PDF con il tuo logo.</p>
+      <a class="btn btn-primary" href="/?login=1">Inizia gratis</a>
+      <p class="note"><b>✓</b> Nessuna carta di credito richiesta · <b>✓</b> Email o Google</p>
+    </div>
+    <div>
+      <div class="shots">
+        <img class="phone" src="/img/landing/cliente-top.jpg" width="780" height="1560" alt="La scheda del cliente sul telefono, con i giorni in bottoni" loading="eager"/>
+        <img class="pdf" src="/img/landing/pdf-it.jpg" width="1230" height="1650" alt="Il PDF della scheda con il logo del personal trainer" loading="eager"/>
+      </div>
+      <p class="cap">Schermate reali dell'app, cliente di esempio.</p>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>Meno tempo sui fogli, più tempo con i clienti</h2>
+    <div class="cards">
+      <div class="card"><div class="n">1</div><h3>Valutazione guidata in circa 20 minuti</h3><p>Anamnesi, PAR-Q, composizione corporea e test funzionali (6 minuti di cammino, sit-to-stand, handgrip, plank), con norme ACSM, NSCA e Rikli &amp; Jones.</p></div>
+      <div class="card"><div class="n">2</div><h3>Scheda e programma di 4 settimane</h3><p>Generati dalla valutazione e da modificare come vuoi tu: superset, circuiti, EMOM, AMRAP, piramidali, drop set. 305 esercizi, 224 con le immagini.</p></div>
+      <div class="card"><div class="n">3</div><h3>Il cliente la riceve sul telefono</h3><p>Un link senza app da installare, con timer, immagini degli esercizi e storico delle sedute. Oppure un PDF con il tuo logo da mandare su WhatsApp.</p></div>
+    </div>
+    <div class="center"><a class="btn btn-primary" href="/?login=1">Inizia gratis</a></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Come funziona</h2>
+    <div class="steps">
+      <div class="step"><h3>Ti iscrivi gratis</h3><p>Con la tua email o con Google. Nessuna carta di credito.</p></div>
+      <div class="step"><h3>Fai la prima valutazione</h3><p>L'app ti guida passo passo e ti propone la scheda.</p></div>
+      <div class="step"><h3>Invii la scheda al cliente</h3><p>Con un link sul suo telefono o in PDF con il tuo logo.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>Domande frequenti</h2>
+    <div class="faq">
+      <details><summary>È davvero gratis?</summary><p>Sì. Ti iscrivi senza carta di credito e senza scadenza.</p></details>
+      <details><summary>Devo installare un'app?</summary><p>No, PT Board funziona dal browser su telefono, tablet e computer. Se vuoi, puoi aggiungerla alla schermata home.</p></details>
+      <details><summary>Il cliente deve installare qualcosa?</summary><p>No. Riceve un link che si apre sul telefono, oppure un PDF.</p></details>
+      <details><summary>Funziona senza internet?</summary><p>No, serve una connessione.</p></details>
+      <details><summary>Dove sono i miei dati?</summary><p>Nel tuo account. Puoi scaricarne una copia (file JSON) quando vuoi.</p></details>
+      <details><summary>In che lingue è disponibile?</summary><p>Italiano, inglese e francese.</p></details>
+      <details><summary>Posso modificare la scheda generata?</summary><p>Sì: esercizi, serie, ripetizioni, carichi, recuperi, superset, circuiti, EMOM, AMRAP e tipi di serie (piramidale, drop set, rest-pause…).</p></details>
+      <details><summary>Su quali basi viene proposta la scheda?</summary><p>Sui dati della valutazione del cliente (obiettivo, livello, limitazioni) e su riferimenti come ACSM e NSCA. La scheda resta una proposta: decidi sempre tu.</p></details>
+    </div>
+    <div class="center"><a class="btn btn-primary" href="/?login=1">Inizia gratis</a><p class="note">Nessuna carta di credito richiesta</p></div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  © PT Board · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Termini</a> · <a href="#" onclick="if(window.ptCookieSettings){ptCookieSettings();}return false;">Preferenze cookie</a>
+</footer>
+
+<div class="sticky"><a class="btn btn-primary" href="/?login=1">Inizia gratis</a></div>
+
+<script>
+// Invito di un collega: ?ref=<uid>, ricordato fino alla registrazione nell'app.
+(function(){try{var r=new URLSearchParams(location.search).get('ref');if(r&&/^[A-Za-z0-9]{10,40}$/.test(r))localStorage.setItem('ptb_ref',r);}catch(e){}})();
+// Origine dell'iscrizione (pubblicita'): ?utm_source/utm_medium/utm_campaign/utm_content, ricordati fino alla registrazione (niente cookie). Stessa logica di landing.html.
+(function(){try{var q=new URLSearchParams(location.search);var p=function(k){return String(q.get(k)||'').replace(/[^\w\s\-.\u2013\u00C0-\u017F{}()]/g,'').slice(0,80);};var s=p('utm_source');if(s){localStorage.setItem('ptb_utm',JSON.stringify({s:s,m:p('utm_medium'),c:p('utm_campaign'),a:p('utm_content'),t:Date.now()}));}else if(q.get('fbclid')&&!localStorage.getItem('ptb_utm')){localStorage.setItem('ptb_utm',JSON.stringify({s:'meta',m:'',c:'',a:'',t:Date.now()}));}}catch(e){}})();
+// Clic su "Inizia gratis": evento "Lead" per Meta e "cta_click" per GA4 (funzioni vuote finche' non c'e' il consenso).
+document.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('a[href*="login=1"]');if(!a)return;
+  try{if(typeof fbq==='function')fbq('track','Lead');}catch(_){}
+  try{if(typeof gtag==='function')gtag('event','cta_click',{link_text:(a.textContent||'').trim().slice(0,40),page:'inizia'});}catch(_){}
+},true);
+</script>
+</body>
+</html>
