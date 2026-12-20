@@ -40,5 +40,6 @@ Décision de Steve, 20/12/2026 : les pubs en cours (Palier 2 : F, G9, G6, E) tou
   et annonce par annonce.
 
 ## Budget
-- Plafond du compte 200 € ; dépensé 72,42 € au 20/12/2026 (à confirmer avec Steve : les 200 €
-  incluent-ils déjà ces 72 € ?).
+- Budget total 200 €, déjà dépensés compris (confirmé par Steve le 20/12/2026).
+- Dépensé 72,42 € au 20/12/2026 → reste 127,58 €. Palier 2 (10 €/jour jusqu'au 26/12) en consomme
+  encore environ 60-65 € : il resterait environ 60-65 € pour les nouvelles pubs.
