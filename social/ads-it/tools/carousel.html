@@ -1,0 +1,92 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Palier 3: immagine C2 (4:5, 9:16) e caroselli A/B/C (5 schede 1:1). Uso: carousel.html?id=A1 | C2&fmt=45|916 -->
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{overflow:hidden}
+body{font-family:'DM Sans',sans-serif;background:#0b1220;color:#fff;position:relative}
+.bg{position:absolute;inset:0;background:radial-gradient(1100px 900px at 85% 95%,rgba(37,99,235,.45),transparent 60%),radial-gradient(900px 700px at 0% 0%,rgba(15,118,110,.30),transparent 60%),#0b1220}
+.brand{position:absolute;left:60px;display:flex;align-items:center;gap:14px;font-weight:800;font-size:30px;letter-spacing:-.5px}
+.brand i{font-style:normal;width:52px;height:52px;border-radius:14px;background:#2563eb;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900}
+.num{position:absolute;right:60px;font-weight:800;font-size:26px;color:#94a3b8}
+.h1{position:absolute;left:60px;right:60px;font-weight:900;letter-spacing:-2px;line-height:1.05}
+.h1 b{color:#60a5fa}
+.sub{position:absolute;left:60px;right:60px;font-weight:600;color:#cbd5e1;line-height:1.28}
+.cta{position:absolute;left:60px;right:60px;display:flex;align-items:center;justify-content:space-between;gap:20px;background:#fff;color:#0b1220;border-radius:28px;padding:26px 34px}
+.cta .l{font-weight:900;font-size:38px;letter-spacing:-1px;line-height:1.1}.cta .l small{display:block;font-weight:600;font-size:26px;color:#475569;letter-spacing:0;margin-top:4px}
+.cta .r{background:#2563eb;color:#fff;font-weight:800;font-size:32px;border-radius:999px;padding:18px 34px;white-space:nowrap}
+.phone{position:absolute;border-radius:70px;background:#020617;padding:15px;box-shadow:0 60px 120px rgba(0,0,0,.6),0 0 0 3px #334155}
+.screen{width:100%;height:100%;border-radius:56px;overflow:hidden;position:relative;background:#fff}
+.screen img{position:absolute;left:0;top:0;width:100%}
+.notch{position:absolute;top:22px;left:50%;width:130px;height:36px;margin-left:-65px;border-radius:30px;background:#020617;z-index:5}
+.paper{position:absolute;border-radius:20px;overflow:hidden;box-shadow:0 60px 120px rgba(0,0,0,.55);background:#fff}
+.paper img{width:100%;display:block;position:absolute;left:0;top:0}
+.badge{position:absolute;background:#0f766e;color:#fff;font-weight:800;border-radius:999px;padding:12px 26px;font-size:28px;box-shadow:0 20px 40px rgba(0,0,0,.35);white-space:nowrap;z-index:6}
+.swipe{position:absolute;left:60px;font-weight:800;font-size:30px;color:#93c5fd}
+.list{position:absolute;left:60px;right:60px;display:flex;flex-direction:column;gap:18px}
+.list span{display:flex;gap:16px;align-items:center;font-weight:700;font-size:42px;color:#e2e8f0}
+.list span::before{content:"✓";color:#4ade80;font-weight:900}
+.fade{position:absolute;left:0;right:0;height:180px;background:linear-gradient(transparent,#0b1220);z-index:4}
+</style></head><body>
+<div class="bg"></div><div id="stage"></div>
+<script>
+var Q=new URLSearchParams(location.search),ID=Q.get('id')||'A1',FMT=Q.get('fmt')||'11';
+var W=1080,H=FMT==='916'?1920:FMT==='45'?1350:1080;
+document.documentElement.style.width=document.body.style.width=W+'px';document.documentElement.style.height=document.body.style.height=H+'px';
+var st=document.getElementById('stage');
+function el(h){var d=document.createElement('div');d.innerHTML=h.trim();var e=d.firstChild;st.appendChild(e);return e;}
+function css(e,o){for(var k in o)e.style[k]=typeof o[k]==='number'&&k!=='opacity'&&k!=='zIndex'?o[k]+'px':o[k];return e;}
+var I='img/',L='../../../img/landing/';
+function brand(y){css(el('<div class="brand"><i>PT</i>PT Board</div>'),{top:y});}
+function num(n){css(el('<div class="num">'+n+'/5</div>'),{top:70});}
+function h1(t,y,fs){return css(el('<div class="h1">'+t+'</div>'),{top:y,fontSize:fs});}
+function sub(t,y,fs){return css(el('<div class="sub">'+t+'</div>'),{top:y,fontSize:fs});}
+// telefono tagliato in basso (esce dal bordo)
+function phone(src,x,y,w,shift){var p=css(el('<div class="phone"><div class="screen"><img src="'+src+'"></div><div class="notch"></div></div>'),{left:x,top:y,width:w,height:H-y+80});if(shift)p.querySelector('img').style.top=(-shift)+'px';return p;}
+function paper(src,x,y,w,h,shift){var p=css(el('<div class="paper"><img src="'+src+'"></div>'),{left:x,top:y,width:w,height:h});if(shift)p.querySelector('img').style.top=(-shift)+'px';return p;}
+function badge(t,x,y,bg){return css(el('<div class="badge">'+t+'</div>'),{left:x,top:y,background:bg||'#0f766e'});}
+var CTA='<div class="cta"><div class="l">Inizia gratis<small>Nessuna carta di credito richiesta</small></div><div class="r">Iscriviti</div></div>';
+
+// Scheda 1: il problema (solo testo)
+function problema(n,t,s){brand(70);num(n);h1(t,260,92);sub(s,640,40);css(el('<div class="swipe">Scorri →</div>'),{top:930});}
+// Schede 2-4: titolo in alto + schermata
+function prova(n,t,s,draw){brand(70);num(n);h1(t,165,66);sub(s,260,34);draw();}
+// Scheda 5: chiusura
+function chiusura(){brand(70);num(5);h1('Inizia <b>gratis</b>.',240,130);
+  css(el('<div class="list" style="gap:26px"><span>Nessuna carta di credito richiesta</span><span>Email o Google, in un minuto</span><span>Dal telefono o dal computer</span></div>'),{top:470});
+  css(el(CTA),{top:H-200});}
+
+var P={
+// ── A. Tempo perso ──
+A1:function(){problema(1,'Valutazione su carta. Scheda su Excel. <b>PDF alle 23.</b>','C\'è un modo più semplice: tutto nella stessa app.');},
+A2:function(){prova(2,'Valutazione <b>guidata</b>','Anamnesi, PAR-Q e test, passo passo. Circa 20 minuti.',function(){phone(I+'s1.png',220,450,640,60);});},
+A3:function(){prova(3,'La scheda parte <b>dalla valutazione</b>','Scegli attrezzatura e durata: ti propone scheda e programma di 4 settimane.',function(){paper(I+'plan-table.png',60,450,960,544,0);badge('Programma di 4 settimane incluso',300,1010,'#2563eb');});},
+A4:function(){prova(4,'PDF con <b>il tuo logo</b>','Pronto da mandare su WhatsApp.',function(){paper(L+'pdf-it.jpg',90,450,900,700,0);});},
+A5:chiusura,
+// ── B. Credibilità ──
+B1:function(){problema(1,'Il primo incontro decide <b>se il cliente resta</b>.','Presentati con una valutazione chiara, fatta di test e dati.');},
+B2:function(){prova(2,'Test <b>standard</b>','6 minuti di cammino, sit-to-stand, handgrip, plank.',function(){phone(I+'s1.png',220,450,640,60);});},
+B3:function(){prova(3,'Confronto con <b>norme note</b>','Ogni test confrontato con ACSM, NSCA e Rikli &amp; Jones. Il risultato si legge subito.',function(){phone(I+'s2.png',220,450,640,40);});},
+B4:function(){prova(4,'Una scheda <b>costruita su quei dati</b>','E un PDF con il tuo logo da consegnare al cliente.',function(){paper(L+'pdf-it.jpg',90,450,900,700,0);});},
+B5:chiusura,
+// ── C. Esperienza del cliente ──
+C1:function(){problema(1,'Il tuo cliente <b>sa cosa fare oggi?</b>','Basta schede in foto su WhatsApp, perse dopo una settimana.');},
+C2s:function(){prova(2,'Un link sul <b>suo telefono</b>','Nessuna app da installare. I giorni in bottoni, la scheda sempre aggiornata.',function(){phone(L+'cliente-top.jpg',220,450,640,0);});},
+C3s:function(){prova(3,'Timer, carichi e <b>storico</b>','Timer per EMOM e AMRAP. Segna carichi e ripetizioni, ritrova le sedute.',function(){phone(I+'share-it-emom.png',220,450,640,0);});},
+C4s:function(){prova(4,'Oppure un PDF <b>con il tuo logo</b>','Come preferisce il tuo cliente.',function(){paper(L+'pdf-it.jpg',90,450,900,700,0);});},
+C5s:chiusura,
+// ── Immagine statica C2 (4:5 e 9:16) ──
+C2:function(){var V=FMT==='916';
+  brand(V?250:56);
+  h1('La scheda sul <b>telefono</b> del cliente.',V?340:140,V?90:76);
+  sub('Un link, nessuna app da installare: giorni, immagini degli esercizi, timer e storico delle sedute. Oppure un PDF con il tuo logo.',V?570:330,V?38:32);
+  if(V){var pw=520,px=120,py=800;var p=css(el('<div class="phone"><div class="screen"><img src="'+L+'cliente-top.jpg"></div><div class="notch"></div></div>'),{left:px,top:py,width:pw,height:620});
+    paper(L+'pdf-it.jpg',600,960,400,440,0);badge('PDF col tuo logo',640,915);
+    css(el('<div class="cta" style="justify-content:center;padding:22px 30px"><div class="l" style="font-size:36px;text-align:center">Inizia gratis · nessuna carta richiesta</div></div>'),{top:1470,zIndex:7});}
+  else{var p=css(el('<div class="phone"><div class="screen"><img src="'+L+'cliente-top.jpg"></div><div class="notch"></div></div>'),{left:110,top:520,width:420,height:610});
+    paper(L+'pdf-it.jpg',580,640,420,470,0);badge('PDF col tuo logo',620,600);
+    css(el(CTA),{top:H-200,zIndex:7});}
+}
+};
+(P[ID]||P.A1)();
+</script></body></html>
