@@ -3,7 +3,44 @@
  "adset": "120250450051020145",
  "ad_D": "120250450051390145",
  "creative_D": "2308279556768763",
- "image_F": "F-45.jpg (gi\u00e0 nella libreria)",
+ "image_F": "F-45.jpg (già nella libreria)",
  "daily_budget_eur": 5,
- "adset_titolari": "120250467469590145"
+ "adset_titolari": "120250467469590145",
+ "aggiornato": "2026-12-20 (chiave PT Board Ads)",
+ "ads_nuove": {
+  "F": {
+   "ad": "120250478011050145",
+   "creative": "1038388778668346",
+   "adset": "120250450051020145",
+   "preview": "https://fb.me/2gePgUFa86lSel9"
+  },
+  "G9": {
+   "ad": "120250478011200145",
+   "creative": "2568437510289128",
+   "adset": "120250450051020145",
+   "preview": "https://fb.me/2dJVTlOBjEtqGBF"
+  },
+  "G6": {
+   "ad": "120250478011490145",
+   "creative": "1490735406564994",
+   "adset": "120250450051020145",
+   "preview": "https://fb.me/1XrRpdCSZRbroyg"
+  },
+  "E": {
+   "ad": "120250478011980145",
+   "creative": "2345446292667699",
+   "adset": "120250467469590145",
+   "preview": "https://fb.me/26d07k2GryzauDF",
+   "image_hash_45": "29b4d807f12c31b1b92b44bd81db55ff",
+   "image_hash_916": "c71400219af0f98d7ecce9143d5f8913"
+  }
+ },
+ "ads_bloccate_da_eliminare": [
+  "120250467469970145",
+  "120250467469870145",
+  "120250467469790145",
+  "120250466476030145",
+  "120250450051390145",
+  "120250466476070145"
+ ]
 }
