@@ -35,9 +35,18 @@ h1{font-size:clamp(32px,6.4vw,54px);line-height:1.06;font-weight:900}
 h2{font-size:clamp(25px,4vw,36px);line-height:1.15;font-weight:800;text-align:center}
 h3{font-size:19px;font-weight:800}
 p{margin:0}
-.top{display:flex;align-items:center;justify-content:space-between;padding-block:14px}
-.logo{font-size:21px;font-weight:900;color:var(--ink);text-decoration:none;letter-spacing:-.03em}
+.nav-bar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;padding-block:12px;gap:10px}
+.logo{font-size:21px;font-weight:900;color:var(--ink);text-decoration:none;letter-spacing:-.03em;white-space:nowrap}
 .logo span{color:var(--blue)}
+.nav-ctas{display:flex;gap:8px;align-items:center}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.lang button{border:none;background:transparent;color:var(--muted);font:800 12px var(--font);padding:7px 9px;cursor:pointer}
+.top .btn-sm{white-space:nowrap}
+.lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.lang button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--blue)}
 .btn{display:inline-flex;align-items:center;justify-content:center;border-radius:12px;font:inherit;font-weight:800;text-decoration:none;border:1px solid transparent;padding:15px 26px;font-size:17px;min-height:48px}
 .btn-primary{background:var(--blue);color:var(--on-blue);box-shadow:0 8px 24px rgba(37,99,235,.3)}
 .btn-primary:hover{filter:brightness(1.08)}
@@ -74,17 +83,26 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:"+";font-weight:900;color:var(--blue)}
 details[open] summary::after{content:"–"}
 details p{padding:0 18px 16px}
+/* PALESTRE */
+.eyebrow{display:block;text-align:center;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#1d4ed8;margin-bottom:10px}
+.gym-sub{max-width:680px;margin:14px auto 0;text-align:center}
+.gym{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:32px}
+.gym div{background:#fff;border:1px solid var(--line);border-top:4px solid #f59e0b;border-radius:16px;padding:18px;min-width:0}
+.gym b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+.gym span{font-size:15px}
 footer{padding-block:28px;font-size:14px;color:var(--muted);text-align:center;border-top:1px solid var(--line)}
 footer a{color:var(--muted)}
 /* Barra fissa in basso (mobile) */
 .sticky{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px))}
 .sticky .btn{width:100%}
+@media (max-width:380px){.top .btn{display:none}}
 @media (min-width:861px){.sticky{display:none}body{padding-bottom:0}}
 @media (max-width:860px){
   .hero-grid{grid-template-columns:1fr;gap:28px}
   .hero{text-align:center}
   .cards,.steps{grid-template-columns:1fr}
-  .top .btn{display:none}
+  .gym{grid-template-columns:minmax(0,1fr)}
+  .hide-sm{display:none}
   .shots .phone{max-width:170px}
   .shots .pdf{max-width:190px}
 }
@@ -92,77 +110,106 @@ footer a{color:var(--muted)}
 </head>
 <body>
 
-<header class="wrap top">
-  <a class="logo" href="/landing.html">PT <span>Board</span></a>
-  <a class="btn btn-primary btn-sm" href="/?login=1">Inizia gratis</a>
-</header>
+<div class="nav-bar">
+  <header class="wrap top">
+    <a class="logo" href="/landing.html">PT <span>Board</span></a>
+    <div class="nav-ctas">
+      <div class="lang" role="group" aria-label="Lingua / Language">
+        <button type="button" data-lang="it" aria-pressed="true">IT</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+      </div>
+      <a class="btn btn-ghost btn-sm hide-sm" href="/?login=1" data-i18n="nav.login">Accedi</a>
+      <a class="btn btn-primary btn-sm" href="/?login=1" data-i18n="nav.cta">Inizia gratis</a>
+    </div>
+  </header>
+</div>
 
 <main>
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <h1>Valutazione, scheda e PDF in un'unica app. Gratis.</h1>
-      <p class="sub">PT Board è l'app per i personal trainer. Valuti il cliente, crei la sua scheda e gliela invii sul telefono: in PDF o direttamente nell'app.</p>
-      <a class="btn btn-primary" href="/?login=1">Inizia gratis</a>
-      <p class="note"><b>✓</b> Nessuna carta di credito richiesta · <b>✓</b> Email o Google</p>
+      <h1 data-i18n="hero.title">Valutazione, scheda e PDF in un'unica app. Gratis.</h1>
+      <p class="sub" data-i18n="hero.sub">PT Board è l'app per i personal trainer. Valuti il cliente, crei la sua scheda e gliela invii sul telefono: in PDF o direttamente nell'app.</p>
+      <a class="btn btn-primary" href="/?login=1" data-i18n="cta">Inizia gratis</a>
+      <p class="note" data-i18n="hero.note"><b>✓</b> Nessuna carta di credito richiesta · <b>✓</b> Email o Google</p>
     </div>
     <div>
       <div class="shots">
-        <img class="phone" src="/img/landing/cliente-top.jpg" width="780" height="1560" alt="La scheda del cliente sul telefono, con i giorni in bottoni" loading="eager"/>
-        <img class="pdf" src="/img/landing/pdf-it.jpg" width="1230" height="1650" alt="Il PDF della scheda con il logo del personal trainer" loading="eager"/>
+        <img class="phone" src="/img/landing/cliente-top.jpg" width="780" height="1560" alt="La scheda del cliente sul telefono, con i giorni in bottoni" data-i18n-alt="img.phone" loading="eager"/>
+        <img class="pdf" src="/img/landing/pdf-it.jpg" width="1230" height="1650" alt="Il PDF della scheda con il logo del personal trainer" data-i18n-alt="img.pdf" data-i18n-src="img.pdfSrc" loading="eager"/>
       </div>
-      <p class="cap">Schermate reali dell'app, cliente di esempio.</p>
+      <p class="cap" data-i18n="hero.cap">Schermate reali dell'app, cliente di esempio.</p>
     </div>
   </div>
 </section>
 
 <section class="alt">
   <div class="wrap">
-    <h2>Meno tempo sui fogli, più tempo con i clienti</h2>
+    <h2 data-i18n="ben.title">Meno tempo sui fogli, più tempo con i clienti</h2>
     <div class="cards">
-      <div class="card"><div class="n">1</div><h3>Valutazione guidata in circa 20 minuti</h3><p>Anamnesi, PAR-Q, composizione corporea e test funzionali (6 minuti di cammino, sit-to-stand, handgrip, plank), con norme ACSM, NSCA e Rikli &amp; Jones.</p></div>
-      <div class="card"><div class="n">2</div><h3>Scheda e programma di 4 settimane</h3><p>Generati dalla valutazione e da modificare come vuoi tu: superset, circuiti, EMOM, AMRAP, piramidali, drop set. 305 esercizi, 224 con le immagini.</p></div>
-      <div class="card"><div class="n">3</div><h3>Il cliente la riceve sul telefono</h3><p>Un link senza app da installare, con timer, immagini degli esercizi e storico delle sedute. Oppure un PDF con il tuo logo da mandare su WhatsApp.</p></div>
+      <div class="card"><div class="n">1</div><h3 data-i18n="ben.1t">Valutazione guidata in circa 20 minuti</h3><p data-i18n="ben.1">Anamnesi, PAR-Q, composizione corporea e test funzionali (6 minuti di cammino, sit-to-stand, handgrip, plank), con norme ACSM, NSCA e Rikli &amp; Jones.</p></div>
+      <div class="card"><div class="n">2</div><h3 data-i18n="ben.2t">Scheda e programma di 4 settimane</h3><p data-i18n="ben.2">Generati dalla valutazione e da modificare come vuoi tu: superset, circuiti, EMOM, AMRAP, piramidali, drop set. 305 esercizi, 224 con le immagini.</p></div>
+      <div class="card"><div class="n">3</div><h3 data-i18n="ben.3t">Il cliente la riceve sul telefono</h3><p data-i18n="ben.3">Un link senza app da installare, con timer, immagini degli esercizi e storico delle sedute. Oppure un PDF con il tuo logo da mandare su WhatsApp.</p></div>
     </div>
-    <div class="center"><a class="btn btn-primary" href="/?login=1">Inizia gratis</a></div>
+    <div class="center"><a class="btn btn-primary" href="/?login=1" data-i18n="cta">Inizia gratis</a></div>
   </div>
 </section>
 
 <section>
   <div class="wrap">
-    <h2>Come funziona</h2>
+    <h2 data-i18n="how.title">Come funziona</h2>
     <div class="steps">
-      <div class="step"><h3>Ti iscrivi gratis</h3><p>Con la tua email o con Google. Nessuna carta di credito.</p></div>
-      <div class="step"><h3>Fai la prima valutazione</h3><p>L'app ti guida passo passo e ti propone la scheda.</p></div>
-      <div class="step"><h3>Invii la scheda al cliente</h3><p>Con un link sul suo telefono o in PDF con il tuo logo.</p></div>
+      <div class="step"><h3 data-i18n="how.1t">Ti iscrivi gratis</h3><p data-i18n="how.1">Con la tua email o con Google. Nessuna carta di credito.</p></div>
+      <div class="step"><h3 data-i18n="how.2t">Fai la prima valutazione</h3><p data-i18n="how.2">L'app ti guida passo passo e ti propone la scheda.</p></div>
+      <div class="step"><h3 data-i18n="how.3t">Invii la scheda al cliente</h3><p data-i18n="how.3">Con un link sul suo telefono o in PDF con il tuo logo.</p></div>
     </div>
   </div>
 </section>
 
-<section class="alt">
+<section class="alt" id="palestre">
   <div class="wrap">
-    <h2>Domande frequenti</h2>
-    <div class="faq">
-      <details><summary>È davvero gratis?</summary><p>Sì. Ti iscrivi senza carta di credito e senza scadenza.</p></details>
-      <details><summary>Devo installare un'app?</summary><p>No, PT Board funziona dal browser su telefono, tablet e computer. Se vuoi, puoi aggiungerla alla schermata home.</p></details>
-      <details><summary>Il cliente deve installare qualcosa?</summary><p>No. Riceve un link che si apre sul telefono, oppure un PDF.</p></details>
-      <details><summary>Funziona senza internet?</summary><p>No, serve una connessione.</p></details>
-      <details><summary>Dove sono i miei dati?</summary><p>Nel tuo account. Puoi scaricarne una copia (file JSON) quando vuoi.</p></details>
-      <details><summary>In che lingue è disponibile?</summary><p>Italiano, inglese e francese.</p></details>
-      <details><summary>Posso modificare la scheda generata?</summary><p>Sì: esercizi, serie, ripetizioni, carichi, recuperi, superset, circuiti, EMOM, AMRAP e tipi di serie (piramidale, drop set, rest-pause…).</p></details>
-      <details><summary>Su quali basi viene proposta la scheda?</summary><p>Sui dati della valutazione del cliente (obiettivo, livello, limitazioni) e su riferimenti come ACSM e NSCA. La scheda resta una proposta: decidi sempre tu.</p></details>
+    <span class="eyebrow" data-i18n="gym.eyebrow">Spazio Palestra</span>
+    <h2 data-i18n="gym.title">Lavori in una palestra? Tutto lo staff sulla stessa app.</h2>
+    <p class="gym-sub" data-i18n="gym.sub">Lo Spazio Palestra riunisce i PT della tua palestra: stessi clienti, stessi modelli, il marchio della palestra. Ogni PT tiene anche il suo spazio personale.</p>
+    <div class="gym">
+      <div><b data-i18n="gym.1t">Clienti condivisi</b><span data-i18n="gym.1">Ogni PT vede gli iscritti della palestra, le loro schede e le sedute salvate dal telefono.</span></div>
+      <div><b data-i18n="gym.2t">Modelli di scheda comuni</b><span data-i18n="gym.2">Una scheda salvata come modello della palestra è pronta per tutti i PT, in un tocco.</span></div>
+      <div><b data-i18n="gym.3t">Esercizi della palestra</b><span data-i18n="gym.3">Aggiungi le macchine e gli esercizi della tua sala: li trovano tutti i PT.</span></div>
+      <div><b data-i18n="gym.4t">Il marchio della palestra</b><span data-i18n="gym.4">Logo e colori della palestra sull'app, sul PDF e sul telefono del cliente.</span></div>
+      <div><b data-i18n="gym.5t">Inviti con un codice</b><span data-i18n="gym.5">Il titolare invita i PT con un codice di 6 caratteri, valido fino a 30 giorni. Ognuno entra con il suo account.</span></div>
+      <div><b data-i18n="gym.6t">Più palestre, un solo account</b><span data-i18n="gym.6">Il PT che lavora in più palestre passa dall'una all'altra, e al suo spazio personale, con un tocco.</span></div>
     </div>
-    <div class="center"><a class="btn btn-primary" href="/?login=1">Inizia gratis</a><p class="note">Nessuna carta di credito richiesta</p></div>
+    <div class="center"><a class="btn btn-ghost" href="mailto:ptboard.info@gmail.com?subject=PT%20Board%20-%20Spazio%20Palestra" data-i18n="gym.cta">Parla con noi per la tua palestra</a></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2 data-i18n="faq.title">Domande frequenti</h2>
+    <div class="faq">
+      <details><summary data-i18n="faq.1q">È davvero gratis?</summary><p data-i18n="faq.1">Sì. Ti iscrivi senza carta di credito e senza scadenza.</p></details>
+      <details><summary data-i18n="faq.2q">Devo installare un'app?</summary><p data-i18n="faq.2">No, PT Board funziona dal browser su telefono, tablet e computer. Se vuoi, puoi aggiungerla alla schermata home.</p></details>
+      <details><summary data-i18n="faq.3q">Il cliente deve installare qualcosa?</summary><p data-i18n="faq.3">No. Riceve un link che si apre sul telefono, oppure un PDF.</p></details>
+      <details><summary data-i18n="faq.4q">Funziona senza internet?</summary><p data-i18n="faq.4">No, serve una connessione.</p></details>
+      <details><summary data-i18n="faq.5q">Dove sono i miei dati?</summary><p data-i18n="faq.5">Nel tuo account. Puoi scaricarne una copia (file JSON) quando vuoi.</p></details>
+      <details><summary data-i18n="faq.6q">In che lingue è disponibile?</summary><p data-i18n="faq.6">Italiano, inglese e francese.</p></details>
+      <details><summary data-i18n="faq.7q">Posso modificare la scheda generata?</summary><p data-i18n="faq.7">Sì: esercizi, serie, ripetizioni, carichi, recuperi, superset, circuiti, EMOM, AMRAP e tipi di serie (piramidale, drop set, rest-pause…).</p></details>
+      <details><summary data-i18n="faq.8q">Su quali basi viene proposta la scheda?</summary><p data-i18n="faq.8">Sui dati della valutazione del cliente (obiettivo, livello, limitazioni) e su riferimenti come ACSM e NSCA. La scheda resta una proposta: decidi sempre tu.</p></details>
+      <details><summary data-i18n="faq.9q">Lavoro in una palestra con altri PT. Va bene?</summary><p data-i18n="faq.9">Sì. Con lo Spazio Palestra condividete clienti, modelli ed esercizi, con il marchio della palestra. Scrivici per attivarlo.</p></details>
+    </div>
+    <div class="center"><a class="btn btn-primary" href="/?login=1" data-i18n="cta">Inizia gratis</a><p class="note" data-i18n="nocard">Nessuna carta di credito richiesta</p></div>
   </div>
 </section>
 </main>
 
 <footer class="wrap">
-  © PT Board · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Termini</a> · <a href="#" onclick="if(window.ptCookieSettings){ptCookieSettings();}return false;">Preferenze cookie</a>
+  © PT Board · <a href="/privacy.html" data-i18n="foot.privacy">Privacy</a> · <a href="/terms.html" data-i18n="foot.terms">Termini</a> · <a href="#" onclick="if(window.ptCookieSettings){ptCookieSettings();}return false;" data-i18n="foot.cookies">Preferenze cookie</a>
 </footer>
 
-<div class="sticky"><a class="btn btn-primary" href="/?login=1">Inizia gratis</a></div>
+<div class="sticky"><a class="btn btn-primary" href="/?login=1" data-i18n="cta">Inizia gratis</a></div>
 
+<script src="/inizia-i18n.js"></script>
 <script>
 // Invito di un collega: ?ref=<uid>, ricordato fino alla registrazione nell'app.
 (function(){try{var r=new URLSearchParams(location.search).get('ref');if(r&&/^[A-Za-z0-9]{10,40}$/.test(r))localStorage.setItem('ptb_ref',r);}catch(e){}})();
