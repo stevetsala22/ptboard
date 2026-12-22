@@ -2,17 +2,19 @@
 const path = require('path');
 const express = require('express');
 const { SESSION_COOKIE, SESSION_DAYS, LOGIN_MAX_AGE_S, isAdmin, requireAdmin } = require('./auth');
+const { createApi } = require('./api');
 
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');   // solo la pagina di login
 const PRIVATE_DIR = path.join(__dirname, '..', 'private'); // studio: servito solo all'admin
+const MEDIA_DIR = path.join(__dirname, 'media');             // cuts.js / subtitles.js anche per la pagina
 
 // Intestazioni di sicurezza comuni. Gli script sono file separati (niente inline) per una CSP stretta.
 const CSP = [
   "default-src 'self'",
   "script-src 'self' https://www.gstatic.com https://apis.google.com",
   "style-src 'self'",
-  "img-src 'self' data: blob: https://*.googleusercontent.com",
-  "media-src 'self' blob:",
+  "img-src 'self' data: blob: https://*.googleusercontent.com https://storage.googleapis.com",
+  "media-src 'self' blob: https://storage.googleapis.com",
   "connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com",
   "frame-src https://ptboard-1.firebaseapp.com https://accounts.google.com https://apis.google.com",
   "frame-ancestors 'none'",
@@ -48,7 +50,7 @@ function sessionCookie(value, maxAgeS) {
   return `${SESSION_COOKIE}=${encodeURIComponent(value)}; Max-Age=${maxAgeS}; Path=/; HttpOnly; Secure; SameSite=Strict`;
 }
 
-function createApp({ auth }) {
+function createApp({ auth, db, store }) {
   if (!auth) throw new Error('auth mancante');
   const app = express();
   app.disable('x-powered-by');
@@ -93,13 +95,15 @@ function createApp({ auth }) {
   // ---- Studio: pagina e file serviti solo dopo il controllo admin ----
   app.get('/', (req, res) => res.redirect(302, '/admin/studio'));
   app.get('/admin/studio', adminPage, (req, res) => res.sendFile(path.join(PRIVATE_DIR, 'studio.html')));
+  app.get('/admin/studio/prompteur', adminPage, (req, res) => res.sendFile(path.join(PRIVATE_DIR, 'prompteur.html')));
   app.use('/admin/studio/assets', adminPage, express.static(PRIVATE_DIR, { index: false, maxAge: 0 }));
+  for (const f of ['cuts.js', 'subtitles.js']) app.get('/admin/studio/lib/' + f, adminPage, (req, res) => res.type('js').sendFile(path.join(MEDIA_DIR, f)));
 
   // ---- API: tutte protette ----
   const api = express.Router();
   api.use(adminApi);
   api.get('/me', (req, res) => res.json({ email: req.user.email, admin: true }));
-  // Fasi successive: /scripts, /uploads, /takes, /jobs, /downloads ... montate qui, quindi gia' protette.
+  if (db) api.use(createApi({ db, store })); // scripts, prises, musiques, montages: tutto protetto
   app.use('/api', api);
 
   app.use((req, res) => res.status(404).type('text').send('Introuvable'));
