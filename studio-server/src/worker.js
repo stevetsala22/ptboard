@@ -9,6 +9,7 @@ const { COL } = require('./db');
 const { probe, extractAudio } = require('./media/ffmpeg');
 const { renderMontage } = require('./media/render');
 const { teleprompterText } = require('./scripts');
+const { alignWords } = require('./media/cuts');
 
 const MAX_TENTATIVES = 2;
 
@@ -41,7 +42,7 @@ function createWorker({ db, store, transcribe, fontsDir, logo, tmpRoot = os.tmpd
       let prompt = '';
       if (t.scriptId) { const s = await db.get(COL.scripts, t.scriptId); if (s) prompt = teleprompterText(s.script); }
       const lang = t.scriptId ? ((await db.get(COL.scripts, t.scriptId)) || {}).brief?.langue : null;
-      try { words = await transcribe(wav, { lang: lang || 'fr', prompt }); }
+      try { words = alignWords(await transcribe(wav, { lang: lang || 'fr', prompt }), audio.envelope, audio.stepMs); }
       catch (e) { erreurTranscription = String(e.message || e).slice(0, 200); log.warn('[worker] transcription', erreurTranscription); }
     }
     const doc = { createdAt: Date.now(), takeId: t.id, duration: info.duration, width: info.width, height: info.height, rotation: info.rotation,

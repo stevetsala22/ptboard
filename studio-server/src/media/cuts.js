@@ -66,6 +66,31 @@ function proposeCuts({ duration, envelope, stepMs, words }, opts = {}) {
   return [...silences, ...hes].sort((a, b) => a.start - b.start);
 }
 
+// Recale les mots de Whisper sur la voix réelle : un mot qui commence (ou finit) dans un silence
+// est resserré sur la partie où le volume dépasse le seuil. Whisper a tendance à commencer trop tôt.
+function alignWords(words, envelope, stepMs, thresholdDb = -40) {
+  if (!envelope || !envelope.length) return words || [];
+  const step = (stepMs || 50) / 1000, n = envelope.length;
+  const voiced = t => { const i = Math.min(n - 1, Math.max(0, Math.floor(t / step))); return envelope[i] >= thresholdDb; };
+  const hasVoice = (a, b) => { for (let t = a; t < b; t += step) if (voiced(t)) return true; return false; };
+  const out = []; let prevEnd = 0;
+  for (const w of words || []) {
+    let a = Math.max(w.start, prevEnd), b = Math.max(w.end, a + 0.06);
+    if (!hasVoice(a, b)) { // mot entièrement dans un silence : avancé jusqu'au début de la voix (1,5 s max)
+      let t = a; const lim = a + 1.5;
+      while (t < lim && !voiced(t)) t += step;
+      if (t < lim) { const d = b - a; a = t; b = t + d; }
+    }
+    if (hasVoice(a, b)) {
+      while (a < b - 0.06 && !voiced(a)) a += step;
+      while (b > a + 0.06 && !voiced(b - step / 2)) b -= step;
+    }
+    const r = { ...w, start: round(a), end: round(Math.max(b, a + 0.06)) };
+    out.push(r); prevEnd = r.end;
+  }
+  return out;
+}
+
 function totalDuration(segments) { return round(segments.reduce((s, x) => s + (x.end - x.start), 0)); }
 
 // Tempo nel video sorgente -> tempo nel video montato (null se il punto e' stato tagliato).
@@ -97,6 +122,6 @@ function remapWords(words, segments) {
 
 function round(x) { return Math.round(x * 1000) / 1000; }
 
-const CUTS_API = { HESITATIONS, isHesitation, silencesFromEnvelope, hesitationCuts, mergeRanges, keepSegments, proposeCuts, totalDuration, mapTime, remapWords };
+const CUTS_API = { alignWords, HESITATIONS, isHesitation, silencesFromEnvelope, hesitationCuts, mergeRanges, keepSegments, proposeCuts, totalDuration, mapTime, remapWords };
 if (typeof module !== 'undefined' && module.exports) module.exports = CUTS_API;
 if (typeof window !== 'undefined') window.StudioCuts = CUTS_API;

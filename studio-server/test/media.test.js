@@ -53,3 +53,11 @@ test('analyse + montage complet sur une vraie vidéo', { skip, timeout: 300000 }
   assert.equal(last, 1);
   fs.copyFileSync(out.mp4, path.join(os.tmpdir(), 'studio-test-montage.mp4'));
 });
+
+test('recalage des mots sur la voix', () => {
+  const env = Array(40).fill(-80).concat(Array(20).fill(-20), Array(40).fill(-80)); // voix de 2,0 s à 3,0 s
+  const [w] = cuts.alignWords([{ w: 'bonjour', start: 1.2, end: 3.6 }], env, 50, -40);
+  assert.ok(Math.abs(w.start - 2.0) < 0.06 && Math.abs(w.end - 3.0) < 0.08, JSON.stringify(w));
+  const [x] = cuts.alignWords([{ w: 'muet', start: 0.2, end: 0.6 }], env, 50, -40);
+  assert.equal(x.start, 0.2); // pas de voix : inchangé
+});
