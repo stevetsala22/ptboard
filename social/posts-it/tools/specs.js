@@ -50,7 +50,7 @@ var SPECS={
 ]},
 // ── GUIDA ── installare l'app (PWA) su telefono e computer
 'i1-installa':{light:1,slides:[
- {k:'cover',tag:'Guida rapida',title:'PT Board come <b>un\'app vera</b>, su telefono e computer.',fs:90,sub:'Niente store, niente download: si installa dal browser in 3 tocchi. Ecco come.'},
+ {k:'cover',tag:'Guida rapida',title:'Installa PT Board <b>sul telefono e sul computer</b>.',fs:96,sub:'In 3 tocchi dal browser, senza store e senza download. Ecco come.'},
  {k:'point',n:'1',title:'Su <b>iPhone</b> e iPad',text:'Apri <b>personaltrainerboard.com</b> con <b>Safari</b> e accedi.',list:[['Tocca Condividi','Il quadrato con la freccia in su (a volte dentro il menu ···)'],['Scegli "Aggiungi alla schermata Home"','Scorri il menu se non lo vedi subito'],['Tocca "Aggiungi"','L\'icona PT Board compare sulla Home']],mark:'→'},
  {k:'point',n:'2',title:'Su <b>Android</b>',text:'Apri <b>personaltrainerboard.com</b> con <b>Chrome</b> e accedi.',list:[['Tocca il menu ⋮','In alto a destra'],['Scegli "Installa app"','Oppure "Aggiungi a schermata Home"'],['Conferma con "Installa"','L\'app compare tra le tue app']],mark:'→'},
  {k:'point',n:'3',title:'Su <b>computer</b>',text:'Apri <b>personaltrainerboard.com</b> e accedi.',list:[['Chrome','Icona "Installa" a destra nella barra degli indirizzi'],['Edge','Menu ··· → App → "Installa questo sito come app"'],['Mac con Safari','Menu File → "Aggiungi al Dock"']],mark:'→',box:'PT Board si apre nella sua finestra, come un programma. I dati sono sempre gli stessi su telefono e computer.'}

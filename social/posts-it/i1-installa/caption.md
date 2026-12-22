@@ -4,7 +4,7 @@ Stato: DA APPROVARE (non pubblicato, non programmato)
 
 ## Testo (Instagram e Facebook)
 
-Lo sapevi che PT Board si installa come un'app? 📲💻
+Installa PT Board sul telefono e sul computer 📲💻
 Niente store e niente download: bastano 3 tocchi dal browser.
 
 📱 iPhone / iPad (Safari)
