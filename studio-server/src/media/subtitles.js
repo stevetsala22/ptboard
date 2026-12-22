@@ -109,6 +109,6 @@ function buildSrt(groups) {
 
 function r(x) { return Math.round(x * 1000) / 1000; }
 
-const api = { groupWords, retextGroup, buildAss, buildSrt, assColor, ts, srtTs };
-if (typeof module !== 'undefined' && module.exports) module.exports = api;
-if (typeof window !== 'undefined') window.StudioSubs = api;
+const SUBS_API = { groupWords, retextGroup, buildAss, buildSrt, assColor, ts, srtTs };
+if (typeof module !== 'undefined' && module.exports) module.exports = SUBS_API;
+if (typeof window !== 'undefined') window.StudioSubs = SUBS_API;

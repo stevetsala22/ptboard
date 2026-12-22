@@ -12,38 +12,20 @@
 <header class="top">
   <div class="title"><img src="/static/logo.png" alt="" width="32" height="32">Studio vidéo</div>
   <span class="who" id="who"></span>
-  <button id="logoutBtn" type="button">Déconnexion</button>
+  <a class="btn primary" href="/admin/studio/prompteur" id="tpLink">🎬 Téléprompteur</a>
 </header>
 <nav class="tabs" role="tablist" aria-label="Sections du studio">
   <button role="tab" data-tab="scripts" aria-selected="true">Scripts</button>
-  <button role="tab" data-tab="prompteur" aria-selected="false">Téléprompteur</button>
   <button role="tab" data-tab="prises" aria-selected="false">Prises</button>
   <button role="tab" data-tab="montages" aria-selected="false">Montages</button>
   <button role="tab" data-tab="reglages" aria-selected="false">Réglages</button>
 </nav>
-<main class="studio">
-  <section class="panel" data-panel="scripts">
-    <h2>Scripts</h2>
-    <p class="ok" id="accessOk" hidden>Accès administrateur vérifié par le serveur.</p>
-    <p class="muted">Ici : coller un script écrit dans claude.ai, le modifier, suivre son statut (brouillon, filmé, publié). Disponible à la phase 1.</p>
-  </section>
-  <section class="panel" data-panel="prompteur" hidden>
-    <h2>Téléprompteur</h2>
-    <p class="muted">Le téléprompteur du prototype, avec enregistrement 1080×1920 sur iPhone. Disponible à la phase 2.</p>
-  </section>
-  <section class="panel" data-panel="prises" hidden>
-    <h2>Prises</h2>
-    <p class="muted">Envoi des prises en morceaux avec barre de progression, et import d'une vidéo déjà filmée. Disponible à la phase 3.</p>
-  </section>
-  <section class="panel" data-panel="montages" hidden>
-    <h2>Montages</h2>
-    <p class="muted">Montage automatique avec FFmpeg, sous-titres, habillage et musique. Disponible aux phases 4 à 6.</p>
-  </section>
-  <section class="panel" data-panel="reglages" hidden>
-    <h2>Réglages</h2>
-    <p class="muted">Description de PT Board et appel à l'action réutilisés dans les scripts. Disponible à la phase 1.</p>
-  </section>
-</main>
+<main class="studio" id="view" aria-live="polite"></main>
+<div id="toast" role="status"></div>
+<div id="modal" hidden><div class="modal-card"><button class="ghost modal-x" id="modalX" aria-label="Fermer">✕</button><div id="modalBody"></div></div></div>
+<script src="/admin/studio/lib/cuts.js"></script>
+<script src="/admin/studio/lib/subtitles.js"></script>
+<script src="/admin/studio/assets/upload.js"></script>
 <script src="/admin/studio/assets/studio.js"></script>
 </body>
 </html>

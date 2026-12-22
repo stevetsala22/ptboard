@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Téléprompteur · Studio PT Board</title>
+<link rel="stylesheet" href="/admin/studio/assets/prompteur.css">
+</head>
+<body>
+<section id="stage" aria-label="Zone de lecture">
+  <video id="cam" autoplay muted playsinline></video>
+  <div id="frame916"></div>
+  <div id="shade"></div>
+  <div id="viewport"><div id="scroller"><div id="text"></div></div></div>
+  <div class="fade top"></div><div class="fade bot"></div>
+  <div id="marker"></div>
+  <div id="progress"></div>
+  <div id="badge"><i></i><span id="recTime">00:00</span></div>
+  <div id="countdown"></div>
+</section>
+<div id="toast" role="status"></div>
+<div id="upl" role="status"><span id="uplTxt"></span><div class="bar"><i id="uplBar"></i></div></div>
+
+<nav id="bar">
+  <a class="btn" id="backBtn" href="/admin/studio" title="Retour au studio" aria-label="Retour au studio"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></a>
+  <button id="editBtn" title="Texte" aria-label="Texte"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zm17.7-10.2a1 1 0 0 0 0-1.42l-2.33-2.33a1 1 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg><span class="lbl">Texte</span></button>
+  <button id="setBtn" title="Réglages" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg><span class="lbl">Réglages</span></button>
+  <button id="resetBtn" title="Revenir au début (R)" aria-label="Revenir au début"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+  <button id="playBtn" title="Lecture / pause (Espace)" aria-label="Lecture"><svg viewBox="0 0 24 24"><path id="playIcon" d="M8 5v14l11-7z"/></svg></button>
+  <button id="recBtn" title="Enregistrer (Entrée)" aria-label="Enregistrer"><span></span></button>
+  <button id="camBtn" title="Caméra" aria-label="Activer la caméra"><svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg><span class="lbl" id="camLbl">Caméra</span></button>
+  <button id="takesBtn" title="Mes prises" aria-label="Mes prises" hidden><svg viewBox="0 0 24 24"><path d="M4 6H2v14a2 2 0 0 0 2 2h14v-2H4V6zm16-4H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-8 12.5v-9l6 4.5-6 4.5z"/></svg><span class="lbl" id="takesLbl">Prises</span></button>
+</nav>
+<div id="corner">
+  <button id="flipBtn" title="Changer de caméra" aria-label="Changer de caméra" hidden><svg viewBox="0 0 24 24"><path d="M20 5h-3.2L15 3H9L7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm-8 13a5 5 0 0 1-4.9-4H5l3-3 3 3H9.1A3 3 0 0 0 15 13h2a5 5 0 0 1-5 5zm4-5-3-3h1.9A3 3 0 0 0 9 11H7a5 5 0 0 1 9.9 0H19l-3 3z"/></svg></button>
+  <button id="focusBtn" title="Mode lecture (F)" aria-label="Mode lecture"><svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button>
+</div>
+
+<section class="sheet" id="editSheet" aria-label="Texte">
+  <header><h2>Texte</h2><button class="close" aria-label="Fermer">Fermer</button></header>
+  <label class="field">Script <select id="scriptSel"><option value="">Texte libre</option></select></label>
+  <textarea id="script" spellcheck="true"></textarea>
+  <p class="hint" id="scriptHint"></p>
+</section>
+
+<section class="sheet" id="setSheet" aria-label="Réglages">
+  <header><h2>Réglages</h2><button class="close" aria-label="Fermer">Fermer</button></header>
+  <label class="row">Vitesse <input id="speed" type="range" min="5" max="250" value="40"><output id="speedOut"></output></label>
+  <label class="row">Taille <input id="size" type="range" min="18" max="140" value="48"><output id="sizeOut"></output></label>
+  <label class="row">Largeur <input id="width" type="range" min="50" max="100" value="88"><output id="widthOut"></output></label>
+  <label class="row">Repère <input id="markerPos" type="range" min="8" max="70" value="25"><output id="markerOut"></output></label>
+  <label class="row">Voile <input id="dim" type="range" min="0" max="90" value="55"><output id="dimOut"></output></label>
+  <label class="chk"><input id="mirror" type="checkbox"> Texte en miroir (vitre de téléprompteur)</label>
+  <label class="chk"><input id="cd" type="checkbox" checked> Décompte de 3 secondes</label>
+  <label class="chk"><input id="frameChk" type="checkbox" checked> Afficher le cadre 9:16 (caméra d'ordinateur)</label>
+  <p class="hint">Astuce iPhone : placez le repère tout en haut (8 à 15 %) pour lire juste sous la caméra frontale.</p>
+  <h2>Caméra et micro</h2>
+  <label class="field">Caméra <select id="camSel"></select></label>
+  <label class="field">Micro <select id="micSel"></select></label>
+  <label class="chk"><input id="camMirror" type="checkbox" checked> Afficher l'image comme un miroir (la vidéo enregistrée reste à l'endroit)</label>
+  <button id="refreshBtn" type="button">Rechercher les caméras</button>
+  <p class="hint" id="camInfo"></p>
+</section>
+
+<section class="sheet" id="takesSheet" aria-label="Mes prises">
+  <header><h2>Prises de cette séance</h2><button class="close" aria-label="Fermer">Fermer</button></header>
+  <div id="takes"></div>
+  <p class="hint">Chaque prise est envoyée automatiquement dans le studio (onglet Prises). Si l'envoi échoue, réessayez ou enregistrez-la sur l'appareil.</p>
+</section>
+
+<script src="/admin/studio/assets/upload.js"></script>
+<script src="/admin/studio/assets/prompteur.js"></script>
+</body>
+</html>

@@ -3,73 +3,84 @@
 Petit serveur Node qui tourne sur **Google Cloud Run**, dans le même projet Google que Firebase (`ptboard-1`).
 Le reste de PT Board ne change pas : il reste sur GitHub Pages.
 
-- `src/auth.js` : contrôle admin côté serveur. Chaque page du studio et chaque route `/api` passent par là.
-- `src/app.js` : routes (connexion, page du studio, API).
-- `public/` : seulement la page de connexion (publique).
-- `private/` : le studio, servi **uniquement** après vérification de l'admin.
-- `test/` : tests du contrôle d'accès (`npm test`).
+## Ce que fait le studio
 
-Aucune clé ni secret dans ce dossier : sur Cloud Run, le serveur utilise le compte de service du projet.
+1. **Scripts** : formulaire (thème, sujet, ton, durée, langue, public) → le studio prépare une consigne complète
+   pour claude.ai (option gratuite, sans API) → on colle la réponse → script enregistré, modifiable,
+   avec statut brouillon / filmé / publié. Boutons Régénérer, Plus court, Plus drôle, Plus simple.
+2. **Téléprompteur** (`/admin/studio/prompteur`) : repris du prototype. Le script se charge directement.
+   Enregistrement vertical 1080×1920 à ~10 Mbit/s (MP4 sur iPhone), envoi automatique de chaque prise
+   en morceaux de 8 Mo avec reprise, reprise de la caméra quand iOS la coupe.
+3. **Prises** : liste, import d'une vidéo déjà filmée, lecture et téléchargement par lien privé de 15 minutes.
+   Chaque prise est analysée automatiquement : volume (pour les silences) et transcription mot à mot (Whisper).
+4. **Montage** : coupes proposées (silences et « euh ») à revoir une par une, sous-titres modifiables,
+   intro, outro avec logo et appel à l'action, textes à l'écran, musique avec baisse automatique sous la voix.
+   Rendu dans une file d'attente sur le serveur : 1080×1920, 30 i/s, H.264 High CRF 18, `+faststart`,
+   son débruité, −14 LUFS, AAC 48 kHz 192 kbit/s, plus un fichier `.srt`.
 
-## Qui peut entrer
+## Sécurité
 
-- Un compte Google dont l'**email est vérifié** et figure dans `ADMIN_EMAILS` (par défaut `stevetsala22@gmail.com`),
-  ou un compte qui a le rôle Firebase `admin: true`.
-- La connexion crée un **cookie de session de 14 jours** (`HttpOnly`, `Secure`, `SameSite=Strict`), seulement pour l'admin.
-  Un autre compte reçoit « Accès refusé » et aucun cookie.
+- Chaque page du studio et chaque route `/api` passent par `src/auth.js` : seul un compte Google dont l'email
+  vérifié est `stevetsala22@gmail.com` (variable `ADMIN_EMAILS`), ou qui a le rôle Firebase `admin: true`, entre.
+- Connexion = cookie de session de 14 jours (`HttpOnly`, `Secure`, `SameSite=Strict`), créé seulement pour l'admin.
+- Vidéos, musiques et montages : bucket Cloud Storage **privé** (accès public impossible).
+  Lecture et téléchargement uniquement par **liens signés valables 15 minutes**, créés après le contrôle admin.
+- Scripts, prises, montages : collections Firestore `studio*`, lues et écrites **uniquement par le serveur**.
+  Depuis le navigateur, la règle « bloque tout le reste » de `firestore.rules` les refuse déjà : rien à changer.
+- Aucune clé ni secret dans le code : le serveur utilise son compte de service Google (`studio-run`).
 
-## Mise en ligne (à faire une fois, environ 15 minutes, gratuit)
+## Mise en ligne (une seule fois, environ 15 minutes)
 
 Tout se fait dans le navigateur, sans rien installer.
 
-1. **Passer Firebase en formule Blaze** : console Firebase › projet `ptboard-1` › ⚙️ › Utilisation et facturation ›
-   Formule Blaze. Google demande une carte, mais avec ce studio la facture reste dans le quota gratuit (0 €).
-2. **Alerte de budget** : console.cloud.google.com › Facturation › Budgets et alertes › Créer :
-   montant **1 €**, alertes à 50 % et 100 %. Tu es prévenu par email au moindre centime.
-3. **Ouvrir Cloud Shell** : console.cloud.google.com, bouton `>_` en haut à droite. Puis coller :
+1. **Formule Blaze** : console Firebase › projet `ptboard-1` › ⚙️ › Utilisation et facturation › Formule Blaze.
+   Google demande une carte, mais l'usage du studio reste dans le quota gratuit.
+2. **Alerte de budget** : console.cloud.google.com › Facturation › Budgets et alertes › Créer un budget de **1 €**
+   avec alertes à 50 % et 100 %.
+3. **Cloud Shell** (bouton `>_` en haut à droite de console.cloud.google.com), puis coller :
 
    ```bash
-   gcloud config set project ptboard-1
-   gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com
    git clone -b feature/studio-video https://github.com/stevetsala22/ptboard.git
    cd ptboard/studio-server
-   gcloud run deploy ptboard-studio --source . --region europe-west1 \
-     --allow-unauthenticated --max-instances 1 --memory 512Mi
+   bash deploy.sh
    ```
 
-   Réponds `Y` aux questions. À la fin, la commande affiche l'adresse du studio,
-   du type `https://ptboard-studio-xxxxx-ew.a.run.app`.
-
-   `--allow-unauthenticated` veut seulement dire que Google laisse arriver les visites jusqu'au serveur :
-   c'est **le serveur** qui vérifie ensuite que c'est bien toi, sur chaque page et chaque route.
+   Le script active les services, crée le compte de service et le stockage privé, construit et met en ligne.
+   Il affiche à la fin l'adresse du studio (`https://ptboard-studio-…run.app/admin/studio`).
 4. **Autoriser cette adresse pour la connexion Google** : console Firebase › Authentication › Paramètres ›
-   Domaines autorisés › Ajouter un domaine › colle `ptboard-studio-xxxxx-ew.a.run.app` (sans `https://`).
-5. **Envoie-moi l'adresse** : je l'ajoute dans PT Board pour que le lien « 🎬 Studio vidéo » apparaisse dans ton menu admin.
+   Domaines autorisés › Ajouter le domaine affiché par le script (sans `https://`).
+5. Envoyer l'adresse à Claude : elle est ajoutée dans PT Board (`STUDIO_URL`) pour que le lien « 🎬 Studio vidéo »
+   apparaisse dans le menu admin.
 
-### Si la connexion affiche « Connexion refusée par le serveur »
+**Mettre à jour** après une modification : dans Cloud Shell, `cd ~/ptboard && git pull && cd studio-server && bash deploy.sh`.
 
-Le compte de service n'a pas le droit de créer la session. Dans Cloud Shell :
+## Coûts (option à 0 €)
 
-```bash
-PN=$(gcloud projects describe ptboard-1 --format='value(projectNumber)')
-gcloud projects add-iam-policy-binding ptboard-1 \
-  --member="serviceAccount:${PN}-compute@developer.gserviceaccount.com" --role="roles/firebaseauth.admin"
-```
+| Élément | Choix | Coût |
+|---|---|---|
+| Scripts | consigne collée dans claude.ai (votre abonnement) | 0 € |
+| Transcription | Whisper (whisper.cpp) sur le serveur, modèle `base` | 0 € |
+| Serveur + FFmpeg | Cloud Run, 1 instance maximum, 1 processeur, 2 Go | quota gratuit mensuel |
+| Stockage | bucket privé en `us-central1` | 5 Go gratuits |
+| Base de données | Firestore (déjà utilisé par PT Board) | quota gratuit |
+| Image du serveur | Artifact Registry, 2 versions gardées | ≈ 0,5 Go gratuits, au pire quelques centimes |
 
-## Mettre à jour après une modification
+Pour rester dans les 5 Go : supprimez les prises et montages dont vous n'avez plus besoin (bouton 🗑).
+`--max-instances 1` empêche toute explosion de la facture ; l'alerte à 1 € prévient au moindre centime.
 
-Dans Cloud Shell : `cd ~/ptboard && git pull && cd studio-server && gcloud run deploy ptboard-studio --source . --region europe-west1`
+## Réglages possibles (variables d'environnement)
 
-## Coûts
-
-Quota gratuit mensuel de Cloud Run : environ 180 000 secondes de calcul et 2 millions de requêtes.
-L'usage prévu (une trentaine de vidéos par mois) reste dedans. `--max-instances 1` empêche toute explosion de la facture.
-Option à 0 € : pas d'API Claude (les scripts s'écrivent dans claude.ai puis se collent dans le studio),
-et la transcription des sous-titres se fera avec Whisper sur ce même serveur.
+- `STUDIO_BUCKET` : nom du bucket (par défaut `ptboard-1-studio` dans `deploy.sh`).
+- `ADMIN_EMAILS` : emails admin séparés par des virgules.
+- `WHISPER_MODEL` : `base` (défaut, rapide) ou `small` (plus précis en français, environ 3 fois plus lent).
+- `X264_PRESET` : `medium` (défaut).
 
 ## Tests
 
 ```bash
 npm install
-npm test
+npm test        # contrôle d'accès, API complète, analyse et montage avec le vrai FFmpeg
 ```
+
+Les tests de montage créent une prise de test avec une voix de synthèse (`espeak-ng`) ; ils sont ignorés si
+`espeak-ng` n'est pas installé.

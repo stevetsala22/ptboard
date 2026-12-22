@@ -44,7 +44,8 @@ function mergeRanges(ranges, gap = 0.05) {
 function keepSegments(duration, cuts, { padding = 0.12, minKeep = 0.25 } = {}) {
   const shrunk = cuts.map(c => {
     const atStart = c.start <= 0.01, atEnd = c.end >= duration - 0.01;
-    return { start: atStart ? 0 : c.start + padding, end: atEnd ? duration : c.end - padding };
+    const pad = c.raison === 'hesitation' ? 0.02 : padding; // un "euh" si taglia netto
+    return { start: atStart ? 0 : c.start + pad, end: atEnd ? duration : c.end - pad };
   }).filter(c => c.end - c.start > 0.05);
   const merged = mergeRanges(shrunk, 0);
   const keep = []; let t = 0;
@@ -89,13 +90,13 @@ function remapWords(words, segments) {
     const a = mapTime(Math.max(w.start, seg.start), segments);
     const b = mapTime(Math.min(w.end, seg.end), segments);
     if (a === null || b === null) continue;
-    out.push({ w: w.w, start: a, end: Math.max(b, a + 0.05) });
+    out.push({ w: w.w, start: a, end: Math.max(b, a + 0.05), s: w.start }); // s = istante nella prise (chiave delle modifiche)
   }
   return out;
 }
 
 function round(x) { return Math.round(x * 1000) / 1000; }
 
-const api = { HESITATIONS, isHesitation, silencesFromEnvelope, hesitationCuts, mergeRanges, keepSegments, proposeCuts, totalDuration, mapTime, remapWords };
-if (typeof module !== 'undefined' && module.exports) module.exports = api;
-if (typeof window !== 'undefined') window.StudioCuts = api;
+const CUTS_API = { HESITATIONS, isHesitation, silencesFromEnvelope, hesitationCuts, mergeRanges, keepSegments, proposeCuts, totalDuration, mapTime, remapWords };
+if (typeof module !== 'undefined' && module.exports) module.exports = CUTS_API;
+if (typeof window !== 'undefined') window.StudioCuts = CUTS_API;
