@@ -7,17 +7,16 @@ const os = require('os');
 const path = require('path');
 const { run } = require('./ffmpeg');
 
-const BIN = process.env.WHISPER_BIN || 'whisper-cli';
 const MODEL_NAME = process.env.WHISPER_MODEL || 'base';
 const MODEL_URL = process.env.WHISPER_MODEL_URL || `https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-${MODEL_NAME}.bin`;
-const MODEL_DIR = process.env.WHISPER_MODEL_DIR || path.join(os.tmpdir(), 'whisper-models');
+const modelDir = () => process.env.WHISPER_MODEL_DIR || path.join(os.tmpdir(), 'whisper-models'); // lu au moment voulu
 
 let downloading = null;
 async function ensureModel() {
-  const file = path.join(MODEL_DIR, `ggml-${MODEL_NAME}.bin`);
+  const file = path.join(modelDir(), `ggml-${MODEL_NAME}.bin`);
   if (fs.existsSync(file) && fs.statSync(file).size > 1e6) return file;
   if (!downloading) downloading = (async () => {
-    fs.mkdirSync(MODEL_DIR, { recursive: true });
+    fs.mkdirSync(modelDir(), { recursive: true });
     const res = await fetch(MODEL_URL);
     if (!res.ok) throw new Error('modele_whisper_' + res.status);
     const tmp = file + '.part';
@@ -51,7 +50,7 @@ async function transcribe(wavFile, { lang = 'fr', prompt = '' } = {}) {
   const threads = String(Math.max(1, Math.min(8, os.cpus().length)));
   const args = ['-m', model, '-f', wavFile, '-l', lang || 'auto', '-t', threads, '-ml', '1', '-sow', '-oj', '-of', outBase, '-np'];
   if (prompt) args.push('--prompt', String(prompt).slice(0, 600));
-  await run(BIN, args, { timeoutMs: 30 * 60 * 1000 });
+  await run(process.env.WHISPER_BIN || 'whisper-cli', args, { timeoutMs: 30 * 60 * 1000 });
   const j = JSON.parse(fs.readFileSync(outBase + '.json', 'utf8'));
   return parseWhisperJson(j);
 }

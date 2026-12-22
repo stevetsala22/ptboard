@@ -42,7 +42,11 @@ function sameOrigin(req, res, next) {
   if (!origin) return next(); // i form same-origin di Safari possono non mandarlo; il cookie e' SameSite=Strict
   let host;
   try { host = new URL(origin).host; } catch { return res.status(403).json({ error: 'origine' }); }
-  if (host !== req.headers.host) return res.status(403).json({ error: 'origine' });
+  // Derrière Tailscale (mode PC) le nom public peut arriver dans X-Forwarded-Host.
+  const ok = [req.headers.host, req.headers['x-forwarded-host']].filter(Boolean).some(h => String(h).split(',')[0].trim() === host)
+    // Mode PC : adresse Tailscale (*.ts.net), joignable seulement par vos appareils (STUDIO_ORIGINES=.ts.net).
+    || String(process.env.STUDIO_ORIGINES || '').split(',').filter(Boolean).some(suf => host.endsWith(suf.trim()));
+  if (!ok) return res.status(403).json({ error: 'origine' });
   next();
 }
 
@@ -62,6 +66,9 @@ function createApp({ auth, db, store }) {
   const adminApi = requireAdmin(auth, 'api');
 
   app.get('/healthz', (req, res) => res.type('text').send('ok'));
+
+  // Mode PC : vidéos servies par lien signé (15 min), vérifié par le stockage lui-même.
+  if (store && store.handler) app.use('/fichiers', (req, res) => store.handler(req, res));
 
   // ---- Pubblico: solo la pagina di login e i suoi file ----
   app.use('/static', express.static(PUBLIC_DIR, { index: false, maxAge: 0 }));

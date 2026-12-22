@@ -6,9 +6,9 @@ const FFMPEG = process.env.FFMPEG_PATH || 'ffmpeg';
 const FFPROBE = process.env.FFPROBE_PATH || 'ffprobe';
 
 // Esegue un comando; onProgress(secondi elaborati) se si usa "-progress pipe:1".
-function run(bin, args, { onProgress, timeoutMs = 60 * 60 * 1000 } = {}) {
+function run(bin, args, { onProgress, timeoutMs = 60 * 60 * 1000, cwd } = {}) {
   return new Promise((resolve, reject) => {
-    const p = spawn(bin, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    const p = spawn(bin, args, { stdio: ['ignore', 'pipe', 'pipe'], cwd, windowsHide: true });
     let out = '', err = '';
     const timer = setTimeout(() => { p.kill('SIGKILL'); reject(new Error('timeout')); }, timeoutMs);
     p.stdout.on('data', d => {

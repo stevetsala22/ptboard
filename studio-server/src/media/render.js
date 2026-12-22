@@ -75,14 +75,18 @@ async function renderMontage(o) {
     g += `;[2:v]scale=260:-1,format=rgba[logo];${last}[logo]overlay=x=(W-w)/2:y=760:shortest=1:enable='gte(t,${n(speech)})'[lg]`;
     last = '[lg]';
   }
-  const assPath = f('subs.ass').replace(/\\/g, '/').replace(/:/g, '\\:');
-  g += `;${last}ass=filename='${assPath}'${fontsDir ? `:fontsdir='${fontsDir.replace(/:/g, '\\:')}'` : ''},format=yuv420p[vout]`;
+  // Chemins relatifs au dossier de travail (ffmpeg y est lancé) : pas de "C:" Windows à échapper dans le filtre.
+  if (fontsDir && fs.existsSync(fontsDir)) {
+    fs.mkdirSync(f('fonts'), { recursive: true });
+    for (const x of fs.readdirSync(fontsDir)) if (/\.(otf|ttf)$/i.test(x)) fs.copyFileSync(path.join(fontsDir, x), path.join(f('fonts'), x));
+  }
+  g += `;${last}ass=filename=subs.ass${fontsDir ? ':fontsdir=fonts' : ''},format=yuv420p[vout]`;
 
   await ffmpeg([...inputs, '-filter_complex', g, '-map', '[vout]', '-map', '1:a',
     '-c:v', 'libx264', '-profile:v', 'high', '-preset', PRESET, '-crf', '18', '-r', '30', '-g', '60',
     '-c:a', 'aac', '-b:a', '192k', '-ar', '48000',
     '-movflags', '+faststart', '-t', n(total), '-progress', 'pipe:1', '-nostats', f('montage.mp4')],
-  { onProgress: t => onProgress(0.2 + 0.78 * Math.min(1, t / total)) });
+  { cwd: workDir, onProgress: t => onProgress(0.2 + 0.78 * Math.min(1, t / total)) });
   onProgress(1);
   return { mp4: f('montage.mp4'), srt: f('subs.srt'), duration: total };
 }
