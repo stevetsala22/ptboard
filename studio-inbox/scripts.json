@@ -1,0 +1,31 @@
+[
+  {
+    "id": "perte-poids-5-conseils",
+    "brief": { "theme": "nutrition", "sujet": "Perdre du poids : les 5 choses qui comptent vraiment", "ton": "educatif", "duree": 60, "langue": "fr", "public": "debutant" },
+    "script": {
+      "accroche": "Tu veux perdre du poids ? Alors arrête de chercher le régime miracle.",
+      "phrases": [
+        "Je te donne les 5 choses qui comptent vraiment.",
+        "Un. Mange un peu moins que ce que tu dépenses. Pas te priver. Juste un peu moins.",
+        "Deux. Des protéines à chaque repas. Elles t'aident à être rassasié et à garder ton muscle.",
+        "Trois. Fais de la musculation, pas seulement du cardio.",
+        "C'est le muscle qui te fait te sentir bien, même quand la balance descend.",
+        "Quatre. Bouge dans la journée. Marche, prends les escaliers. Ça compte plus que tu ne le penses.",
+        "Cinq. Dors. Quand tu dors mal, tu as plus faim et moins envie de t'entraîner.",
+        "Et surtout : pas besoin d'être parfait. Il faut être régulier."
+      ],
+      "cta": "Si tu veux un programme fait pour toi, fais-toi accompagner par un coach sportif. Abonne-toi pour d'autres conseils.",
+      "titre": "Perdre du poids : les 5 choses qui comptent vraiment",
+      "description": "Pas de régime miracle : 5 habitudes simples pour perdre du poids. Laquelle tu appliques déjà ?",
+      "hashtags": ["#pertedepoids", "#perdredupoids", "#coachsportif", "#musculation", "#nutrition", "#conseilsport", "#fitness"],
+      "textesEcran": [
+        { "texte": "DÉFICIT CALORIQUE", "phrase": 2 },
+        { "texte": "PROTÉINES", "phrase": 3 },
+        { "texte": "MUSCULATION", "phrase": 4 },
+        { "texte": "BOUGE", "phrase": 6 },
+        { "texte": "DORS", "phrase": 7 }
+      ],
+      "illustrations": ["Assiette avec une portion de protéines", "Plan rapide de musculation", "Montée d'escaliers", "Réveil le matin"]
+    }
+  }
+]
