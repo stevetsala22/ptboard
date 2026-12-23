@@ -45,6 +45,19 @@ Sur le PC lui-même, `http://localhost:8080/admin/studio` marche aussi, même sa
 - Vidéos et montages : lisibles uniquement par **liens signés valables 15 minutes** (`/fichiers/…`), créés après
   le contrôle admin. Un lien modifié, expiré ou sans signature est refusé.
 
+## Boîte à scripts de Claude
+
+Claude peut ajouter des scripts au studio sans accès au PC : il les dépose dans le fichier
+`studio-inbox/scripts.json` de la branche **`studio-scripts`** du dépôt GitHub (public, lecture seule pour le studio).
+Le studio relit ce fichier au démarrage, toutes les 15 minutes et à chaque ouverture de l'onglet **Scripts** :
+les nouveaux scripts y apparaissent en **brouillon**, avec l'étiquette « De Claude ».
+
+- Format : un tableau `[{ "id": "perte-poids-5-conseils", "brief": {…}, "script": {accroche, phrases, cta, titre, description, hashtags, textesEcran, illustrations} }]`
+  (le même objet `script` que la réponse collée dans « Nouveau script »).
+- Un `id` déjà importé n'est jamais réimporté, même si le script a été supprimé dans le studio.
+- Rien n'est envoyé vers GitHub : le studio ne fait que lire. Autre adresse : variable `STUDIO_INBOX_URL` ;
+  désactiver : `STUDIO_BOITE_OFF=1`.
+
 ## Ce que fait le studio
 
 1. **Scripts** : formulaire (thème, sujet, ton, durée, langue, public) → consigne complète à coller dans claude.ai

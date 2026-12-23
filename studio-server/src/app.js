@@ -54,7 +54,7 @@ function sessionCookie(value, maxAgeS) {
   return `${SESSION_COOKIE}=${encodeURIComponent(value)}; Max-Age=${maxAgeS}; Path=/; HttpOnly; Secure; SameSite=Strict`;
 }
 
-function createApp({ auth, db, store }) {
+function createApp({ auth, db, store, syncScripts }) {
   if (!auth) throw new Error('auth mancante');
   const app = express();
   app.disable('x-powered-by');
@@ -110,7 +110,7 @@ function createApp({ auth, db, store }) {
   const api = express.Router();
   api.use(adminApi);
   api.get('/me', (req, res) => res.json({ email: req.user.email, admin: true }));
-  if (db) api.use(createApi({ db, store })); // scripts, prises, musiques, montages: tutto protetto
+  if (db) api.use(createApi({ db, store, syncScripts })); // scripts, prises, musiques, montages: tutto protetto
   app.use('/api', api);
 
   app.use((req, res) => res.status(404).type('text').send('Introuvable'));

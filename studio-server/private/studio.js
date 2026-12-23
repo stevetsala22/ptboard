@@ -101,6 +101,9 @@
 
   // ======================= SCRIPTS =======================
   async function viewScripts() {
+    // Scripts déposés par Claude dans la boîte (GitHub) : ajoutés ici comme brouillons.
+    var boite = await api('/scripts/boite', { method: 'POST' }).catch(function () { return null; });
+    if (boite && boite.ajoutes) toast(boite.ajoutes === 1 ? 'Nouveau script de Claude : « ' + boite.titres[0] + ' »' : boite.ajoutes + ' nouveaux scripts de Claude ajoutés.', 5000);
     var list = await api('/scripts');
     var box = h('div', { class: 'list' });
     if (!list.length) box.append(h('p', { class: 'empty', text: 'Aucun script pour le moment. Commencez par « Nouveau script ».' }));
@@ -109,6 +112,7 @@
       box.append(h('div', { class: 'item click', tabindex: '0', role: 'button', onclick: function () { location.hash = 'script=' + s.id; }, onkeydown: function (e) { if (e.key === 'Enter') location.hash = 'script=' + s.id; } },
         h('div', { class: 't', text: sc.titre || sc.accroche || 'Script' }),
         h('div', { class: 'meta' }, h('span', { class: 'chip ' + s.statut, text: STATUT[s.statut] || s.statut }),
+          s.source === 'claude' ? h('span', { class: 'chip claude', text: 'De Claude' }) : null,
           h('span', { text: (s.brief && s.brief.theme) || '' }), h('span', { text: ((s.brief && s.brief.duree) || '?') + ' s visées' }), h('span', { text: fmtDate(s.updatedAt) }))));
     });
     view.replaceChildren(h('section', { class: 'panel' },

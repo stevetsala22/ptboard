@@ -8,6 +8,7 @@ const path = require('path');
 const express = require('express');
 const { COL } = require('./db');
 const S = require('./scripts');
+const { syncInbox } = require('./inbox');
 
 const CHUNK = 8 * 1024 * 1024; // 8 Mio (multiplo di 256 KiB, come vuole Cloud Storage)
 const VIDEO_TYPES = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'video/x-m4v': 'm4v' };
@@ -51,7 +52,8 @@ function cleanMontage(b, duration) {
   return { segments: keep, groups, style, intro, outro, overlays, musique };
 }
 
-function createApi({ db, store }) {
+function createApi({ db, store, syncScripts }) {
+  const boite = syncScripts || (() => syncInbox({ db }));
   const r = express.Router();
   const json = express.json({ limit: '2mb' });
   // Senza bucket configurato (STUDIO_BUCKET) le parti con file rispondono 503, il resto funziona.
@@ -81,6 +83,10 @@ function createApi({ db, store }) {
     const b = req.body || {}; let current = null, brief = b.brief;
     if (b.scriptId) { const s = await db.get(COL.scripts, str(b.scriptId, 40)); if (s) { current = s.script; brief = brief || s.brief; } }
     res.json({ consigne: S.buildPrompt({ brief, settings: await settings(), action: b.action, current }) });
+  }));
+  // Boîte à scripts de Claude (GitHub) : ajoute les nouveaux comme brouillons.
+  r.post('/scripts/boite', wrap(async (req, res) => {
+    try { res.json(await boite()); } catch (e) { res.status(502).json({ error: 'boite_indisponible' }); }
   }));
   r.post('/scripts', json, wrap(async (req, res) => {
     let script; try { script = S.parseScript(req.body && req.body.reponse); } catch { return res.status(400).json({ error: 'reponse_illisible' }); }

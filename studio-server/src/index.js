@@ -15,6 +15,7 @@ const { gcsStore, diskStore } = require('./store');
 const { createWorker } = require('./worker');
 const { createLocalAuth } = require('./localauth');
 const { transcribe } = require('./media/transcribe');
+const { syncInbox } = require('./inbox');
 
 const projectId = process.env.FIREBASE_PROJECT_ID || 'ptboard-1';
 const bucketName = process.env.STUDIO_BUCKET;
@@ -49,6 +50,12 @@ app.listen(port, host, () => {
   console.log(`Studio PT Board démarré (port ${port}).`);
   if (!bucketName) adresseTailscale();
 });
+// Boîte à scripts de Claude : au démarrage puis toutes les 15 minutes (et à chaque ouverture de l'onglet Scripts).
+function relever() {
+  syncInbox({ db }).then(r => { if (r.ajoutes) console.log(`Scripts de Claude ajoutés (${r.ajoutes}) : ${r.titres.join(' · ')}`); })
+    .catch(e => console.log(`Boîte à scripts indisponible pour l'instant (${e.message}).`));
+}
+if (!process.env.STUDIO_BOITE_OFF) { setTimeout(relever, 3000); setInterval(relever, 15 * 60 * 1000).unref(); }
 createWorker({ db, store, transcribe, fontsDir: path.join(__dirname, '..', 'fonts'), logo: path.join(__dirname, '..', 'public', 'logo.png') }).start();
 
 // Affiche l'adresse à ouvrir sur l'iPhone (nom Tailscale de ce PC).
