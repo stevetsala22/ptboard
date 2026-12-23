@@ -330,10 +330,15 @@ function importaScheda(raw,lib){
   var trovati=0,custom=0;
   var esercizi=sc.esercizi.slice(0,120).map(function(e){
     e=e||{};
-    var ex=null;
-    if(e.eId) ex=lib.find(function(x){return x.id===e.eId;})||null;
     var nome=txt(e.nome||e.nomeCustom,80);
-    if(!ex&&nome) ex=perNome[normTesto(nome)]||null;
+    // Prima il numero (eId), ma solo se il nome del file corrisponde a quell'esercizio nella libreria del PT:
+    // un esercizio rinominato o diverso con lo stesso numero non deve sostituire quello della scheda.
+    var perId=e.eId?(lib.find(function(x){return x.id===e.eId;})||null):null;
+    var perNomeEx=nome?(perNome[normTesto(nome)]||null):null;
+    var nomeDi=function(x){var v=[];['it','en','fr'].forEach(function(l){var n=x.nome&&(typeof x.nome==='string'?x.nome:x.nome[l]);if(n) v.push(normTesto(n));});if(x.kw) v.push(normTesto(x.kw));return v;};
+    var ex=perId;
+    if(perId&&nome&&nomeDi(perId).indexOf(normTesto(nome))===-1&&perNomeEx) ex=perNomeEx;
+    if(!ex) ex=perNomeEx;
     var mode=['time','dist','cal'].indexOf(e.repsMode)!==-1?e.repsMode:null;
     var o={eId:ex?ex.id:null,serie:num(e.serie,1,20,3),reps:num(e.reps,1,10000,mode==='time'?60:10),rec:num(e.rec,0,900,0),peso:txt(e.peso,30),note:''};
     if(mode) o.repsMode=mode;
