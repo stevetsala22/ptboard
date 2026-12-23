@@ -39,5 +39,9 @@
  },
  "s7-modelli": {
   "id": "122138406914917428"
+ },
+ "i1-installa": {
+  "id": "1032893199913222_122139034910917428",
+  "post_supports_client_mutation_id": true
  }
 }

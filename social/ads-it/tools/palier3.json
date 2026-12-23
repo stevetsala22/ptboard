@@ -1,0 +1,27 @@
+{
+ "campagna": "120250480096520145",
+ "adset": "120250480097230145",
+ "budget_giorno_eur": 6,
+ "inizio": "2026-12-23 10:08",
+ "fine": "2027-01-06",
+ "ottimizzazione": "OFFSITE_CONVERSIONS / COMPLETE_REGISTRATION",
+ "escluso": "120250375522880145 (Pixel – CompleteRegistration – 180 giorni)",
+ "link": "https://personaltrainerboard.com/inizia.html",
+ "creativita": {
+  "A-v1": "1697271071976953",
+  "B-v1": "997032106542320",
+  "C-v1": "4330246997268124",
+  "A-car": "2417900568747102",
+  "B-car": "1016993794358053",
+  "C-car": "3121108528234689"
+ },
+ "inserzioni": {
+  "A-v1": "120250480100320145",
+  "B-v1": "120250480100560145",
+  "C-v1": "120250480100680145",
+  "A-car": "120250480101000145",
+  "B-car": "120250480101270145",
+  "C-car": "120250480101350145"
+ },
+ "stato": "ATTIVO dal 2026-12-23 su OK di Steve; Palier 2 messo in pausa lo stesso giorno (34,94 €, 0 iscrizioni)"
+}
