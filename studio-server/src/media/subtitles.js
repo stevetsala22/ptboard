@@ -49,13 +49,84 @@ function assColor(hex, fallback = '#FFD600') {
 
 const POSITIONS = { bas: 560, milieu: 860, haut: 1250 }; // MarginV dal basso
 
-function buildAss({ groups = [], style = {}, intro, outro, overlays = [], duration }) {
+// Les 6 styles de montage. "classique" = le rendu d'origine.
+const LOOKS = {
+  classique: { nom: 'Classique', desc: 'Mots en majuscules, mot en cours en couleur, textes en pastille.' },
+  impact: { nom: 'Impact', desc: 'Gros mots 2-3 à la fois, zooms alternés à chaque coupe, petit flash, schéma qui glisse.' },
+  propre: { nom: 'Propre', desc: 'Phrase dans une pastille blanche, schéma en carte sur ton image floutée, titre du conseil en haut.' },
+  science: { nom: 'Science', desc: 'Écran partagé pendant les schémas : schéma en haut, toi en bas.' },
+  cinema: { nom: 'Cinéma', desc: 'Couleurs étalonnées, bandes noires, zoom lent, carton « 01 » avant chaque conseil.' },
+  tiktok: { nom: 'TikTok dynamique', desc: 'Barre de progression, compteur « 1/5 », karaoké mot à mot, schéma qui tombe d\'en haut.' },
+};
+function lookOf(style) { return LOOKS[style && style.modele] ? style.modele : 'classique'; }
+const RECT = (w, h) => `m 0 0 l ${w} 0 ${w} ${h} 0 ${h}`;
+const inAny = (t, wins) => (wins || []).some(x => t >= x.start - 0.01 && t < x.end);
+
+// Sous-titres et habillage propres à chaque style (sauf "classique", traité plus bas).
+function lookEvents(look, { groups, style, overlays, duration, illus, cutsAt, upper, speechEnd }) {
+  const hl = assColor(style.couleur, '#FFD600');
+  const L = []; const ev = (layer, a, b, st, txt) => { if (b > a) L.push(`Dialogue: ${layer},${ts(a)},${ts(b)},${st},,0,0,0,,${txt}`); };
+  const text = g => g.words.map(w => esc(w.w)).join(' ');
+  const chap = (overlays || []).filter(o => o && o.texte && o.end > o.start).sort((a, b) => a.start - b.start);
+  if (look === 'impact') {
+    // 3 mots maximum à l'écran, le mot dit en couleur ; plus bas pendant un schéma
+    for (const g of groups) {
+      const ws = g.words.filter(w => w.w);
+      for (let k = 0; k < ws.length; k += 3) {
+        const part = ws.slice(k, k + 3);
+        part.forEach((w, i) => {
+          const end = i + 1 < part.length ? part[i + 1].start : (k + 3 < ws.length ? ws[k + 3].start : g.end);
+          const y = inAny(w.start, illus) ? 1560 : 1240;
+          ev(1, w.start, end, 'Cap', `{\\pos(540,${y})}` + part.map((x, j) => (j === i ? `{\\c${hl}}` : '{\\c&HFFFFFF&}') + esc(x.w.toUpperCase())).join(' '));
+        });
+      }
+    }
+    for (const t of cutsAt || []) ev(3, t, t + 0.12, 'Box', `{\\p1\\pos(0,0)\\c&HFFFFFF&\\alpha&H90&\\fad(0,110)}${RECT(1080, 1920)}`);
+    for (const o of chap) ev(2, o.start, o.end, 'Chip', `{\\fad(150,150)\\pos(540,330)} ${esc(o.texte)} `);
+  } else if (look === 'propre') {
+    for (const g of groups) ev(1, g.start, g.end, 'Pill', '{\\fad(80,80)}' + text(g));
+    chap.forEach((o, i) => ev(2, o.start, o.start + 2.2, 'Pill', `{\\an8\\pos(540,150)\\fs54\\fad(150,200)}Conseil ${i + 1} · ${esc(o.texte.charAt(0) + o.texte.slice(1).toLowerCase())}`));
+  } else if (look === 'science') {
+    for (const g of groups) {
+      const on = inAny(g.start, illus);
+      ev(1, g.start, g.end, on ? 'Mid' : 'Low', (on ? '{\\pos(540,960)}' : '') + text(g));
+    }
+    for (const o of chap) if (!inAny(o.start, illus)) ev(2, o.start, o.end, 'Chip', `{\\fad(150,150)\\pos(540,330)} ${esc(o.texte)} `);
+  } else if (look === 'cinema') {
+    for (const g of groups) ev(1, g.start, g.end, 'Fine', '{\\fad(120,120)}' + text(g));
+    ev(5, 0, duration, 'Box', `{\\p1\\pos(0,0)\\c&H000000&}${RECT(1080, 170)}`);
+    ev(5, 0, duration, 'Box', `{\\p1\\pos(0,1750)\\c&H000000&}${RECT(1080, 170)}`);
+    chap.forEach((o, i) => {
+      ev(6, o.start - 0.05, o.start + 1.25, 'Box', `{\\p1\\pos(0,0)\\c&H000000&\\fad(0,250)}${RECT(1080, 1920)}`);
+      ev(7, o.start, o.start + 1.2, 'Num', `{\\pos(540,880)\\fad(150,250)\\t(0,1200,\\fscx106\\fscy106)}${String(i + 1).padStart(2, '0')}`);
+      ev(7, o.start + 0.15, o.start + 1.2, 'Lab', `{\\pos(540,1080)\\fad(200,250)}${esc(o.texte.toUpperCase())}`);
+    });
+  } else if (look === 'tiktok') {
+    for (const g of groups) {
+      const ws = g.words.filter(w => w.w); if (!ws.length) continue;
+      const k = ws.map(w => `{\\k${Math.max(1, Math.round((w.end - w.start) * 100))}}${esc(w.w)}`).join(' ');
+      ev(1, ws[0].start, g.end, 'Kara', '{\\fad(50,0)}' + k);
+    }
+    ev(5, 0, duration, 'Box', `{\\p1\\pos(0,0)\\c&HFFFFFF&\\alpha&HA0&}${RECT(1080, 14)}`);
+    ev(6, 0, duration, 'Box', `{\\p1\\pos(0,0)\\c${hl}\\fscx0\\t(0,${Math.round(duration * 1000)},\\fscx100)}${RECT(1080, 14)}`);
+    chap.forEach((o, i) => {
+      const end = i + 1 < chap.length ? chap[i + 1].start : speechEnd;
+      const lab = `${i + 1}/${chap.length}  ${esc(o.texte.toUpperCase()).slice(0, 18)}`;
+      ev(5, o.start, end, 'Tag', `{\\pos(60,96)\\fad(150,0)\\3c${hl}}${lab}`);
+    });
+  }
+  return L;
+}
+
+function buildAss({ groups = [], style = {}, intro, outro, overlays = [], duration, illus = [], cutsAt = [] }) {
+  const look = lookOf(style);
   const hl = assColor(style.couleur, '#FFD600');
   const size = Math.max(50, Math.min(130, Number(style.taille) || 92));
   const marginV = POSITIONS[style.position] || POSITIONS.bas;
   const upper = style.majuscules !== false;
   const lines = [];
-  for (const g of groups) {
+  if (look !== 'classique') lines.push(...lookEvents(look, { groups, style, overlays, duration, illus, cutsAt, upper, speechEnd: duration - ((outro && outro.duree) || 0) }));
+  else for (const g of groups) {
     const ws = g.words.filter(w => w.w);
     ws.forEach((w, i) => {
       const end = i + 1 < ws.length ? ws[i + 1].start : g.end;
@@ -71,7 +142,7 @@ function buildAss({ groups = [], style = {}, intro, outro, overlays = [], durati
   if (intro && intro.texte && intro.duree > 0) {
     lines.push(`Dialogue: 2,${ts(0)},${ts(intro.duree)},Intro,,0,0,0,,{\\fad(120,200)\\pos(540,700)}${esc(intro.texte)}`);
   }
-  for (const o of overlays) {
+  if (look === 'classique') for (const o of overlays) {
     if (!o || !o.texte || !(o.end > o.start)) continue;
     lines.push(`Dialogue: 2,${ts(o.start)},${ts(o.end)},Chip,,0,0,0,,{\\fad(150,150)\\pos(540,330)} ${esc(o.texte)} `);
   }
@@ -90,11 +161,20 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,Inter Display Black,${size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,${Math.round(size / 13)},3,2,60,60,${marginV},1
+Style: Cap,Inter Display Black,${look === 'impact' ? 96 : size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,${Math.round(size / 13)},3,2,60,60,${marginV},1
 Style: Intro,Inter Display Black,96,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,8,4,5,70,70,0,1
 Style: Big,Inter Display Black,110,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,8,4,5,60,60,0,1
 Style: Sub,Inter Display,58,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,5,70,70,0,1
 Style: Chip,Inter Display,54,&H00111111,&H00FFFFFF,&H00FFFFFF,&H00FFFFFF,-1,0,0,0,100,100,0,0,3,16,0,5,60,60,0,1
+Style: Box,Inter Display,10,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
+Style: Pill,Inter Display,58,&H00111111,&H00111111,&H00FFFFFF,&H00FFFFFF,-1,0,0,0,100,100,0,0,3,18,0,2,120,120,300,1
+Style: Mid,Inter Display,62,${hl},${hl},&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,5,0,5,60,60,0,1
+Style: Low,Inter Display,66,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,6,0,2,80,80,300,1
+Style: Fine,Inter Display,52,&H00F2F2F2,&H00F2F2F2,&H00000000,&H96000000,0,0,0,0,100,100,1,0,1,0,3,2,120,120,250,1
+Style: Num,Inter Display Black,300,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1
+Style: Lab,Inter Display,46,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,12,0,1,0,0,5,0,0,0,1
+Style: Kara,Inter Display,76,${hl},&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,7,3,2,80,80,360,1
+Style: Tag,Inter Display Black,50,&H00000000,&H00FFFFFF,${hl},${hl},0,0,0,0,100,100,0,0,3,14,0,7,0,0,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -109,6 +189,6 @@ function buildSrt(groups) {
 
 function r(x) { return Math.round(x * 1000) / 1000; }
 
-const SUBS_API = { groupWords, retextGroup, buildAss, buildSrt, assColor, ts, srtTs };
+const SUBS_API = { LOOKS, lookOf, groupWords, retextGroup, buildAss, buildSrt, assColor, ts, srtTs };
 if (typeof module !== 'undefined' && module.exports) module.exports = SUBS_API;
 if (typeof window !== 'undefined') window.StudioSubs = SUBS_API;

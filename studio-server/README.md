@@ -58,6 +58,25 @@ les nouveaux scripts y apparaissent en **brouillon**, avec l'étiquette « De Cl
 - Rien n'est envoyé vers GitHub : le studio ne fait que lire. Autre adresse : variable `STUDIO_INBOX_URL` ;
   désactiver : `STUDIO_BOITE_OFF=1`.
 
+## Styles de montage et schémas animés
+
+Dans la page Montage, section « Style de montage » :
+
+- **Classique** : le rendu d'origine.
+- **Impact** : gros mots 2-3 à la fois, zooms alternés à chaque coupe, petit flash, schéma qui glisse.
+- **Propre** : phrase dans une pastille blanche, schéma en carte sur l'image floutée.
+- **Science** : écran partagé pendant les schémas (schéma en haut, vous en bas).
+- **Cinéma** : couleurs étalonnées, bandes noires, zoom lent, carton « 01 » avant chaque conseil.
+- **TikTok dynamique** : barre de progression, compteur « 1/5 », karaoké mot à mot.
+
+« 🎞 Créer les 5 styles » met 5 montages de la même vidéo dans la file : regardez-les dans
+Montages et gardez le meilleur. Les « Textes à l'écran » servent de titres des conseils.
+
+**Schémas animés** : Claude les dépose avec le script dans la boîte
+(`studio-inbox/illustrations/<fichier>.mp4`, vidéos 1080×1920, champ `schemas` du script :
+`{ "fichier", "mot", "titre", "duree" }`). À l'import, ils sont copiés dans le studio. Au montage,
+chaque schéma est placé sur le mot clé (`mot`) que vous dites ; début et fin restent modifiables.
+
 ## Ce que fait le studio
 
 1. **Scripts** : formulaire (thème, sujet, ton, durée, langue, public) → consigne complète à coller dans claude.ai

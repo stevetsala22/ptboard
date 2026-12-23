@@ -9,6 +9,7 @@ const express = require('express');
 const { COL } = require('./db');
 const S = require('./scripts');
 const { syncInbox } = require('./inbox');
+const { LOOKS } = require('./media/subtitles');
 
 const CHUNK = 8 * 1024 * 1024; // 8 Mio (multiplo di 256 KiB, come vuole Cloud Storage)
 const VIDEO_TYPES = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'video/x-m4v': 'm4v' };
@@ -39,6 +40,7 @@ function cleanMontage(b, duration) {
     couleur: /^#[0-9a-f]{6}$/i.test(st.couleur) ? st.couleur : '#FFD600',
     position: ['bas', 'milieu', 'haut'].includes(st.position) ? st.position : 'bas',
     taille: num(st.taille, 50, 130, 92), majuscules: st.majuscules !== false, cadrageX: num(st.cadrageX, 0, 1, 0.5),
+    modele: Object.keys(LOOKS).includes(st.modele) ? st.modele : 'classique',
   };
   const intro = { texte: str(b.intro && b.intro.texte, 90), duree: num(b.intro && b.intro.duree, 0, 4, 1.5) };
   const outro = {
@@ -48,16 +50,19 @@ function cleanMontage(b, duration) {
   const overlays = (Array.isArray(b.overlays) ? b.overlays : []).slice(0, 10)
     .map(o => ({ texte: str(o && o.texte, 40), start: num(o && o.start, 0, D + 10, 0), end: num(o && o.end, 0, D + 10, 0) }))
     .filter(o => o.texte && o.end > o.start);
+  const illustrations = (Array.isArray(b.illustrations) ? b.illustrations : []).slice(0, 12)
+    .map(x => ({ chemin: String((x && x.chemin) || ''), start: num(x && x.start, 0, D + 10, 0), end: num(x && x.end, 0, D + 10, 0) }))
+    .filter(x => S.SCHEMA_PATH.test(x.chemin) && x.end - x.start >= 0.5 && x.end - x.start <= 10);
   const musique = b.musique && b.musique.id ? { id: str(b.musique.id, 40), volume: num(b.musique.volume, 0.02, 1, 0.35) } : null;
-  return { segments: keep, groups, style, intro, outro, overlays, musique };
+  return { segments: keep, groups, style, intro, outro, overlays, illustrations, musique };
 }
 
 function createApi({ db, store, syncScripts }) {
-  const boite = syncScripts || (() => syncInbox({ db }));
+  const boite = syncScripts || (() => syncInbox({ db, store }));
   const r = express.Router();
   const json = express.json({ limit: '2mb' });
   // Senza bucket configurato (STUDIO_BUCKET) le parti con file rispondono 503, il resto funziona.
-  r.use(['/prises', '/musiques', '/montages', '/travaux'], (req, res, next) => (store ? next() : res.status(503).json({ error: 'stockage_non_configure' })));
+  r.use(['/prises', '/musiques', '/montages', '/travaux', '/schemas'], (req, res, next) => (store ? next() : res.status(503).json({ error: 'stockage_non_configure' })));
 
   // ---------- Réglages ----------
   async function settings() { const s = await db.get(COL.settings, 'main'); return { ...S.DEFAULT_SETTINGS, ...(s || {}), id: undefined }; }
@@ -101,6 +106,8 @@ function createApi({ db, store, syncScripts }) {
       if (b.reponse) patch.script = S.parseScript(b.reponse);
       else if (b.script) patch.script = S.cleanScript(b.script);
     } catch { return res.status(400).json({ error: 'reponse_illisible' }); }
+    // Les schémas animés importés restent liés au script quand on le modifie.
+    if (patch.script && !patch.script.schemas && cur.script && cur.script.schemas) patch.script.schemas = cur.script.schemas.filter(x => x.chemin);
     if (b.brief) patch.brief = S.cleanBrief(b.brief);
     if (b.statut) { if (!S.STATUTS.includes(b.statut)) return res.status(400).json({ error: 'statut' }); patch.statut = b.statut; }
     if (patch.script && cur.script) patch.versionPrecedente = cur.script; // un livello di "annulla"
@@ -181,6 +188,11 @@ function createApi({ db, store, syncScripts }) {
     const doc = { createdAt: Date.now(), nom: str(nom, 80) || `musique-${id}`, path: p, type, taille: req.body.length };
     await db.set(COL.music, id, doc); res.status(201).json({ id, ...doc });
   }));
+  // Aperçu d'un schéma animé lié à un script.
+  r.get('/schemas/lien', wrap(async (req, res) => {
+    const p = String(req.query.chemin || ''); if (!S.SCHEMA_PATH.test(p)) return res.status(400).json({ error: 'chemin' });
+    res.json({ url: await store.signedUrl(p, {}), minutes: 15 });
+  }));
   r.get('/musiques/:id/lien', wrap(async (req, res) => {
     const m = await db.get(COL.music, req.params.id); if (!m) return res.status(404).json({ error: 'introuvable' });
     res.json({ url: await store.signedUrl(m.path, {}), minutes: 15 });
@@ -206,7 +218,7 @@ function createApi({ db, store, syncScripts }) {
   }));
   r.get('/travaux', wrap(async (req, res) => {
     const list = await db.list(COL.jobs, req.query.takeId ? { field: 'takeId', value: String(req.query.takeId) } : {});
-    res.json(list.map(j => ({ id: j.id, type: j.type, statut: j.statut, progress: j.progress, takeId: j.takeId, scriptId: j.scriptId, nom: j.nom, erreur: j.erreur || null, createdAt: j.createdAt, finishedAt: j.finishedAt || null, sortie: j.sortie || null })));
+    res.json(list.map(j => ({ id: j.id, type: j.type, modele: (j.style && j.style.modele) || 'classique', statut: j.statut, progress: j.progress, takeId: j.takeId, scriptId: j.scriptId, nom: j.nom, erreur: j.erreur || null, createdAt: j.createdAt, finishedAt: j.finishedAt || null, sortie: j.sortie || null })));
   }));
   r.get('/travaux/:id', wrap(async (req, res) => {
     const j = await db.get(COL.jobs, req.params.id); if (!j) return res.status(404).json({ error: 'introuvable' }); res.json(j);

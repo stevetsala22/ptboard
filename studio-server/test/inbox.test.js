@@ -36,3 +36,21 @@ test('boîte absente ou illisible', async () => {
   await assert.rejects(syncInbox({ db, fetchImpl: reply(200, 'pas du json') }), /boite_illisible/);
   await assert.rejects(syncInbox({ db, fetchImpl: reply(500, '') }), /boite_500/);
 });
+
+test('schémas animés : copiés dans le stockage, fichier non vidéo ignoré', async () => {
+  const db = memoryDb(); const saved = {};
+  const store = { upload: async (local, p) => { saved[p] = require('fs').readFileSync(local).length; } };
+  const mp4 = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypisom'), Buffer.alloc(100)]);
+  const list = [{ id: 'avec-schemas', script: { accroche: 'Salut', schemas: [
+    { fichier: 'avec/def.mp4', mot: 'dépenses', titre: 'Déficit', duree: 4 },
+    { fichier: 'avec/faux.mp4', mot: 'x' }, { fichier: '../secret.mp4' }] } }];
+  const fetchImpl = async (u) => {
+    if (u.endsWith('scripts.json')) return { ok: true, status: 200, text: async () => JSON.stringify(list) };
+    if (u.endsWith('/studio-inbox/illustrations/avec/def.mp4')) return { ok: true, status: 200, arrayBuffer: async () => mp4 };
+    return { ok: true, status: 200, arrayBuffer: async () => Buffer.from('<html>pas une video</html>') };
+  };
+  await syncInbox({ db, store, fetchImpl, url: 'https://raw.example/x/studio-inbox/scripts.json' });
+  const s = await db.get(COL.scripts, 'claude-avec-schemas');
+  assert.deepStrictEqual(s.script.schemas, [{ titre: 'Déficit', mot: 'dépenses', duree: 4, chemin: 'illustrations/avec-schemas/0.mp4' }]);
+  assert.deepStrictEqual(Object.keys(saved), ['illustrations/avec-schemas/0.mp4']);
+});

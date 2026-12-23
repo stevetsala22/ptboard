@@ -90,15 +90,24 @@ function parseScript(raw) {
   return cleanScript(obj);
 }
 
+const SCHEMA_FILE = /^[a-z0-9][a-z0-9\-\/]{0,80}\.mp4$/;
+const SCHEMA_PATH = /^illustrations\/[a-z0-9-]{1,60}\/\d{1,2}\.mp4$/;
 function cleanScript(o = {}) {
   const arr = (x, n, max) => (Array.isArray(x) ? x : typeof x === 'string' ? x.split('\n') : []).map(v => str(v, max)).filter(Boolean).slice(0, n);
   const tags = arr(o.hashtags, 15, 40).map(h => (h.startsWith('#') ? h : '#' + h).replace(/\s+/g, ''));
   const ecran = (Array.isArray(o.textesEcran) ? o.textesEcran : []).slice(0, 8).map(t => typeof t === 'string'
-    ? { texte: str(t, 40), phrase: 0 } : { texte: str(t && t.texte, 40), phrase: Math.max(0, Math.min(60, parseInt(t && t.phrase, 10) || 0)) }).filter(t => t.texte);
+    ? { texte: str(t, 40), phrase: 0 } : { texte: str(t && t.texte, 40), phrase: Math.max(0, Math.min(60, parseInt(t && t.phrase, 10) || 0)), ...(t && t.mot ? { mot: str(t.mot, 40) } : {}) }).filter(t => t.texte);
+  // Schémas animés (vidéos fournies par la boîte à scripts) : fichier, mot déclencheur, durée.
+  const schemas = (Array.isArray(o.schemas) ? o.schemas : []).slice(0, 12).map(x => ({
+    titre: str(x && x.titre, 60), mot: str(x && x.mot, 40),
+    duree: Math.max(2, Math.min(8, Number(x && x.duree) || 4.2)),
+    ...(x && SCHEMA_PATH.test(String(x.chemin || '')) ? { chemin: x.chemin } : {}),
+    ...(x && SCHEMA_FILE.test(String(x.fichier || '')) && !String(x.fichier).includes('..') ? { fichier: x.fichier } : {}),
+  })).filter(x => x.chemin || x.fichier);
   const s = {
     accroche: str(o.accroche, 200), phrases: arr(o.phrases, 60, 240), cta: str(o.cta, 240),
     titre: str(o.titre, 150), description: str(o.description, 1500), hashtags: tags,
-    textesEcran: ecran, illustrations: arr(o.illustrations, 10, 200),
+    textesEcran: ecran, illustrations: arr(o.illustrations, 10, 200), ...(schemas.length ? { schemas } : {}),
   };
   if (!s.accroche && !s.phrases.length) throw new Error('vide');
   return s;
@@ -108,4 +117,4 @@ function wordCount(s) { return [s.accroche, ...(s.phrases || []), s.cta].join(' 
 function estimatedSeconds(s) { return Math.round(wordCount(s) / WPS); }
 function teleprompterText(s) { return [s.accroche, ...(s.phrases || []), s.cta].filter(Boolean).join('\n\n'); }
 
-module.exports = { WPS, TONS, PUBLICS, LANGUES, DUREES, STATUTS, DEFAULT_SETTINGS, cleanBrief, buildPrompt, parseScript, cleanScript, wordCount, estimatedSeconds, teleprompterText };
+module.exports = { SCHEMA_PATH, WPS, TONS, PUBLICS, LANGUES, DUREES, STATUTS, DEFAULT_SETTINGS, cleanBrief, buildPrompt, parseScript, cleanScript, wordCount, estimatedSeconds, teleprompterText };

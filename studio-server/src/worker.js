@@ -62,9 +62,14 @@ function createWorker({ db, store, transcribe, fontsDir, logo, tmpRoot = os.tmpd
       const m = await db.get(COL.music, job.musique.id);
       if (m) { const f = path.join(dir, 'musique' + path.extname(m.path)); await store.download(m.path, f); music = { file: f, volume: job.musique.volume }; }
     }
+    const illustrations = [];
+    for (const [i, x] of (job.illustrations || []).entries()) {
+      try { const f = path.join(dir, `schema-${i}.mp4`); await store.download(x.chemin, f); illustrations.push({ file: f, start: x.start, end: x.end }); }
+      catch (e) { log.warn('[worker] schéma introuvable', x.chemin); }
+    }
     const p = throttled(job);
     const out = await renderMontage({ src, info, segments: job.segments, groups: job.groups, style: job.style, intro: job.intro, outro: job.outro,
-      overlays: job.overlays, music, logo, fontsDir, workDir: dir, onProgress: x => p(0.05 + 0.9 * x) });
+      overlays: job.overlays, illustrations, music, logo, fontsDir, workDir: dir, onProgress: x => p(0.05 + 0.9 * x) });
     const sortie = { mp4: `montages/${job.id}.mp4`, srt: `montages/${job.id}.srt`, duree: Math.round(out.duration * 10) / 10, taille: fs.statSync(out.mp4).size };
     await store.upload(out.mp4, sortie.mp4, 'video/mp4');
     await store.upload(out.srt, sortie.srt, 'application/x-subrip');

@@ -313,7 +313,7 @@
     var edits = {}; // textes de sous-titres modifiés (clé = instant dans la prise)
     var M = { segments: [], groups: [], cuts: [] };
     var stDef = st.sousTitres || {};
-    var style = { couleur: stDef.couleur || '#FFD600', position: stDef.position || 'bas', taille: stDef.taille || 92, majuscules: true, cadrageX: 0.5 };
+    var style = { couleur: stDef.couleur || '#FFD600', position: stDef.position || 'bas', taille: stDef.taille || 92, majuscules: true, cadrageX: 0.5, modele: 'classique' };
 
     // --- Vidéo et cadrage 9:16 ---
     var video = h('video', { src: lien.url, controls: true, playsinline: true, preload: 'metadata' });
@@ -341,6 +341,7 @@
       var enabled = M.cuts.filter(function (c) { return !off[key(c)]; });
       M.segments = StudioCuts.keepSegments(an.duration, enabled, { padding: opts.padding });
       recomputeGroups(); drawTimeline(); renderCuts(); renderSummary();
+      if (typeof placeSchemas === 'function' && !schemasEdited) { placeSchemas(); renderSchemas(); }
     }
     function renderSummary() {
       var kept = StudioCuts.totalDuration(M.segments);
@@ -430,9 +431,12 @@
       var counts = phrases.map(function (p) { return p.split(/\s+/).filter(Boolean).length; });
       var total = counts.reduce(function (a, b) { return a + b; }, 0) + (sc.cta || '').split(/\s+/).filter(Boolean).length;
       var kept = StudioCuts.totalDuration(M.segments);
+      var after = 0;
       (sc.textesEcran || []).forEach(function (t) {
         var p = Math.max(0, Math.min(phrases.length - 1, t.phrase || 0)), before = counts.slice(0, p).reduce(function (a, b) { return a + b; }, 0);
         var start = Math.round(before / Math.max(1, total) * kept * 10) / 10;
+        var at = t.mot ? findWord(t.mot, after) : null;
+        if (at != null) { start = Math.round(at * 10) / 10; after = at + 0.5; }
         overlays.push({ texte: t.texte, start: start, end: Math.round((start + 2.2) * 10) / 10 });
       });
     }
@@ -449,6 +453,51 @@
         h('span', { class: 'hint', text: 'Texte · début · fin (en secondes, dans la vidéo montée)' })));
     }
 
+    // --- Schémas animés (fournis avec le script) ---
+    var schemaBox = h('div', { class: 'stack' });
+    var schemas = [], schemasEdited = false;
+    function norm(x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9%]+/g, ''); }
+    // Instant (vidéo montée) du premier mot qui commence par `mot`, après `after` secondes.
+    function findWord(mot, after) {
+      var k = norm(String(mot).split(/\s+/)[0]); if (!k) return null;
+      for (var i = 0; i < M.groups.length; i++) for (var j = 0; j < M.groups[i].words.length; j++) {
+        var w = M.groups[i].words[j]; if (w.start >= (after || 0) && norm(w.w).indexOf(k) === 0) return w.start;
+      }
+      return null;
+    }
+    function placeSchemas() {
+      schemas = [];
+      var list = ((script && script.script.schemas) || []).filter(function (x) { return x.chemin; });
+      var kept = StudioCuts.totalDuration(M.segments), after = 0;
+      list.forEach(function (x, i) {
+        var at = findWord(x.mot, after);
+        if (at == null) at = Math.min(kept - x.duree, (i + 1) * kept / (list.length + 1));
+        var start = Math.max(after, Math.round(at * 10) / 10);
+        schemas.push({ chemin: x.chemin, titre: x.titre || x.mot || 'Schéma', start: start, end: Math.round((start + x.duree) * 10) / 10 });
+        after = start + x.duree + 0.3;
+      });
+    }
+    function renderSchemas() {
+      schemaBox.replaceChildren();
+      if (!schemas.length) { schemaBox.append(h('p', { class: 'hint', text: script ? 'Ce script n\'a pas de schéma animé. Demandez-en à Claude : il les dépose avec le script.' : 'Liez un script pour retrouver ses schémas animés.' })); return; }
+      schemas.forEach(function (o, i) {
+        schemaBox.append(h('div', { class: 'ov' },
+          h('span', { text: o.titre }),
+          h('input', { type: 'number', step: '0.1', min: '0', value: String(o.start), 'aria-label': 'Début (s)', oninput: function (e) { var d = o.end - o.start; o.start = Number(e.target.value); o.end = Math.round((o.start + d) * 10) / 10; schemasEdited = true; } }),
+          h('input', { type: 'number', step: '0.1', min: '0', value: String(o.end), 'aria-label': 'Fin (s)', oninput: function (e) { o.end = Number(e.target.value); schemasEdited = true; } }),
+          h('button', { class: 'small', type: 'button', text: '👁', 'aria-label': 'Voir le schéma', onclick: async function () { var r = await api('/schemas/lien?chemin=' + encodeURIComponent(o.chemin)); window.open(r.url, '_blank', 'noopener'); } }),
+          h('button', { class: 'small danger', type: 'button', text: '✕', 'aria-label': 'Retirer', onclick: function () { schemas.splice(i, 1); schemasEdited = true; renderSchemas(); } })));
+      });
+      schemaBox.append(h('div', { class: 'row-btns' }, h('button', { class: 'small', type: 'button', text: '↺ Replacer automatiquement', onclick: function () { schemasEdited = false; placeSchemas(); renderSchemas(); } }),
+        h('span', { class: 'hint', text: 'Placés sur le mot clé que vous dites. Début · fin en secondes dans la vidéo montée.' })));
+    }
+
+    // --- Style de montage ---
+    var LOOKS = StudioSubs.LOOKS;
+    var lookDesc = h('p', { class: 'hint', text: LOOKS.classique.desc });
+    var lookSel = h('select', { onchange: function (e) { style.modele = e.target.value; lookDesc.textContent = LOOKS[style.modele].desc; } },
+      Object.keys(LOOKS).map(function (k) { return h('option', { value: k, text: LOOKS[k].nom }); }));
+
     // --- Musique ---
     var musSel = h('select', null, h('option', { value: '', text: 'Sans musique' }), musiques.map(function (m) { return h('option', { value: m.id, text: m.nom }); }));
     var musVol = 0.35;
@@ -464,24 +513,30 @@
       await api('/prises/' + takeId, { method: 'PATCH', body: { scriptId: scriptSel.value || null } });
       await loadScript(scriptSel.value);
       intro.texte.value = ((script && (script.script.titre || script.script.accroche)) || '').toUpperCase().slice(0, 60);
-      defaultOverlays(); renderOverlays(); renderGroups();
+      defaultOverlays(); renderOverlays(); renderGroups(); schemasEdited = false; placeSchemas(); renderSchemas();
     });
 
     // --- Lancer ---
-    var launch = h('button', { class: 'primary', type: 'button', text: '🎬 Lancer le montage', onclick: async function () {
-      launch.disabled = true;
-      try {
-        var body = {
+    function montageBody(modele) {
+        return {
           takeId: takeId, scriptId: scriptSel.value || null, segments: M.segments,
           groups: M.groups.map(function (g) { return { start: g.start, end: g.end, words: g.words.map(function (w) { return { w: w.w, start: w.start, end: w.end }; }) }; }),
-          style: style, intro: { texte: intro.texte.value, duree: Number(intro.duree.value) },
+          style: Object.assign({}, style, { modele: modele }), intro: { texte: intro.texte.value, duree: Number(intro.duree.value) },
           outro: { texte: outro.texte.value, sousTexte: outro.sousTexte.value, mention: outro.mention.value, duree: Number(outro.duree.value) },
-          overlays: overlays, musique: musSel.value ? { id: musSel.value, volume: musVol } : null,
+          overlays: overlays, illustrations: schemas.map(function (x) { return { chemin: x.chemin, start: x.start, end: x.end }; }),
+          musique: musSel.value ? { id: musSel.value, volume: musVol } : null,
         };
-        await api('/montages', { method: 'POST', body: body });
-        toast('Montage ajouté à la file d\'attente.'); location.hash = 'montages';
-      } catch (e) { toast(errMsg(e), 5000); } finally { launch.disabled = false; }
-    } });
+    }
+    async function lancer(modeles, btn) {
+      btn.disabled = true;
+      try {
+        for (var i = 0; i < modeles.length; i++) await api('/montages', { method: 'POST', body: montageBody(modeles[i]) });
+        toast(modeles.length > 1 ? modeles.length + ' montages ajoutés à la file d\'attente : comparez-les puis gardez le meilleur.' : 'Montage ajouté à la file d\'attente.', 5000);
+        location.hash = 'montages';
+      } catch (e) { toast(errMsg(e), 5000); } finally { btn.disabled = false; }
+    }
+    var launch = h('button', { class: 'primary', type: 'button', text: '🎬 Lancer le montage', onclick: function () { lancer([style.modele], launch); } });
+    var launch5 = h('button', { type: 'button', text: '🎞 Créer les 5 styles', onclick: function () { lancer(['impact', 'propre', 'science', 'cinema', 'tiktok'], launch5); } });
 
     var colorInp = h('input', { type: 'color', value: style.couleur, oninput: function (e) { style.couleur = e.target.value; } });
     view.replaceChildren(h('div', { class: 'editor' },
@@ -507,12 +562,16 @@
         h('section', { class: 'panel stack' }, h('h2', { text: '3. Habillage' }),
           h('div', { class: 'grid2' }, field("Intro (texte sur les premières secondes)", intro.texte), field('Durée intro (s)', intro.duree)),
           h('div', { class: 'grid2' }, field('Outro : titre', outro.texte), field('Outro : phrase', outro.sousTexte), field('Outro : mention', outro.mention), field('Durée outro (s)', outro.duree)),
-          h('b', { text: "Textes à l'écran" }), ovBox),
+          h('b', { text: "Textes à l'écran" }), ovBox,
+          h('p', { class: 'hint', text: 'Selon le style, ces textes deviennent les titres des conseils (carton « 01 » en Cinéma, compteur « 1/5 » en TikTok).' }),
+          h('b', { text: 'Schémas animés' }), schemaBox),
+        h('section', { class: 'panel stack' }, h('h2', { text: 'Style de montage' }), field('Style', lookSel), lookDesc,
+          h('p', { class: 'hint', text: '« Créer les 5 styles » prépare 5 versions de la même vidéo (Impact, Propre, Science, Cinéma, TikTok) : regardez-les et gardez la meilleure.' })),
         h('section', { class: 'panel stack' }, h('h2', { text: '4. Musique de fond' }),
           field('Musique', musSel, musiques.length ? 'Le volume baisse automatiquement quand vous parlez.' : 'Ajoutez des musiques libres de droits dans Réglages.'), musAudio,
           slider('Volume de la musique', 0.05, 1, 0.05, musVol, function (v) { return Math.round(v * 100) + ' %'; }, function (v) { musVol = v; })),
-        h('section', { class: 'panel row-btns' }, launch, h('span', { class: 'hint', text: 'Rendu : 1080×1920, 30 i/s, H.264, son à -14 LUFS.' })))));
-    recomputeCuts(); defaultOverlays(); renderOverlays();
+        h('section', { class: 'panel row-btns' }, launch, launch5, h('span', { class: 'hint', text: 'Rendu : 1080×1920, 30 i/s, H.264, son à -14 LUFS.' })))));
+    recomputeCuts(); defaultOverlays(); renderOverlays(); placeSchemas(); renderSchemas();
     if (an.erreurTranscription) toast('Transcription indisponible pour cette prise : sous-titres à partir du script possibles.', 6000);
   }
 
@@ -529,7 +588,8 @@
         var s = j.scriptId && byId[j.scriptId];
         var bar = h('i'); bar.style.width = (j.progress || 0) + '%';
         box.append(h('div', { class: 'item' },
-          h('div', { class: 't', text: (s && s.script.titre) || j.nom || 'Montage' }),
+          h('div', { class: 't', text: ((s && s.script.titre) || j.nom || 'Montage') }),
+          j.modele && j.modele !== 'classique' ? h('span', { class: 'chip claude', text: 'Style ' + ((StudioSubs.LOOKS[j.modele] || {}).nom || j.modele) }) : null,
           h('div', { class: 'meta' }, h('span', { class: 'chip ' + j.statut, text: JOB[j.statut] + (j.statut === 'en_cours' ? ' · ' + (j.progress || 0) + ' %' : '') }),
             h('span', { text: fmtDate(j.createdAt) }), j.sortie ? h('span', { text: fmtS(j.sortie.duree) + ' · ' + fmtMo(j.sortie.taille) }) : null),
           j.statut === 'en_cours' || j.statut === 'en_attente' ? h('div', { class: 'pbar' }, bar) : null,
