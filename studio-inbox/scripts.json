@@ -163,5 +163,106 @@
     }
    ]
   }
+ },
+ {
+  "id": "perte-poids-schemas-2",
+  "brief": {
+   "theme": "nutrition",
+   "sujet": "Perdre du poids : les 5 choses qui comptent vraiment",
+   "ton": "educatif",
+   "duree": 60,
+   "langue": "fr",
+   "public": "debutant"
+  },
+  "script": {
+   "accroche": "Tu veux perdre du poids ? Alors arrête de chercher le régime miracle.",
+   "phrases": [
+    "Je te donne les 5 choses qui comptent vraiment.",
+    "Un. Mange un peu moins que ce que tu dépenses. Pas te priver. Juste un peu moins.",
+    "Deux. Des protéines à chaque repas. Elles t'aident à être rassasié et à garder ton muscle.",
+    "Trois. Fais de la musculation, pas seulement du cardio.",
+    "C'est le muscle qui te fait te sentir bien, même quand la balance descend.",
+    "Quatre. Bouge dans la journée. Marche, prends les escaliers. Ça compte plus que tu ne le penses.",
+    "Cinq. Dors. Quand tu dors mal, tu as plus faim et moins envie de t'entraîner.",
+    "Et surtout : pas besoin d'être parfait. Il faut être régulier."
+   ],
+   "cta": "Si tu veux un programme fait pour toi, fais-toi accompagner par un coach sportif. Abonne-toi pour d'autres conseils.",
+   "titre": "Perdre du poids : 5 choses (schémas animés)",
+   "description": "Pas de régime miracle : 5 habitudes simples pour perdre du poids. Laquelle tu appliques déjà ?",
+   "hashtags": [
+    "#pertedepoids",
+    "#perdredupoids",
+    "#coachsportif",
+    "#musculation",
+    "#nutrition",
+    "#conseilsport",
+    "#fitness"
+   ],
+   "textesEcran": [
+    {
+     "texte": "DÉFICIT CALORIQUE",
+     "phrase": 2,
+     "mot": "Première"
+    },
+    {
+     "texte": "PROTÉINES",
+     "phrase": 3,
+     "mot": "Deuxième"
+    },
+    {
+     "texte": "MUSCULATION",
+     "phrase": 4,
+     "mot": "Troisième"
+    },
+    {
+     "texte": "BOUGE PLUS",
+     "phrase": 6,
+     "mot": "Quatrième"
+    },
+    {
+     "texte": "SOMMEIL",
+     "phrase": 7,
+     "mot": "Cinquième"
+    }
+   ],
+   "illustrations": [
+    "Assiette avec une portion de protéines",
+    "Plan rapide de musculation",
+    "Montée d'escaliers",
+    "Réveil le matin"
+   ],
+   "schemas": [
+    {
+     "fichier": "perte-poids/def.mp4",
+     "mot": "dépenses",
+     "titre": "Déficit calorique",
+     "duree": 4.2
+    },
+    {
+     "fichier": "perte-poids/prot.mp4",
+     "mot": "protéines",
+     "titre": "Protéines",
+     "duree": 4.2
+    },
+    {
+     "fichier": "perte-poids/musc.mp4",
+     "mot": "musculation",
+     "titre": "Musculation",
+     "duree": 4.4
+    },
+    {
+     "fichier": "perte-poids/bouge.mp4",
+     "mot": "marche",
+     "titre": "Bouge plus",
+     "duree": 4.3
+    },
+    {
+     "fichier": "perte-poids/dors.mp4",
+     "mot": "dormir",
+     "titre": "Sommeil",
+     "duree": 4.4
+    }
+   ]
+  }
  }
 ]
