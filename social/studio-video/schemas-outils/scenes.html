@@ -1,0 +1,95 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=JetBrains+Mono:wght@500;700&display=swap');
+body{margin:0;width:1080px;height:1920px;font-family:Inter,sans-serif;background:#06121f;color:#e6f6ff;position:relative;overflow:hidden}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(56,189,248,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.08) 1px,transparent 1px);background-size:54px 54px}
+.k{position:absolute;left:80px;top:190px;font:700 32px 'JetBrains Mono';color:#38bdf8;letter-spacing:.08em}
+h1{position:absolute;left:80px;top:245px;margin:0;font:900 108px/1 Inter;color:#fff}
+.sub{position:absolute;left:80px;top:380px;font:500 44px/1.3 Inter;color:#94a3b8;width:920px}
+svg{position:absolute;left:0;top:560px}
+.tag{font:700 30px 'JetBrains Mono';fill:#7dd3fc}
+.big{font:900 42px Inter;fill:#fff}
+.k,h1,.sub{opacity:0;animation:up .6s cubic-bezier(.2,.8,.2,1) forwards}
+.k{animation-delay:.05s}h1{animation-delay:.15s}.sub{animation-delay:.35s}
+@keyframes up{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.ap{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .5s cubic-bezier(.3,1.5,.5,1) forwards}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+.fade{opacity:0;animation:fd .5s ease-out forwards}@keyframes fd{to{opacity:1}}
+.shrink{transform-box:fill-box;transform-origin:center;animation:sh 1.4s ease-in-out forwards}@keyframes sh{to{transform:scale(.57)}}
+.fly{opacity:0;animation:fl 1s ease-out forwards}@keyframes fl{from{opacity:0;transform:translate(-260px,140px) scale(.3)}to{opacity:1;transform:none}}
+.bar{transform-box:fill-box;transform-origin:left;transform:scaleX(0);animation:bx .8s ease-out forwards}@keyframes bx{to{transform:scaleX(1)}}
+.grow{transform-box:fill-box;transform-origin:center;animation:gr 1s ease-in-out forwards}@keyframes gr{to{transform:scaleY(1.45)}}
+.up{transform-box:fill-box;transform-origin:bottom;transform:scaleY(.3);animation:uu 1.1s ease-out forwards}@keyframes uu{to{transform:scaleY(1)}}
+.down{transform-box:fill-box;transform-origin:bottom;animation:dd 1.1s ease-out forwards}@keyframes dd{to{transform:scaleY(.35)}}
+.flash{opacity:0;animation:fls 1.2s ease-in-out forwards}@keyframes fls{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+.d0{animation-delay:.6s}.d1{animation-delay:.9s}.d2{animation-delay:1.2s}.d3{animation-delay:1.5s}.d4{animation-delay:1.8s}.d5{animation-delay:2.1s}.d6{animation-delay:2.4s}.d7{animation-delay:2.7s}.d8{animation-delay:3s}
+</style></head><body><div class="grid"></div><div id="r"></div>
+<script>
+const M=`<defs><marker id="a" markerWidth="12" markerHeight="12" refX="6" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12z" fill="#e6f6ff"/></marker><radialGradient id="f"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></radialGradient></defs>`;
+const hex=(x,y,c,l,d)=>`<g transform="translate(${x} ${y})"><g class="ap" style="animation-delay:${d}s"><polygon points="0,-46 40,-23 40,23 0,46 -40,23 -40,-23" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="5"/><text y="12" text-anchor="middle" style="font:700 30px JetBrains Mono" fill="#fff">${l}</text></g></g>`;
+const head=(n,t,s)=>`<div class="k">// CONSEIL ${n} · CE QUI SE PASSE</div><h1>${t}</h1><div class="sub">${s}</div>`;
+const fibres=(cls,extra='')=>[0,1,2,3,4].map(i=>`<g transform="translate(0 ${i*96})"><g class="${cls}" ${extra}><rect x="0" y="0" width="800" height="66" rx="33" fill="#f43f5e" fill-opacity="${.4+i*.1}" stroke="#fb7185" stroke-width="4"/>
+<g stroke="#fecdd3" stroke-width="3" opacity=".6">${[1,2,3,4,5,6,7].map(j=>`<line x1="${j*100}" y1="12" x2="${j*100}" y2="54"/>`).join('')}</g></g></g>`).join('');
+const S={
+def:head(1,'Déficit calorique','Tu manges un peu moins que tu dépenses : le corps puise dans ses réserves.')+`
+<svg width="1080" height="900" viewBox="0 0 1080 900">${M}
+ <g class="ap d0"><circle class="shrink" style="animation-delay:1.6s" cx="290" cy="230" r="190" fill="url(#f)" stroke="#fbbf24" stroke-width="6"/></g>
+ <text class="ap d1 tag" x="290" y="480" text-anchor="middle">CELLULE GRAISSEUSE</text>
+ <path class="ap d3" d="M510 230 h120" stroke="#e6f6ff" stroke-width="6" marker-end="url(#a)"/>
+ ${[0,1,2,3].map(i=>`<g transform="translate(${650+i*70} ${60-i*18})"><g class="fly" style="animation-delay:${1.7+i*.2}s"><circle r="18" fill="#38bdf8"/><text y="-28" text-anchor="middle" style="font:700 24px JetBrains Mono" fill="#7dd3fc">ATP</text></g></g>`).join('')}
+ <circle class="ap" style="animation-delay:2.6s" cx="830" cy="250" r="110" fill="url(#f)" stroke="#fbbf24" stroke-width="6"/>
+ <text class="ap tag" style="animation-delay:2.8s" x="830" y="420" text-anchor="middle">RÉSERVES UTILISÉES</text>
+ <g transform="translate(110 600)"><g class="fade" style="animation-delay:2.9s">
+  <text class="big" y="60">Tu manges</text><rect class="bar" style="animation-delay:3s" x="320" y="25" width="430" height="54" rx="27" fill="#f97316"/>
+  <text class="big" y="170">Tu dépenses</text><rect class="bar" style="animation-delay:3.2s" x="320" y="135" width="540" height="54" rx="27" fill="#38bdf8"/>
+  <rect class="ap" style="animation-delay:3.7s" x="750" y="25" width="110" height="54" rx="10" fill="none" stroke="#34d399" stroke-width="4" stroke-dasharray="10 8"/>
+ </g></g></svg>`,
+prot:head(2,'Protéines','Digérées en acides aminés, elles réparent et construisent le muscle.')+`
+<svg width="1080" height="900" viewBox="0 0 1080 900">${M}
+ <g stroke="#38bdf8" stroke-width="5" class="fade" style="animation-delay:1.6s">${[0,1,2,3,4].map(i=>`<line x1="${165+i*150}" y1="90" x2="${315+i*150}" y2="90"/>`).join('')}</g>
+ ${['Leu','Gly','Ala','Lys','Val','Ile'].map((l,i)=>hex(165+i*150,90,['#38bdf8','#a78bfa','#34d399','#f472b6','#fbbf24','#38bdf8'][i],l,.6+i*.15)).join('')}
+ <text class="ap d3 tag" x="80" y="200">ACIDES AMINÉS</text>
+ <path class="ap d4" d="M540 230 v100" stroke="#e6f6ff" stroke-width="6" marker-end="url(#a)"/>
+ <g transform="translate(140 370)"><g class="fade d5">${fibres('grow','style="animation-delay:2.8s"')}</g></g>
+ <text class="ap tag" style="animation-delay:3.2s" x="140" y="880">FIBRES MUSCULAIRES · RÉPARÉES ET RENFORCÉES</text></svg>`,
+musc:head(3,'Musculation','L’effort crée de petites lésions. En récupérant, le corps répare et renforce le muscle.')+`
+<svg width="1080" height="900" viewBox="0 0 1080 900">${M}
+ <g transform="translate(140 40)"><g class="fade d0">${fibres('grow','style="animation-delay:2.6s"')}</g></g>
+ <g class="flash" style="animation-delay:1.1s" stroke="#fde047" stroke-width="7" fill="none">${[[260,70],[520,166],[380,262],[640,358],[300,454]].map(([x,y])=>`<path d="M${x} ${y} l20 -18 l20 36 l20 -36 l20 18"/>`).join('')}</g>
+ <g transform="translate(110 640)" style="font:700 30px JetBrains Mono">
+  <g class="ap d2"><circle cx="40" cy="40" r="36" fill="#fde047" fill-opacity=".2" stroke="#fde047" stroke-width="4"/><text x="40" y="51" text-anchor="middle" fill="#fde047">1</text><text x="0" y="130" fill="#fde047">EFFORT</text></g>
+  <path class="ap d3" d="M110 40 h170" stroke="#e6f6ff" stroke-width="5" marker-end="url(#a)"/>
+  <g class="ap d4"><circle cx="350" cy="40" r="36" fill="#38bdf8" fill-opacity=".2" stroke="#38bdf8" stroke-width="4"/><text x="350" y="51" text-anchor="middle" fill="#38bdf8">2</text><text x="270" y="130" fill="#7dd3fc">RÉCUPÉRATION</text></g>
+  <path class="ap d5" d="M420 40 h170" stroke="#e6f6ff" stroke-width="5" marker-end="url(#a)"/>
+  <g class="ap d6"><circle cx="660" cy="40" r="36" fill="#34d399" fill-opacity=".2" stroke="#34d399" stroke-width="4"/><text x="660" y="51" text-anchor="middle" fill="#34d399">3</text><text x="590" y="130" fill="#34d399">PLUS FORT</text></g>
+ </g></svg>`,
+bouge:head(4,'Bouge plus','Marcher, monter les escaliers : ces mouvements dépensent de l’énergie toute la journée.')+`
+<svg width="1080" height="900" viewBox="0 0 1080 900">${M}
+ <text class="ap d0 tag" x="80" y="40">TA DÉPENSE D’ÉNERGIE SUR UNE JOURNÉE</text>
+ <g transform="translate(80 90)">
+  <text class="fade d1 big" y="45">Au repos</text><rect class="bar" style="animation-delay:1s" x="0" y="70" width="820" height="70" rx="20" fill="#64748b"/>
+  <text class="fade d3 big" y="215" style="fill:#34d399">Mouvements du quotidien</text><rect class="bar" style="animation-delay:1.7s" x="0" y="240" width="360" height="70" rx="20" fill="#34d399"/>
+  <text class="fade d5 big" y="385">Séance de sport</text><rect class="bar" style="animation-delay:2.4s" x="0" y="410" width="200" height="70" rx="20" fill="#38bdf8"/>
+ </g>
+ <g transform="translate(640 640)"><g class="ap d7">
+  ${[0,1,2,3].map(i=>`<rect x="${i*70}" y="${180-i*55}" width="70" height="${55+i*55}" fill="#34d399" fill-opacity="${.25+i*.15}" stroke="#34d399" stroke-width="3"/>`).join('')}
+  <circle cx="240" cy="-20" r="22" fill="#e6f6ff"/><path d="M240 2 v60 M240 62 l-28 50 M240 62 l28 40 M240 20 l-30 30 M240 20 l30 25" stroke="#e6f6ff" stroke-width="10" stroke-linecap="round" fill="none"/>
+ </g></g>
+ <text class="ap d8 tag" x="80" y="760" style="fill:#34d399">PAS, ESCALIERS, TÂCHES :</text><text class="ap d8 tag" x="80" y="805" style="fill:#34d399">ÇA COMPTE.</text></svg>`,
+dors:head(5,'Sommeil','Quand tu dors mal, l’hormone de la faim monte et celle de la satiété baisse.')+`
+<svg width="1080" height="900" viewBox="0 0 1080 900">${M}
+ <g class="ap d0"><circle cx="880" cy="70" r="60" fill="#fde68a"/><circle cx="908" cy="50" r="56" fill="#06121f"/></g>
+ <text class="ap d0 tag" x="80" y="60">NUIT COURTE →</text>
+ <g transform="translate(150 140)">
+  <rect x="0" y="0" width="200" height="520" rx="24" fill="none" stroke="#334155" stroke-width="4"/>
+  <rect class="up" style="animation-delay:1.1s" x="14" y="80" width="172" height="426" rx="16" fill="#f43f5e"/>
+  <text class="ap d4" x="100" y="-20" text-anchor="middle" style="font:900 64px Inter" fill="#f43f5e">↑</text>
+  <text class="fade d3 big" x="100" y="600" text-anchor="middle">Ghréline</text><text class="fade d3 tag" x="100" y="650" text-anchor="middle">FAIM</text>
+ </g>
+ <g transform="translate(600 140)">
+  <rect x="0" y="0" width="200" height="520" rx="24" fill="none" stroke="#334155" stroke-width="4"/>
+  <rect class="down" style="animation-delay:1.1s" x="14" y="80" width="172" height="426" rx="16" fill="#38bdf8"/>
+  <text class="ap d4" x="100" y="-20" text-anchor="middle" style="font:900 64px Inter" fill="#38bdf8">↓</text>
+  <text class="fade d3 big" x="100" y="600" text-anchor="middle">Leptine</text><text class="fade d3 tag" x="100" y="650" text-anchor="middle">SATIÉTÉ</text>
+ </g></svg>`};
+document.getElementById('r').innerHTML=S[new URLSearchParams(location.search).get('k')];
+</script></body></html>
