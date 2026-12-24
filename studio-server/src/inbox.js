@@ -61,9 +61,20 @@ async function relever({ db, store, url = process.env.STUDIO_INBOX_URL || DEFAUL
   const titres = [];
   for (const it of list.slice(0, 300)) {
     const id = String((it && it.id) || '').trim().toLowerCase();
-    if (!ID_RE.test(id) || deja.has(id)) continue;
+    if (!ID_RE.test(id)) continue;
     const docId = 'claude-' + id;
-    if (await db.get(COL.scripts, docId)) { deja.add(id); continue; }
+    const existant = await db.get(COL.scripts, docId);
+    if (deja.has(id) || existant) {
+      deja.add(id);
+      // Script importé sans ses schémas (ancienne version du studio) : on les ajoute maintenant.
+      const src = (it && (it.script || it)) || {};
+      if (store && existant && existant.script && !(existant.script.schemas || []).some(x => x.chemin) && Array.isArray(src.schemas) && src.schemas.length) {
+        let tmp; try { tmp = S.cleanScript({ accroche: 'x', schemas: src.schemas }); } catch { continue; }
+        await importSchemas({ script: tmp, docId: id, url, store, fetchImpl });
+        if (tmp.schemas) { await db.update(COL.scripts, docId, { script: { ...existant.script, schemas: tmp.schemas } }); titres.push((existant.script.titre || existant.script.accroche) + ' (schémas ajoutés)'); }
+      }
+      continue;
+    }
     let script;
     try { script = S.cleanScript(it.script || it); } catch { continue; }
     await importSchemas({ script, docId: id, url, store, fetchImpl });

@@ -54,3 +54,16 @@ test('schémas animés : copiés dans le stockage, fichier non vidéo ignoré', 
   assert.deepStrictEqual(s.script.schemas, [{ titre: 'Déficit', mot: 'dépenses', duree: 4, chemin: 'illustrations/avec-schemas/0.mp4' }]);
   assert.deepStrictEqual(Object.keys(saved), ['illustrations/avec-schemas/0.mp4']);
 });
+
+test('script déjà importé sans ses schémas : schémas ajoutés ensuite', async () => {
+  const db = memoryDb(); const saved = {};
+  const store = { upload: async (l, p) => { saved[p] = 1; } };
+  const mp4 = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypisom'), Buffer.alloc(50)]);
+  const list = [{ id: 'tardif', script: { accroche: 'Salut', titre: 'T', schemas: [{ fichier: 'a/b.mp4', mot: 'x' }] } }];
+  const fetchImpl = async u => u.endsWith('scripts.json') ? { ok: true, status: 200, text: async () => JSON.stringify(list) } : { ok: true, status: 200, arrayBuffer: async () => mp4 };
+  await syncInbox({ db, fetchImpl, url: 'https://r/x/scripts.json' }); // sans stockage : pas de schéma
+  assert.ok(!((await db.get(COL.scripts, 'claude-tardif')).script.schemas || []).some(x => x.chemin));
+  await syncInbox({ db, store, fetchImpl, url: 'https://r/x/scripts.json' });
+  const s = await db.get(COL.scripts, 'claude-tardif');
+  assert.strictEqual(s.script.schemas[0].chemin, 'illustrations/tardif/0.mp4'); assert.strictEqual(s.script.titre, 'T');
+});
