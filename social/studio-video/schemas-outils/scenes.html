@@ -14,6 +14,8 @@ svg{position:absolute;left:0;top:560px}
 .ap{opacity:0;transform-box:fill-box;transform-origin:center;animation:pop .5s cubic-bezier(.3,1.5,.5,1) forwards}
 @keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
 .fade{opacity:0;animation:fd .5s ease-out forwards}@keyframes fd{to{opacity:1}}
+.shx{transform-box:fill-box;transform-origin:left;animation:shx 1.2s ease-in-out forwards}@keyframes shx{to{transform:scaleX(.55)}}
+.away{animation:aw 1s ease-in forwards}@keyframes aw{to{opacity:0;transform:translate(0,-160px)}}
 .shrink{transform-box:fill-box;transform-origin:center;animation:sh 1.4s ease-in-out forwards}@keyframes sh{to{transform:scale(.57)}}
 .fly{opacity:0;animation:fl 1s ease-out forwards}@keyframes fl{from{opacity:0;transform:translate(-260px,140px) scale(.3)}to{opacity:1;transform:none}}
 .bar{transform-box:fill-box;transform-origin:left;transform:scaleX(0);animation:bx .8s ease-out forwards}@keyframes bx{to{transform:scaleX(1)}}
@@ -26,7 +28,7 @@ svg{position:absolute;left:0;top:560px}
 <script>
 const M=`<defs><marker id="a" markerWidth="12" markerHeight="12" refX="6" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12z" fill="#e6f6ff"/></marker><radialGradient id="f"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></radialGradient></defs>`;
 const hex=(x,y,c,l,d)=>`<g transform="translate(${x} ${y})"><g class="ap" style="animation-delay:${d}s"><polygon points="0,-46 40,-23 40,23 0,46 -40,23 -40,-23" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="5"/><text y="12" text-anchor="middle" style="font:700 30px JetBrains Mono" fill="#fff">${l}</text></g></g>`;
-const head=(n,t,s)=>`<div class="k">// CONSEIL ${n} · CE QUI SE PASSE</div><h1>${t}</h1><div class="sub">${s}</div>`;
+const head=(n,t,s,lab='CONSEIL')=>`<div class="k">// ${lab} ${n} · CE QUI SE PASSE</div><h1>${t}</h1><div class="sub">${s}</div>`;
 const fibres=(cls,extra='')=>[0,1,2,3,4].map(i=>`<g transform="translate(0 ${i*96})"><g class="${cls}" ${extra}><rect x="0" y="0" width="800" height="66" rx="33" fill="#f43f5e" fill-opacity="${.4+i*.1}" stroke="#fb7185" stroke-width="4"/>
 <g stroke="#fecdd3" stroke-width="3" opacity=".6">${[1,2,3,4,5,6,7].map(j=>`<line x1="${j*100}" y1="12" x2="${j*100}" y2="54"/>`).join('')}</g></g></g>`).join('');
 const S={
@@ -91,5 +93,80 @@ dors:head(5,'Sommeil','Quand tu dors mal, l’hormone de la faim monte et celle 
   <text class="ap d4" x="100" y="-20" text-anchor="middle" style="font:900 64px Inter" fill="#38bdf8">↓</text>
   <text class="fade d3 big" x="100" y="600" text-anchor="middle">Leptine</text><text class="fade d3 tag" x="100" y="650" text-anchor="middle">SATIÉTÉ</text>
  </g></svg>`};
+
+const drop=(x,y,d,cls='ap')=>`<g transform="translate(${x} ${y})"><g class="${cls}" style="animation-delay:${d}s"><path d="M0,-34 C14,-14 24,0 24,12 A24,24 0 0 1 -24,12 C-24,0 -14,-14 0,-34z" fill="#38bdf8" fill-opacity=".85" stroke="#7dd3fc" stroke-width="3"/></g></g>`;
+Object.assign(S,{
+glyco:head(1,'Glycogène + eau','Ton sucre de réserve. Chaque gramme retient environ 3 g d’eau.','POINT')+`
+<svg width="1080" height="900" viewBox="0 0 1080 900">${M}
+ <g>${[[290,170],[380,118],[380,222],[470,170]].map(([x,y],i)=>hex(x,y,'#fbbf24','Glc',.6+i*.12)).join('')}</g>
+ <text class="ap d3 tag" x="380" y="320" text-anchor="middle" style="fill:#fbbf24">1 g DE GLYCOGÈNE</text>
+ <text class="ap d4" x="590" y="190" style="font:900 80px Inter" fill="#fff">+</text>
+ <g>${[[720,130],[820,130],[770,220]].map(([x,y],i)=>drop(x,y,1.9+i*.2)).join('')}</g>
+ <text class="ap d6 tag" x="770" y="320" text-anchor="middle">≈ 3 g D’EAU</text>
+ <g transform="translate(80 440)"><g class="fade" style="animation-delay:2.9s">
+  <rect x="0" y="0" width="920" height="400" rx="28" fill="#0b1f33" stroke="#1e3a5f" stroke-width="4"/>
+  <text class="big" x="40" y="80">Moins de glucides</text>
+  <text class="tag" x="40" y="140">LA RÉSERVE SE VIDE, L’EAU PART AVEC</text>
+  <g>${[[120,270],[220,250],[320,280]].map(([x,y],i)=>drop(x,y,3.2+i*.12,'away')).join('')}</g>
+  <g class="ap" style="animation-delay:3.4s"><path d="M560 200 v80" stroke="#34d399" stroke-width="6"/><path d="M540 275 L560 305 L580 275z" fill="#34d399"/></g>
+  <text class="ap" style="animation-delay:3.6s;font:900 40px Inter" x="620" y="250" fill="#34d399">Balance ↓</text>
+  <text class="ap tag" style="animation-delay:3.8s" x="620" y="300">SURTOUT DE L’EAU</text>
+ </g></g></svg>`,
+neat:head(2,'Mode économie','Sans t’en rendre compte, tu bouges moins dans la journée.','POINT')+`
+<svg width="1080" height="900" viewBox="0 0 1080 900">${M}
+ <text class="ap d0 tag" x="80" y="40">LE NEAT : TES DÉPENSES HORS SPORT</text>
+ <g transform="translate(80 90)">
+  <text class="fade d1 big" y="45">Avant</text>
+  <rect class="bar" style="animation-delay:1s" x="0" y="70" width="820" height="80" rx="20" fill="#34d399"/>
+  <text class="fade d3 big" y="235">En déficit</text>
+  <g class="shx" style="animation-delay:2.6s"><rect class="bar" style="animation-delay:1.7s" x="0" y="260" width="820" height="80" rx="20" fill="#34d399"/></g>
+ </g>
+ <g transform="translate(80 560)"><g class="fade d7">
+  <text class="tag" y="0" style="fill:#f97316">− MOINS DE PAS</text><text class="tag" y="55" style="fill:#f97316">− PLUS DE TEMPS ASSIS</text>
+  <text class="big" y="150">Tu brûles moins de calories</text>
+ </g></g></svg>`,
+prot2:head(3,'Protéines','Le corps dépense une partie de leurs calories rien que pour les digérer.','POINT')+`
+<svg width="1080" height="900" viewBox="0 0 1080 900">${M}
+ <text class="ap d0 tag" x="80" y="40">ÉNERGIE DÉPENSÉE POUR LA DIGESTION</text>
+ <g transform="translate(80 90)">
+  <text class="fade d1 big" y="45" style="fill:#34d399">Protéines</text><text class="fade d1 tag" x="840" y="45" text-anchor="end" style="fill:#34d399">20–30 %</text>
+  <rect x="0" y="70" width="840" height="64" rx="18" fill="#0b1f33"/><rect class="bar" style="animation-delay:1.1s" x="0" y="70" width="700" height="64" rx="18" fill="#34d399"/>
+  <text class="fade d3 big" y="215">Glucides</text><text class="fade d3 tag" x="840" y="215" text-anchor="end">5–10 %</text>
+  <rect x="0" y="240" width="840" height="64" rx="18" fill="#0b1f33"/><rect class="bar" style="animation-delay:1.7s" x="0" y="240" width="250" height="64" rx="18" fill="#38bdf8"/>
+  <text class="fade d5 big" y="385">Lipides</text><text class="fade d5 tag" x="840" y="385" text-anchor="end">0–3 %</text>
+  <rect x="0" y="410" width="840" height="64" rx="18" fill="#0b1f33"/><rect class="bar" style="animation-delay:2.3s" x="0" y="410" width="80" height="64" rx="18" fill="#a78bfa"/>
+ </g>
+ <g transform="translate(80 650)" style="font:700 34px 'JetBrains Mono'">
+  <g class="ap d7"><rect x="0" y="0" width="420" height="90" rx="45" fill="#34d399" fill-opacity=".15" stroke="#34d399" stroke-width="4"/><text x="210" y="57" text-anchor="middle" fill="#34d399">+ SATIÉTÉ</text></g>
+  <g class="ap d8"><rect x="460" y="0" width="460" height="90" rx="45" fill="#f43f5e" fill-opacity=".15" stroke="#fb7185" stroke-width="4"/><text x="690" y="57" text-anchor="middle" fill="#fb7185">MUSCLE PROTÉGÉ</text></g>
+  <text class="ap" style="animation-delay:3.4s;font:900 48px Inter" x="460" y="200" text-anchor="middle" fill="#fff">1,6 – 2,2 g / kg</text>
+ </g></svg>`,
+musc2:head(4,'Musculation','Le signal qui dit à ton corps : ce muscle, on le garde.','POINT')+`
+<svg width="1080" height="900" viewBox="0 0 1080 900">${M}
+ <g transform="translate(80 0)">
+  <text class="ap d0 tag" x="200" y="40" text-anchor="middle" style="fill:#34d399">AVEC MUSCULATION</text>
+  <text class="ap d0 tag" x="720" y="40" text-anchor="middle" style="fill:#f97316">SANS</text>
+  <g class="ap d1"><rect x="120" y="80" width="160" height="40" rx="8" fill="#e6f6ff"/><rect x="90" y="60" width="40" height="80" rx="8" fill="#e6f6ff"/><rect x="270" y="60" width="40" height="80" rx="8" fill="#e6f6ff"/></g>
+  <g class="flash" style="animation-delay:1.4s;animation-iteration-count:2" stroke="#fde047" stroke-width="6" fill="none"><path d="M140 190 q60 -30 120 0"/><path d="M120 225 q80 -40 160 0"/></g>
+  <path class="ap d3" d="M200 250 v70" stroke="#e6f6ff" stroke-width="6" marker-end="url(#a)"/>
+  ${[0,1,2,3].map(i=>`<g transform="translate(40 ${360+i*90})"><g class="ap" style="animation-delay:${.7+i*.1}s"><rect width="320" height="62" rx="31" fill="#f43f5e" fill-opacity="${.5+i*.1}" stroke="#fb7185" stroke-width="4"/></g></g>`).join('')}
+  ${[0,1,2,3].map(i=>`<g transform="translate(560 ${360+i*90})"><g class="ap" style="animation-delay:${.7+i*.1}s"><g class="shrink" style="animation-delay:2.2s"><rect width="320" height="62" rx="31" fill="#f43f5e" fill-opacity="${.5+i*.1}" stroke="#fb7185" stroke-width="4"/></g></g></g>`).join('')}
+  <text class="ap d7 tag" x="200" y="760" text-anchor="middle" style="fill:#34d399">MUSCLE GARDÉ</text>
+  <text class="ap d7 tag" x="720" y="760" text-anchor="middle" style="fill:#f97316">MUSCLE PERDU</text>
+  <text class="ap d8 tag" x="720" y="805" text-anchor="middle" style="fill:#f97316">AVEC LE RESTE</text>
+ </g></svg>`,
+dors2:head(5,'Sommeil','Même régime. Seule différence : les heures de sommeil.','POINT')+`
+<svg width="1080" height="900" viewBox="0 0 1080 900">${M}
+ <text class="ap d0 tag" x="80" y="40">CE QUI A ÉTÉ PERDU · NEDELTCHEVA, 2010</text>
+ ${[[180,'8 H 30',.47,.6],[620,'5 H 30',.2,1.4]].map(([x,h,f,dl])=>`<g transform="translate(${x} 100)">
+  <g class="ap" style="animation-delay:${dl}s"><circle cx="140" cy="20" r="34" fill="#fde68a"/><circle cx="156" cy="8" r="32" fill="#06121f"/><text x="140" y="110" text-anchor="middle" style="font:900 56px Inter" fill="#fff">${h}</text></g>
+  <rect x="40" y="150" width="200" height="460" rx="20" fill="none" stroke="#334155" stroke-width="4"/>
+  <g class="up" style="animation-delay:${dl+.4}s"><rect x="52" y="${162+436*f}" width="176" height="${436*(1-f)}" rx="12" fill="#f43f5e"/><rect x="52" y="162" width="176" height="${436*f-6}" rx="12" fill="#f59e0b"/></g>
+ </g>`).join('')}
+ <g transform="translate(80 760)" style="font:700 30px 'JetBrains Mono'"><g class="fade d7">
+  <rect width="34" height="34" rx="6" fill="#f59e0b"/><text x="50" y="28" fill="#fbbf24">GRAISSE</text>
+  <rect x="330" width="34" height="34" rx="6" fill="#f43f5e"/><text x="380" y="28" fill="#fb7185">MASSE MAIGRE</text>
+ </g></g>
+ <text class="ap tag" style="animation-delay:3.3s;fill:#fff" x="540" y="870" text-anchor="middle">PEU DE SOMMEIL : MOINS DE GRAISSE PERDUE</text></svg>`});
 document.getElementById('r').innerHTML=S[new URLSearchParams(location.search).get('k')];
 </script></body></html>
