@@ -983,9 +983,11 @@ var ONBOARDING_EMAILS=[
 ];
 var sendBrevoEmail=async function(toEmail,toName,templateId){
   try{
+    // Il Worker accetta solo utenti collegati (email verso se stessi; l'admin anche verso altri).
+    var tok=fbAuth.currentUser?await fbAuth.currentUser.getIdToken():'';
     var res=await fetch(WORKER_URL+'/send-email',{
       method:'POST',
-      headers:{'Content-Type':'application/json'},
+      headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},
       body:JSON.stringify({toEmail,toName,templateId})
     });
     var data=await res.json();
