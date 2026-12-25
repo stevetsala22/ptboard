@@ -89,3 +89,16 @@ test('account Stripe vecchio: ripiega su ui_mode embedded', async () => {
   const r2 = await gestisci(req('POST', '/checkout', { tok: await token(), body: { plan: 'proMonthly' } }), env, fakeFetch);
   assert.equal((await r2.json()).uiMode, 'embedded_page');
 });
+
+test('portale clienti: solo per il proprio cliente Stripe', async () => {
+  const f = async (url, init = {}) => {
+    if (url.includes('/v1/checkout/sessions?')) return new Response(JSON.stringify({ data: url.includes('cus_MIO') ? [{ client_reference_id: 'UID123|proMonthly' }] : [{ client_reference_id: 'ALTRO|proMonthly' }] }));
+    if (url.endsWith('/v1/billing_portal/sessions')) { assert.match(init.body, /customer=cus_MIO/); assert.match(init.body, /return_url=https%3A%2F%2Fpersonaltrainerboard.com%2F/); return new Response(JSON.stringify({ url: 'https://billing.stripe.com/p/session/x' })); }
+    return fakeFetch(url, init);
+  };
+  const r = await gestisci(req('POST', '/portale', { tok: await token(), body: { customer: 'cus_MIO' } }), env, f);
+  assert.equal(r.status, 200); assert.equal((await r.json()).url, 'https://billing.stripe.com/p/session/x');
+  assert.equal((await gestisci(req('POST', '/portale', { tok: await token(), body: { customer: 'cus_ALTRUI' } }), env, f)).status, 404);
+  assert.equal((await gestisci(req('POST', '/portale', { tok: await token(), body: { customer: 'x' } }), env, f)).status, 400);
+  assert.equal((await gestisci(req('POST', '/portale', { body: { customer: 'cus_MIO' } }), env, f)).status, 401);
+});
