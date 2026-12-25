@@ -15995,7 +15995,7 @@ function AdminModal({onClose,lang}){
                     <td style={{padding:'10px 12px'}}>
                       {(function(){var st=statoPiano(u);return <div>
                         <span style={{padding:'3px 9px',borderRadius:20,fontSize:11,fontWeight:700,whiteSpace:'nowrap',background:(st.colore||'#475569')+'25',color:st.colore||'#94a3b8'}}>{st.nome}</span>
-                        {st.info&&<div style={{fontSize:10,color:'#64748b',marginTop:4,whiteSpace:'nowrap'}}>{st.info}</div>}
+                        {st.info&&<div style={{fontSize:10,color:'#64748b',marginTop:4,maxWidth:190,lineHeight:1.35,whiteSpace:'normal'}}>{st.info.split(' · ').map(function(x,i){return <div key={i}>{x}</div>;})}</div>}
                       </div>;})()}
                     </td>
                     <td style={{padding:'10px 12px',fontWeight:600,color:(function(){
@@ -16024,21 +16024,14 @@ function AdminModal({onClose,lang}){
                     <td style={{padding:'10px 12px',color:'#475569',whiteSpace:'nowrap'}}>
                       {u.createdAt?new Date(u.createdAt).toLocaleDateString('it-IT'):'—'}
                     </td>
-                    <td style={{padding:'10px 12px',display:'flex',gap:6,alignItems:'center'}}>
-                      <select style={sel} value={statoPiano(u).plan==='admin'?'trial':statoPiano(u).plan==='free'?'trial':statoPiano(u).plan} onChange={e=>{
-                        var newPlan=e.target.value;
-                        var dur=(newPlan==='pro'||newPlan==='team')?(u.planType&&u.planType.includes('Yearly')?'yearly':'monthly'):null;
-                        setPlan(u.id,newPlan,dur);
-                      }}>
-                        <option value="trial">Trial</option>
-                        <option value="pro">✅ Pro</option>
-                        <option value="team">👥 Team</option>
-                        <option value="blocked">{T.admPlanBlocked}</option>
-                      </select>
-                      {(statoPiano(u).plan==='pro'||statoPiano(u).plan==='team')&&<select style={sel} value={(statoPiano(u).tipo||'').includes('Yearly')?'yearly':'monthly'} onChange={e=>setPlan(u.id,statoPiano(u).plan,e.target.value)}>
-                        <option value="monthly">{T.admMonthly}</option>
-                        <option value="yearly">{T.admYearly}</option>
-                      </select>}
+                    <td style={{padding:'10px 12px'}}>
+                      {(function(){var st=statoPiano(u);var annuale=(st.tipo||'').indexOf('Yearly')!==-1;
+                        // Un clic = piano assegnato (Pro/Team mese 33 giorni, anno 370 giorni).
+                        var pills=[['pro','monthly','✅ Pro '+T.admMonthly,'#10b981'],['pro','yearly','✅ Pro '+T.admYearly,'#10b981'],['team','monthly','👥 Team '+T.admMonthly,'#8b5cf6'],['team','yearly','👥 Team '+T.admYearly,'#8b5cf6'],['trial',null,'⏳ Trial','#f59e0b'],['blocked',null,T.admPlanBlocked,'#ef4444']];
+                        return <div style={{display:'flex',flexWrap:'wrap',gap:5,maxWidth:300}}>{pills.map(function(pl){
+                          var attivo=st.plan===pl[0]&&(pl[1]===null||(pl[1]==='yearly')===annuale);
+                          return <button key={pl[0]+(pl[1]||'')} disabled={attivo} onClick={function(){setPlan(u.id,pl[0],pl[1]);}} style={{padding:'4px 9px',borderRadius:20,fontSize:11,fontWeight:700,whiteSpace:'nowrap',cursor:attivo?'default':'pointer',fontFamily:'inherit',border:'1px solid '+pl[3]+(attivo?'':'60'),background:attivo?pl[3]:pl[3]+'15',color:attivo?'#fff':pl[3]}}>{pl[2]}</button>;
+                        })}</div>;})()}
                     </td>
                   </tr>
                 ))}
