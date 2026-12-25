@@ -51,3 +51,16 @@ cd pagamenti-worker && node --test test.mjs
 ```
 Token Firebase falso/scaduto/di un altro progetto rifiutato, sessione con l'identificativo e il prezzo giusti,
 origine diversa rifiutata, stato visibile solo per le proprie sessioni.
+
+## Gestisci abbonamento (portale clienti Stripe)
+Il pulsante « ⚙️ Gestisci abbonamento » (barra laterale › Parametri › Il mio piano, solo per chi ha pagato con Stripe)
+chiama `POST /portale {customer}`: il Worker controlla che il cliente Stripe abbia una sessione di pagamento con
+`client_reference_id = uid|piano` dell'utente collegato, poi apre il portale clienti Stripe (annulla, cambia carta,
+fatture) con ritorno su personaltrainerboard.com.
+
+Da fare una volta in Stripe:
+1. **Attiva il portale**: Impostazioni › Fatturazione › **Portale clienti** › attiva il link, consenti
+   « Annulla abbonamenti » (a fine periodo), « Aggiorna metodo di pagamento » e « Cronologia fatture » › Salva.
+2. **Permesso della chiave limitata** `rk_live_…` (Sviluppatori › Chiavi API › modifica): aggiungi
+   **Customer portal: Scrittura** (oltre a Checkout Sessions: Scrittura). La chiave non cambia.
+3. Reincolla `worker.js` in Cloudflare (`ptboard-pagamenti`) › Deploy.

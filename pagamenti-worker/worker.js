@@ -3,6 +3,7 @@
 //   -> verifica il token (chiavi pubbliche Google, nessun account di servizio), crea la sessione Stripe
 //      con client_reference_id = uid|piano e metadata uid/plan, risponde {clientSecret}.
 // - GET /stato?session_id=cs_...  (stesso token) -> {status, paymentStatus} solo per le sessioni dell'utente.
+// - POST /portale {customer}  (stesso token) -> {url} del portale clienti Stripe, solo per il proprio cliente.
 // L'attivazione del piano resta al Worker esistente "ptboard-webhook" (evento checkout.session.completed,
 // stesso client_reference_id dei Payment Links). Nessun segreto qui dentro: STRIPE_SECRET_KEY e' un
 // segreto Cloudflare; i prezzi sono qui sotto (PREZZI), sostituibili con variabili PRICE_PRO_MONTHLY, ...
@@ -133,6 +134,21 @@ export async function gestisci(req, env, fetchFn = fetch) {
       if (String(s.client_reference_id || '').split('|')[0] !== utente.uid) return json({ error: 'sessione' }, 404, h);
       return json({ status: s.status, paymentStatus: s.payment_status }, 200, h);
     } catch { return json({ error: 'stripe' }, 502, h); }
+  }
+  // Portale clienti Stripe (annulla, cambia carta, fatture). Il cliente Stripe deve appartenere all'utente:
+  // almeno una sua sessione di pagamento porta client_reference_id = uid|piano.
+  if (req.method === 'POST' && url.pathname === '/portale') {
+    let b = {}; try { b = await req.json(); } catch {}
+    const cus = String(b.customer || '');
+    if (!/^cus_[A-Za-z0-9]+$/.test(cus)) return json({ error: 'cliente' }, 400, h);
+    try {
+      const l = await stripe(env, fetchFn, 'GET', 'checkout/sessions?limit=20&customer=' + cus);
+      const mio = (l.data || []).some(s => String(s.client_reference_id || '').split('|')[0] === utente.uid);
+      if (!mio) return json({ error: 'cliente' }, 404, h);
+      const ritorno = origini(env)[0] + '/';
+      const p = await stripe(env, fetchFn, 'POST', 'billing_portal/sessions', { customer: cus, return_url: ritorno });
+      return json({ url: p.url }, 200, h);
+    } catch (e) { return json({ error: 'stripe', detail: e.detail || '' }, 502, h); }
   }
   return json({ error: 'non_trovato' }, 404, h);
 }
