@@ -367,5 +367,120 @@
     }
    ]
   }
+ },
+ {
+  "id": "poids-bloque-v2",
+  "brief": {
+   "theme": "nutrition",
+   "sujet": "Pourquoi tu ne perds plus de poids (alors que tu manges moins)",
+   "ton": "expert",
+   "duree": 75,
+   "langue": "fr",
+   "public": "grand public"
+  },
+  "script": {
+   "accroche": "Tu manges moins… et la balance ne bouge plus. Frustrant, hein ?",
+   "phrases": [
+    "En fait, il se passe plein de choses que personne ne t'explique.",
+    "Premier point : les premiers kilos qui partent vite, c'est surtout de l'eau.",
+    "Ton corps garde du sucre en réserve, le glycogène. Et chaque gramme retient à peu près trois grammes d'eau.",
+    "Tu manges moins de glucides, la réserve se vide, l'eau s'en va. Super sur la balance… mais ça ne dure pas.",
+    "Deuxième point. Quand tu manges moins, ton corps se met en mode économie.",
+    "Sans t'en rendre compte, tu bouges moins dans la journée. Moins de pas, plus de temps assis.",
+    "Toutes ces petites dépenses, on les appelle le NEAT.",
+    "Quand elles baissent, tu brûles moins de calories. Et tu perds moins, même si tu manges peu.",
+    "Troisième point : les protéines. Ton corps brûle vingt à trente pour cent de leurs calories juste pour les digérer.",
+    "En plus, elles calent bien, et elles protègent ton muscle. Vise entre un virgule six et deux virgule deux grammes par kilo.",
+    "Quatrième point : la musculation. Si tu n'en fais pas, ton corps se dit : ce muscle, je n'en ai pas besoin. Et il le perd avec le reste.",
+    "Cinquième point, et pas des moindres : dormir.",
+    "En 2010, une étude de Nedeltcheva a mis les mêmes personnes au même régime, une fois avec cinq heures et demie de sommeil, une fois avec huit heures et demie.",
+    "Avec peu de sommeil, elles ont perdu beaucoup moins de graisse… et beaucoup plus de muscle.",
+    "Donc, perdre du poids, ce n'est pas manger le moins possible. C'est manger un peu moins, mais tenir longtemps."
+   ],
+   "cta": "Et si tu es coach : tes programmes clients, tu peux les faire avec PT Board. C'est gratuit, le lien est en bio.",
+   "titre": "Tu manges moins mais tu ne maigris plus ? Voilà pourquoi",
+   "description": "La balance bloque alors que tu fais des efforts ? Lequel de ces 5 points tu négliges le plus ? Dis-le en commentaire 👇",
+   "hashtags": [
+    "#pertedepoids",
+    "#nutrition",
+    "#deficitcalorique",
+    "#proteines",
+    "#musculation",
+    "#sommeil",
+    "#fitnessfrance"
+   ],
+   "textesEcran": [
+    {
+     "texte": "GLYCOGÈNE + EAU",
+     "phrase": 2,
+     "mot": "premier"
+    },
+    {
+     "texte": "LE NEAT",
+     "phrase": 5,
+     "mot": "deuxième"
+    },
+    {
+     "texte": "PROTÉINES",
+     "phrase": 9,
+     "mot": "troisième"
+    },
+    {
+     "texte": "MUSCULATION",
+     "phrase": 11,
+     "mot": "quatrième"
+    },
+    {
+     "texte": "SOMMEIL",
+     "phrase": 12,
+     "mot": "cinquième"
+    }
+   ],
+   "illustrations": [],
+   "schemas": [
+    {
+     "fichier": "poids-bloque/plan-balance.mp4",
+     "mot": "balance",
+     "titre": "Plan Higgsfield : la balance",
+     "duree": 5
+    },
+    {
+     "fichier": "poids-bloque/glyco.mp4",
+     "mot": "glycogène",
+     "titre": "Glycogène et eau",
+     "duree": 4.5
+    },
+    {
+     "fichier": "poids-bloque/neat.mp4",
+     "mot": "économie",
+     "titre": "Mode économie (NEAT)",
+     "duree": 4.5
+    },
+    {
+     "fichier": "poids-bloque/prot2.mp4",
+     "mot": "protéines",
+     "titre": "Protéines : digestion",
+     "duree": 4.5
+    },
+    {
+     "fichier": "poids-bloque/musc2.mp4",
+     "mot": "musculation",
+     "titre": "Musculation : le signal",
+     "duree": 4.5
+    },
+    {
+     "fichier": "poids-bloque/dors2.mp4",
+     "mot": "dormir",
+     "titre": "Sommeil : Nedeltcheva 2010",
+     "duree": 4.5
+    },
+    {
+     "fichier": "poids-bloque/plan-nuit.mp4",
+     "mot": "sommeil",
+     "titre": "Plan Higgsfield : nuit blanche",
+     "duree": 5
+    }
+   ]
+  }
  }
 ]
