@@ -9920,7 +9920,11 @@ function App(){
   const provaFinita=profile?.email!==ADMIN_EMAIL&&isTrialExpired(profile);
   if(provaFinita&&inPalestra) return <PaywallScreen user={user} profile={profile}/>;
   // plan 'free': nuovo PT con la prova in pausa (PROVA_IN_PAUSA): stesso piano gratuito, nessun paywall.
-  const gratuito=profile?.email!==ADMIN_EMAIL&&(provaFinita||scadutoPagato||profile?.plan==='free');
+  // Tutti gli altri senza piano pagato e senza una prova davvero in corso (es. profilo senza piano ne' data
+  // di inizio prova) sono nel piano gratuito da 3 clienti: prima non vedevano ne' banner ne' limite.
+  const pianoPagato=profile?.plan==='pro'||profile?.plan==='team'||profile?.plan==='admin';
+  const provaInCorso=!!profile?.trialStart&&!isTrialExpired(profile)&&(profile.plan==='trial'||!profile.plan);
+  const gratuito=!!profile&&(profile.email||user.email)!==ADMIN_EMAIL&&user.email!==ADMIN_EMAIL&&(provaFinita||scadutoPagato||profile.plan==='free'||(!pianoPagato&&!provaInCorso));
 
   // Pending gym join: codice invito preso dall'URL (?join=CODE) o dal campo
   // in AuthScreen, sopravvissuto a login/OAuth via sessionStorage. Il modal
@@ -11845,7 +11849,8 @@ function AppInner({user,profile,setProfile,trialLeft,gratuito}){
           )}
         </div>
         {/* Trial countdown banner */}
-        {user&&trainerProfile&&trainerProfile.email!==ADMIN_EMAIL&&trainerProfile.plan!=='pro'&&trainerProfile.plan!=='team'&&trainerProfile.plan!=='free'&&!isTrialExpired(trainerProfile)&&(function(){
+        {/* Solo una prova davvero in corso: data di inizio presente, piano 'trial' (o assente nei profili vecchi), non admin. */}
+        {user&&trainerProfile&&!isAdminUser&&trainerProfile.trialStart&&(trainerProfile.plan==='trial'||!trainerProfile.plan)&&!isTrialExpired(trainerProfile)&&(function(){
           var daysLeft=trialDaysLeft(trainerProfile);
           var tier=daysLeft<=0?0:daysLeft<=3?3:daysLeft<=7?7:15;
           var msgKey=tier===0?'trialDaysLeft0':tier===3?(daysLeft===1?'trialDaysLeft1':'trialDaysLeft3'):tier===7?'trialDaysLeft7':'trialDaysLeft15';
