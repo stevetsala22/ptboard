@@ -48,7 +48,8 @@ function cleanMontage(b, duration) {
     mention: str(b.outro && b.outro.mention, 60), duree: num(b.outro && b.outro.duree, 0, 5, 2.5),
   };
   const overlays = (Array.isArray(b.overlays) ? b.overlays : []).slice(0, 10)
-    .map(o => ({ texte: str(o && o.texte, 40), start: num(o && o.start, 0, D + 10, 0), end: num(o && o.end, 0, D + 10, 0) }))
+    .map(o => ({ texte: str(o && o.texte, 40), start: num(o && o.start, 0, D + 10, 0), end: num(o && o.end, 0, D + 10, 0),
+      ...(o && Array.isArray(o.points) && o.points.length ? { points: o.points.slice(0, 3).map(x => str(x, 60)).filter(Boolean) } : {}) }))
     .filter(o => o.texte && o.end > o.start);
   const illustrations = (Array.isArray(b.illustrations) ? b.illustrations : []).slice(0, 12)
     .map(x => ({ chemin: String((x && x.chemin) || ''), start: num(x && x.start, 0, D + 10, 0), end: num(x && x.end, 0, D + 10, 0) }))

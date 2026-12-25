@@ -96,7 +96,8 @@ function cleanScript(o = {}) {
   const arr = (x, n, max) => (Array.isArray(x) ? x : typeof x === 'string' ? x.split('\n') : []).map(v => str(v, max)).filter(Boolean).slice(0, n);
   const tags = arr(o.hashtags, 15, 40).map(h => (h.startsWith('#') ? h : '#' + h).replace(/\s+/g, ''));
   const ecran = (Array.isArray(o.textesEcran) ? o.textesEcran : []).slice(0, 8).map(t => typeof t === 'string'
-    ? { texte: str(t, 40), phrase: 0 } : { texte: str(t && t.texte, 40), phrase: Math.max(0, Math.min(60, parseInt(t && t.phrase, 10) || 0)), ...(t && t.mot ? { mot: str(t.mot, 40) } : {}) }).filter(t => t.texte);
+    ? { texte: str(t, 40), phrase: 0 } : { texte: str(t && t.texte, 40), phrase: Math.max(0, Math.min(60, parseInt(t && t.phrase, 10) || 0)), ...(t && t.mot ? { mot: str(t.mot, 40) } : {}),
+      ...(t && Array.isArray(t.points) && t.points.length ? { points: t.points.slice(0, 3).map(x => str(x, 60)).filter(Boolean) } : {}) }).filter(t => t.texte);
   // Schémas animés (vidéos fournies par la boîte à scripts) : fichier, mot déclencheur, durée.
   const schemas = (Array.isArray(o.schemas) ? o.schemas : []).slice(0, 12).map(x => ({
     titre: str(x && x.titre, 60), mot: str(x && x.mot, 40),

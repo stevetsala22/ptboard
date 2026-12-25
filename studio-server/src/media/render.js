@@ -74,7 +74,12 @@ async function renderMontage(o) {
   const cx = Math.max(0, Math.min(1, style.cadrageX == null ? 0.5 : Number(style.cadrageX)));
   const vparts = segments.map((s, i) => `[0:v]trim=start=${n(s.start)}:end=${n(s.end)},setpts=PTS-STARTPTS[v${i}]`);
   let g = vparts.join(';') + ';' + segments.map((_, i) => `[v${i}]`).join('') + `concat=n=${N}:v=1:a=0,` +
-    `crop=w='min(iw,ih*9/16)':h='min(ih,iw*16/9)':x='(iw-ow)*${cx}':y='(ih-oh)/2',scale=1080:1920:flags=lanczos,fps=30,setsar=1`;
+    (look === 'cartes'
+      // Style Cartes : toi plus bas (image 3:4 en bas), le haut prolongé par le haut du mur flouté, raccord en fondu.
+      ? `crop=w='min(iw,ih*3/4)':h='min(ih,iw*4/3)':x='(iw-ow)*${cx}':y='(ih-oh)/2',fps=30,setsar=1,split[cta][ctb];` +
+        `[cta]crop=iw:ih*0.185:0:0,scale=1080:640,boxblur=30:3,pad=1080:1920:0:0[ctbg];[ctb]scale=1080:1440:flags=lanczos,format=rgba[ctfg0];` +
+        `[{MASK}:v]format=gray,scale=1080:1440[ctm];[ctfg0][ctm]alphamerge[ctfg];[ctbg][ctfg]overlay=0:480:shortest=1,setsar=1`
+      : `crop=w='min(iw,ih*9/16)':h='min(ih,iw*16/9)':x='(iw-ow)*${cx}':y='(ih-oh)/2',scale=1080:1920:flags=lanczos,fps=30,setsar=1`);
   const zoom = fn => {
     let e = '1';
     segOut.forEach((x, i) => { const fa = Math.round(x.a * 30), fb = Math.max(fa + 1, Math.round(x.b * 30)); e = `if(between(in,${fa},${fb}),${fn(i, fa, fb)},${e})`; });
@@ -89,9 +94,15 @@ async function renderMontage(o) {
   g += '[base]';
   let last = '[base]';
   const inputs = ['-i', src, '-i', f('final.wav')];
+  if (look === 'cartes') {
+    // Masque de fondu (une image) pour raccorder ton image au haut flouté.
+    await ffmpeg(['-f', 'lavfi', '-i', 'color=c=white:s=1080x1440', '-vf', "format=gray,geq=lum='255*min(1,pow(Y/160,1.5))'", '-frames:v', '1', f('masque.png')]);
+    inputs.push('-loop', '1', '-i', f('masque.png'));
+    g = g.replace('{MASK}', '2');
+  }
   if (outroDur > 0 && logo && fs.existsSync(logo)) {
     inputs.push('-loop', '1', '-i', logo);
-    g += `;[2:v]scale=260:-1,format=rgba[logo];${last}[logo]overlay=x=(W-w)/2:y=760:shortest=1:enable='gte(t,${n(speech)})'[lg]`;
+    g += `;[${inputs.filter(x => x === '-i').length - 1}:v]scale=260:-1,format=rgba[logo];${last}[logo]overlay=x=(W-w)/2:y=760:shortest=1:enable='gte(t,${n(speech)})'[lg]`;
     last = '[lg]';
   }
   // Schémas animés (vidéos 1080x1920 fournies avec le script), mis en page selon le style.

@@ -57,9 +57,12 @@ const LOOKS = {
   science: { nom: 'Science', desc: 'Écran partagé pendant les schémas : schéma en haut, toi en bas.' },
   cinema: { nom: 'Cinéma', desc: 'Couleurs étalonnées, bandes noires, zoom lent, carton « 01 » avant chaque conseil.' },
   tiktok: { nom: 'TikTok dynamique', desc: 'Barre de progression, compteur « 1/5 », karaoké mot à mot, schéma qui tombe d\'en haut.' },
+  cartes: { nom: 'Cartes', desc: 'Toi plus bas, carte sombre en haut (étiquette violette, titre avec mot clé en jaune, points qui apparaissent), sous-titres mot à mot, barre violette.' },
 };
 function lookOf(style) { return LOOKS[style && style.modele] ? style.modele : 'classique'; }
 const RECT = (w, h) => `m 0 0 l ${w} 0 ${w} ${h} 0 ${h}`;
+// Carte arrondie (dessin ASS) de largeur w, hauteur h, rayon r.
+const ROUND = (w, h, r) => `m ${r} 0 l ${w - r} 0 b ${w} 0 ${w} 0 ${w} ${r} l ${w} ${h - r} b ${w} ${h} ${w} ${h} ${w - r} ${h} l ${r} ${h} b 0 ${h} 0 ${h} 0 ${h - r} l 0 ${r} b 0 0 0 0 ${r} 0`;
 const inAny = (t, wins) => (wins || []).some(x => t >= x.start - 0.01 && t < x.end);
 
 // Sous-titres et habillage propres à chaque style (sauf "classique", traité plus bas).
@@ -113,6 +116,42 @@ function lookEvents(look, { groups, style, overlays, duration, illus, cutsAt, up
       const end = i + 1 < chap.length ? chap[i + 1].start : speechEnd;
       const lab = `${i + 1}/${chap.length}  ${esc(o.texte.toUpperCase()).slice(0, 18)}`;
       ev(5, o.start, end, 'Tag', `{\\pos(60,96)\\fad(150,0)\\3c${hl}}${lab}`);
+    });
+  } else if (look === 'cartes') {
+    // Sous-titres mot à mot : les mots apparaissent au fil de la parole, le mot dit en violet clair.
+    for (const g of groups) {
+      const ws = g.words.filter(w => w.w);
+      ws.forEach((w, i) => {
+        const end = i + 1 < ws.length ? ws[i + 1].start : g.end;
+        ev(1, w.start, end, 'CSub', ws.slice(0, i + 1).map((x, j) => (j === i ? '{\\c&HFA8BA7&}' : '{\\c&HFFFFFF&}') + esc(x.w)).join(' '));
+      });
+    }
+    ev(5, 0, duration, 'Box', `{\\p1\\pos(0,0)\\c&HF65C8B&\\fscx0\\t(0,${Math.round(duration * 1000)},\\fscx100)}${RECT(1080, 10)}`);
+    // Une carte par conseil, de son début au conseil suivant ; ses points (facultatifs) apparaissent un à un.
+    const X = 100, Y = 230, CW = 880;
+    chap.forEach((o, i) => {
+      const end = i + 1 < chap.length ? chap[i + 1].start : speechEnd;
+      if (end <= o.start) return;
+      const pts = (o.points || []).filter(Boolean).slice(0, 3);
+      const label = `Conseil ${i + 1}`, pw = 34 + label.length * 16;
+      const words = esc(o.texte).toLowerCase().split(/\s+/).filter(Boolean);
+      if (words.length) words[0] = words[0].charAt(0).toUpperCase() + words[0].slice(1);
+      const title = words.length > 1 ? words.slice(0, -1).join(' ') + ' {\\c&H15CCFA&}' + words[words.length - 1] : `{\\c&H15CCFA&}${words.join('')}`;
+      const tl = words.join(' ').length, fs = tl <= 16 ? 50 : tl <= 22 ? 42 : 36;
+      for (let k = 0; k <= pts.length; k++) {
+        const a = o.start + (end - o.start) * k / (pts.length + 1), b = k < pts.length ? o.start + (end - o.start) * (k + 1) / (pts.length + 1) : end;
+        const fad = k === 0 ? '\\fad(200,0)' : '', h = 108 + k * 74 + (k ? 12 : 0);
+        ev(3, a, b, 'Box', `{\\p1\\pos(${X},${Y})\\c&H262020&\\1a&H20&${fad}}${ROUND(CW, h, 32)}`);
+        ev(4, a, b, 'Box', `{\\p1\\pos(${X + 36},${Y + 30})\\c&HED3A7C&${fad}}${ROUND(pw, 48, 11)}`);
+        ev(5, a, b, 'CPill', `{\\an5\\pos(${X + 36 + pw / 2},${Y + 54})${fad}}${label}`);
+        ev(5, a, b, 'CTitle', `{\\an4\\q2\\fs${fs}\\pos(${X + 36 + pw + 20},${Y + 54})${fad}}${title}`);
+        for (let j = 0; j < k; j++) {
+          const y = Y + 108 + j * 74, on = j === k - 1;
+          ev(4, a, b, 'Box', `{\\p1\\pos(${X + 36},${y})\\c&HFFFFFF&\\1a&HEB&}${RECT(CW - 72, 2)}`);
+          ev(5, a, b, 'Box', `{\\p1\\pos(${X + 40},${y + 33})\\c${on ? '&H5EC522&' : '&HF65C8B&'}}${ROUND(12, 12, 6)}`);
+          ev(5, a, b, 'CBul', `{\\an4\\q2\\pos(${X + 68},${y + 39})\\c${on ? '&HFFFFFF&' : '&HAAA1A1&'}}${esc(pts[j])}`);
+        }
+      }
     });
   }
   return L;
@@ -174,6 +213,10 @@ Style: Fine,Inter Display,52,&H00F2F2F2,&H00F2F2F2,&H00000000,&H96000000,0,0,0,0
 Style: Num,Inter Display Black,300,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1
 Style: Lab,Inter Display,46,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,12,0,1,0,0,5,0,0,0,1
 Style: Kara,Inter Display,76,${hl},&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,7,3,2,80,80,360,1
+Style: CSub,Inter Display,72,&H00FFFFFF,&H00FFFFFF,&H40000000,&H80000000,-1,0,0,0,100,100,-1,0,1,2,4,2,70,70,420,1
+Style: CTitle,Inter Display Black,50,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,4,0,0,0,1
+Style: CPill,Inter Display,28,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1
+Style: CBul,Inter Display,33,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,0,0,4,0,0,0,1
 Style: Tag,Inter Display Black,50,&H00000000,&H00FFFFFF,${hl},${hl},0,0,0,0,100,100,0,0,3,14,0,7,0,0,0,1
 
 [Events]

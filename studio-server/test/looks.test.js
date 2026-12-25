@@ -38,3 +38,15 @@ test('montage : style et schémas vérifiés', () => {
   assert.deepStrictEqual(m.illustrations, [{ chemin: 'illustrations/perte-poids/0.mp4', start: 1, end: 5 }]);
   assert.strictEqual(cleanMontage({ segments: [{ start: 0, end: 5 }], style: { modele: '<script>' } }, 60).style.modele, 'classique');
 });
+
+test('style cartes : carte avec étiquette, titre, points un à un, barre violette', () => {
+  const ov = [{ texte: 'MANGE UN PEU MOINS', start: 0, end: 2, points: ['Pas besoin de te priver', 'Un peu moins que tu dépenses'] }, { texte: 'PROTÉINES', start: 3, end: 5 }];
+  const l = subs.buildAss({ ...base, overlays: ov, style: { modele: 'cartes' } }).split('\n').filter(x => x.startsWith('Dialogue'));
+  assert.ok(l.some(x => x.includes(',CPill,') && x.endsWith('Conseil 1')) && l.some(x => x.includes(',CPill,') && x.endsWith('Conseil 2')));
+  assert.ok(l.some(x => x.includes(',CTitle,') && x.includes('Mange un peu {\\c&H15CCFA&}moins')), 'mot clé en jaune');
+  const p1 = l.filter(x => x.includes(',CBul,') && x.includes('Pas besoin de te priver'));
+  assert.ok(p1.some(x => x.includes('0:00:01.00')) && p1.some(x => x.includes('&HAAA1A1&')), 'point qui apparaît puis passe en gris');
+  assert.ok(l.some(x => x.includes(',CSub,') && x.includes('{\\c&HFA8BA7&}mange')), 'mot dit en violet');
+  assert.ok(l.some(x => x.includes('\\c&HF65C8B&\\fscx0')), 'barre de progression');
+  assert.strictEqual(subs.LOOKS.cartes.nom, 'Cartes');
+});
