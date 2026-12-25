@@ -9920,7 +9920,11 @@ function App(){
   const provaFinita=profile?.email!==ADMIN_EMAIL&&isTrialExpired(profile);
   if(provaFinita&&inPalestra) return <PaywallScreen user={user} profile={profile}/>;
   // plan 'free': nuovo PT con la prova in pausa (PROVA_IN_PAUSA): stesso piano gratuito, nessun paywall.
-  const gratuito=profile?.email!==ADMIN_EMAIL&&(provaFinita||scadutoPagato||profile?.plan==='free');
+  // Tutti gli altri senza piano pagato e senza una prova davvero in corso (es. profilo senza piano ne' data
+  // di inizio prova) sono nel piano gratuito da 3 clienti: prima non vedevano ne' banner ne' limite.
+  const pianoPagato=profile?.plan==='pro'||profile?.plan==='team'||profile?.plan==='admin';
+  const provaInCorso=!!profile?.trialStart&&!isTrialExpired(profile)&&(profile.plan==='trial'||!profile.plan);
+  const gratuito=!!profile&&(profile.email||user.email)!==ADMIN_EMAIL&&user.email!==ADMIN_EMAIL&&(provaFinita||scadutoPagato||profile.plan==='free'||(!pianoPagato&&!provaInCorso));
 
   // Pending gym join: codice invito preso dall'URL (?join=CODE) o dal campo
   // in AuthScreen, sopravvissuto a login/OAuth via sessionStorage. Il modal
