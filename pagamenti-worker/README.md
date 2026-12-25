@@ -24,15 +24,15 @@ Nessun segreto in questo file né nel repository: la chiave segreta Stripe è un
 - **Chiave segreta limitata** (consigliata al posto della chiave segreta completa): Stripe › Sviluppatori ›
   Chiavi API › « Crea chiave limitata » › nome `ptboard-pagamenti` › permesso **Checkout Sessions: Scrittura**
   (il resto: Nessuno). Copia `rk_live_…`. **Non incollarla mai in una chat.**
-- **ID dei 4 prezzi** (`price_…`): Stripe › Catalogo prodotti › apri ogni abbonamento (Pro mensile,
-  Pro annuale, Team mensile, Team annuale) › copia l'ID del prezzo.
+- **ID dei 4 prezzi**: gia' inseriti in `worker.js` (dic 2026). Da aggiornare solo se crei nuovi prezzi in Stripe.
 
 ### 2. Cloudflare: il Worker
 1. Cloudflare › Workers e Pages › **Crea** › « Inizia con Hello World » › nome **`ptboard-pagamenti`** › Distribuisci.
 2. **Modifica codice** › cancella tutto › incolla il contenuto di `worker.js` › **Distribuisci**.
 3. Impostazioni › **Variabili e segreti**:
    - Segreto `STRIPE_SECRET_KEY` = la chiave `rk_live_…`
-   - Testo `PRICE_PRO_MONTHLY`, `PRICE_PRO_YEARLY`, `PRICE_TEAM_MONTHLY`, `PRICE_TEAM_YEARLY` = gli ID `price_…`
+   - (Facoltativo) `PRICE_PRO_MONTHLY`, `PRICE_PRO_YEARLY`, `PRICE_TEAM_MONTHLY`, `PRICE_TEAM_YEARLY`: i 4 prezzi
+     sono gia' scritti in `worker.js` (`PREZZI`); servono solo se un giorno cambi i prezzi in Stripe.
 4. Copia l'indirizzo del Worker (`https://ptboard-pagamenti.<account>.workers.dev`).
 
 ### 3. Il webhook esistente

@@ -5,11 +5,31 @@
 // - GET /stato?session_id=cs_...  (stesso token) -> {status, paymentStatus} solo per le sessioni dell'utente.
 // L'attivazione del piano resta al Worker esistente "ptboard-webhook" (evento checkout.session.completed,
 // stesso client_reference_id dei Payment Links). Nessun segreto qui dentro: STRIPE_SECRET_KEY e' un
-// segreto Cloudflare, i prezzi sono variabili (PRICE_PRO_MONTHLY, ...).
+// segreto Cloudflare; i prezzi sono qui sotto (PREZZI), sostituibili con variabili PRICE_PRO_MONTHLY, ...
 
 const PROJECT_ID = 'ptboard-1';
 const JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const PIANI = { proMonthly: 'PRICE_PRO_MONTHLY', proYearly: 'PRICE_PRO_YEARLY', teamMonthly: 'PRICE_TEAM_MONTHLY', teamYearly: 'PRICE_TEAM_YEARLY' };
+// Prezzi di PT Board (letti dal pannello Stripe, non segreti). Una variabile PRICE_... in Cloudflare li sostituisce.
+const PREZZI = {
+  proMonthly: 'price_1TF6st2fDzV5hRS0jJiRtJ5A',
+  proYearly: 'price_1TF76b2fDzV5hRS0eELKNW1Y',
+  teamMonthly: 'price_1TF78w2fDzV5hRS0jsMkueWN',
+  teamYearly: 'price_1TF7Bz2fDzV5hRS03Cl2tPKv',
+};
+// Gli ID sono stati letti da screenshot: se Stripe non trova il prezzo, si prova scambiando l <-> I
+// nella parte finale (dopo il codice dell'account, uguale per tutti).
+export function variantiPrezzo(id) {
+  const k = id.indexOf('hRS0'); if (k < 0) return [id];
+  const head = id.slice(0, k + 4), tail = id.slice(k + 4);
+  const pos = [...tail].map((c, i) => (c === 'l' || c === 'I' ? i : -1)).filter(i => i >= 0).slice(0, 3);
+  const out = [];
+  for (let m = 0; m < (1 << pos.length); m++) {
+    const t = [...tail]; pos.forEach((p, j) => { if (m & (1 << j)) t[p] = t[p] === 'l' ? 'I' : 'l'; });
+    out.push(head + t.join(''));
+  }
+  return out;
+}
 
 let jwksCache = { keys: null, until: 0 };
 
@@ -79,19 +99,22 @@ export async function gestisci(req, env, fetchFn = fetch) {
 
   if (req.method === 'POST' && url.pathname === '/checkout') {
     let b = {}; try { b = await req.json(); } catch {}
-    const varName = PIANI[b.plan]; const price = varName && env[varName];
+    const varName = PIANI[b.plan]; const price = varName && (env[varName] || PREZZI[b.plan]);
     if (!price) return json({ error: 'piano' }, 400, h);
-    try {
-      const s = await stripe(env, fetchFn, 'POST', 'checkout/sessions', {
+    const crea = p => stripe(env, fetchFn, 'POST', 'checkout/sessions', {
         mode: 'subscription', ui_mode: 'embedded', redirect_on_completion: 'never',
-        'line_items[0][price]': price, 'line_items[0][quantity]': '1',
+        'line_items[0][price]': p, 'line_items[0][quantity]': '1',
         client_reference_id: utente.uid + '|' + b.plan,
         ...(utente.email ? { customer_email: utente.email } : {}),
         'metadata[uid]': utente.uid, 'metadata[plan]': b.plan,
         'subscription_data[metadata][uid]': utente.uid, 'subscription_data[metadata][plan]': b.plan,
-      });
-      return json({ clientSecret: s.client_secret }, 200, h);
-    } catch (e) { return json({ error: 'stripe', detail: e.detail || '' }, 502, h); }
+    });
+    let ultimo = null;
+    for (const p of variantiPrezzo(price)) {
+      try { const s = await crea(p); return json({ clientSecret: s.client_secret }, 200, h); }
+      catch (e) { ultimo = e; if (!/no such price/i.test(e.detail || '')) break; }
+    }
+    return json({ error: 'stripe', detail: (ultimo && ultimo.detail) || '' }, 502, h);
   }
 
   if (req.method === 'GET' && url.pathname === '/stato') {
