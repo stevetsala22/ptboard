@@ -15,7 +15,7 @@ anonima in `share.html` (link `/s/xxx`). Hosting GitHub Pages dal repo
 - **Frontend principale**: React 18 + Babel via CDN, **no build, no bundler**. Chart.js, EmailJS, Sentry, GA4, Meta Pixel, Crisp. Tutto embedded.
 - **atleta.html / share.html**: JS vanilla (più leggero, no React).
 - **Firebase compat 10.7.0**, progetto `ptboard-1`. Firestore + Auth (Google login).
-- **Pagamenti**: Stripe tramite 4 Payment Links in `const PLANS` (`index.html:136-141`).
+- **Pagamenti**: Stripe tramite 4 Payment Links in `const PLANS` (`index.html:136-141`). Si aprono SOLO con `openCheckout(plan)` (aggiunge `prefilled_email` e `client_reference_id=uid|piano`, che il Worker usa per attivare il piano). Senza account collegato `openCheckout` salva il piano in `localStorage.ptb_paga` e manda al login; dopo l'accesso AppInner riapre Stripe con l'identificativo. **Mai condividere un link `buy.stripe.com` diretto** (email, WhatsApp, landing): usare `https://personaltrainerboard.com/?login=1&action=login&paga=proMonthly` (o proYearly, teamMonthly, teamYearly).
 - **Email transazionali**: Brevo, inviate tramite Cloudflare Worker `ptboard-webhook.ptboard-info.workers.dev` (endpoint `/send-email`). Il Worker vive in un repo separato (progetto Cloudflare dell'account `ptboard-info`): qui dentro c'è SOLO il client che chiama `WORKER_URL+'/send-email'` (`index.html:198-230`).
 - **PWA**: `sw.js` (cache `ptboard-v69`) + `manifest.json`.
 - **Hosting**: GitHub Pages via `.nojekyll` + `CNAME`.
