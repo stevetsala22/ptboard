@@ -101,18 +101,26 @@ export async function gestisci(req, env, fetchFn = fetch) {
     let b = {}; try { b = await req.json(); } catch {}
     const varName = PIANI[b.plan]; const price = varName && (env[varName] || PREZZI[b.plan]);
     if (!price) return json({ error: 'piano' }, 400, h);
-    const crea = p => stripe(env, fetchFn, 'POST', 'checkout/sessions', {
-        mode: 'subscription', ui_mode: 'embedded', redirect_on_completion: 'never',
+    // Versioni Stripe dal 2026-03-25 (dahlia): ui_mode 'embedded_page'; account piu' vecchi: 'embedded'.
+    const crea = (p, ui) => stripe(env, fetchFn, 'POST', 'checkout/sessions', {
+        mode: 'subscription', ui_mode: ui, redirect_on_completion: 'never',
         'line_items[0][price]': p, 'line_items[0][quantity]': '1',
         client_reference_id: utente.uid + '|' + b.plan,
         ...(utente.email ? { customer_email: utente.email } : {}),
         'metadata[uid]': utente.uid, 'metadata[plan]': b.plan,
         'subscription_data[metadata][uid]': utente.uid, 'subscription_data[metadata][plan]': b.plan,
     });
-    let ultimo = null;
+    let ultimo = null, ui = 'embedded_page';
     for (const p of variantiPrezzo(price)) {
-      try { const s = await crea(p); return json({ clientSecret: s.client_secret }, 200, h); }
-      catch (e) { ultimo = e; if (!/no such price/i.test(e.detail || '')) break; }
+      try { const s = await crea(p, ui); return json({ clientSecret: s.client_secret, uiMode: ui }, 200, h); }
+      catch (e) {
+        ultimo = e;
+        if (ui === 'embedded_page' && /ui_mode/i.test(e.detail || '')) {
+          ui = 'embedded';
+          try { const s = await crea(p, ui); return json({ clientSecret: s.client_secret, uiMode: ui }, 200, h); } catch (e2) { ultimo = e2; }
+        }
+        if (!/no such price/i.test((ultimo && ultimo.detail) || '')) break;
+      }
     }
     return json({ error: 'stripe', detail: (ultimo && ultimo.detail) || '' }, 502, h);
   }
