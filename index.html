@@ -11845,7 +11845,8 @@ function AppInner({user,profile,setProfile,trialLeft,gratuito}){
           )}
         </div>
         {/* Trial countdown banner */}
-        {user&&trainerProfile&&trainerProfile.email!==ADMIN_EMAIL&&trainerProfile.plan!=='pro'&&trainerProfile.plan!=='team'&&trainerProfile.plan!=='free'&&!isTrialExpired(trainerProfile)&&(function(){
+        {/* Solo una prova davvero in corso: data di inizio presente, piano 'trial' (o assente nei profili vecchi), non admin. */}
+        {user&&trainerProfile&&!isAdminUser&&trainerProfile.trialStart&&(trainerProfile.plan==='trial'||!trainerProfile.plan)&&!isTrialExpired(trainerProfile)&&(function(){
           var daysLeft=trialDaysLeft(trainerProfile);
           var tier=daysLeft<=0?0:daysLeft<=3?3:daysLeft<=7?7:15;
           var msgKey=tier===0?'trialDaysLeft0':tier===3?(daysLeft===1?'trialDaysLeft1':'trialDaysLeft3'):tier===7?'trialDaysLeft7':'trialDaysLeft15';
