@@ -145,8 +145,8 @@ var PROVA_IN_PAUSA=true;
 function pianoIniziale(palestra){return (PROVA_IN_PAUSA&&!palestra)?{plan:'free'}:{plan:'trial',trialStart:Date.now()};}
 // Pagamento integrato nel sito (Stripe Embedded Checkout, Worker pagamenti-worker/). Entrambi vuoti = link Stripe come prima.
 // STRIPE_PK = chiave PUBBLICABILE Stripe (pk_live_..., pubblica per natura). Mai la chiave segreta qui.
-const STRIPE_PK='';
-const PAY_WORKER_URL='';
+const STRIPE_PK='pk_live_51TF6OF2fDzV5hRS0C9qk7C1OwYlI79u2zrJoBkB6Gqx4WbWDK4OPFoFDe2ofwU6nYrsnZL5myr64nQoEK5M0PdHU00BYhjLyWO';
+const PAY_WORKER_URL='https://ptboard-pagamenti.ptboard-info.workers.dev';
 const PLANS={
   proMonthly:{name:'Pro Mensile',price:'9,99',period:'/mese',url:'https://buy.stripe.com/bJe28k04F3Y58YPdY8dQQ00'},
   proYearly:{name:'Pro Annuale',price:'7,99',period:'/mese',yearly:'95,88€/anno',url:'https://buy.stripe.com/8x26oA5oZ2U17ULcU4dQQ02',badge:'Risparmia 20%'},
