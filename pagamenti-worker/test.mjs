@@ -20,6 +20,7 @@ const fakeFetch = async (url, init = {}) => {
     stripeCalls.push({ url, init });
     if (init.method === 'POST') {
       const pr = new URLSearchParams(init.body).get('line_items[0][price]');
+      if (new URLSearchParams(init.body).get('ui_mode') === 'embedded_page' && globalThis.__vecchioAccount) return new Response(JSON.stringify({ error: { message: 'Invalid ui_mode: must be one of hosted, embedded or custom' } }), { status: 400 });
       if (pr === 'price_1TF7Bz2fDzV5hRS03Cl2tPKv') return new Response(JSON.stringify({ error: { message: "No such price: '" + pr + "'" } }), { status: 400 });
       return new Response(JSON.stringify({ id: 'cs_test_1', client_secret: 'cs_test_1_secret_x' }));
     }
@@ -49,7 +50,7 @@ test('checkout: sessione Stripe con identificativo, prezzo giusto, segreto solo 
   assert.equal(r.headers.get('access-control-allow-origin'), O);
   const p = new URLSearchParams(stripeCalls.at(-1).init.body);
   assert.equal(p.get('client_reference_id'), 'UID123|proMonthly'); assert.equal(p.get('line_items[0][price]'), 'price_pm');
-  assert.equal(p.get('ui_mode'), 'embedded'); assert.equal(p.get('mode'), 'subscription'); assert.equal(p.get('customer_email'), 'pt@example.com');
+  assert.equal(p.get('ui_mode'), 'embedded_page'); assert.equal(p.get('mode'), 'subscription'); assert.equal(p.get('customer_email'), 'pt@example.com');
   assert.equal(stripeCalls.at(-1).init.headers.Authorization, 'Bearer sk_test_x');
 });
 test('rifiuti: senza token, piano inventato, altra origine, non configurato', async () => {
@@ -77,4 +78,14 @@ test('prezzi nel codice e prova automatica l/I se Stripe non trova il prezzo', a
   const r2 = await gestisci(req('POST', '/checkout', { tok: await token(), body: { plan: 'proMonthly' } }), envSenza, fakeFetch);
   assert.equal(new URLSearchParams(stripeCalls.at(-1).init.body).get('line_items[0][price]'), 'price_1TF6st2fDzV5hRS0jJiRtJ5A');
   assert.equal(r2.status, 200);
+});
+
+test('account Stripe vecchio: ripiega su ui_mode embedded', async () => {
+  globalThis.__vecchioAccount = true;
+  try {
+    const r = await gestisci(req('POST', '/checkout', { tok: await token(), body: { plan: 'proMonthly' } }), env, fakeFetch);
+    assert.equal(r.status, 200); assert.equal((await r.json()).uiMode, 'embedded');
+  } finally { globalThis.__vecchioAccount = false; }
+  const r2 = await gestisci(req('POST', '/checkout', { tok: await token(), body: { plan: 'proMonthly' } }), env, fakeFetch);
+  assert.equal((await r2.json()).uiMode, 'embedded_page');
 });

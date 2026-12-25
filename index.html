@@ -1026,10 +1026,13 @@ var checkOnboardingEmails=async function(uid,profile){
   await fbDb.collection('users').doc(uid).update({onboardingSent:sentEmails});
 };
 // Finestra di pagamento Stripe dentro il sito. Se qualcosa non va, si ripiega sul link Stripe con identificativo.
+// Stripe.js deve corrispondere alla versione della sessione: 'embedded_page' (API dal 2026-03-25) = /endive/,
+// 'embedded' (account vecchi) = /v3/. Un solo Stripe.js per pagina.
 var _stripeJs=null;
-function caricaStripeJs(){
+function caricaStripeJs(uiMode){
   if(window.Stripe) return Promise.resolve();
-  if(!_stripeJs) _stripeJs=new Promise(function(ok,ko){var sc=document.createElement('script');sc.src='https://js.stripe.com/v3/';sc.onload=ok;sc.onerror=function(){_stripeJs=null;ko(new Error('stripejs'));};document.head.appendChild(sc);});
+  var src=uiMode==='embedded'?'https://js.stripe.com/v3/':'https://js.stripe.com/endive/stripe.js';
+  if(!_stripeJs) _stripeJs=new Promise(function(ok,ko){var sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=function(){_stripeJs=null;ko(new Error('stripejs'));};document.head.appendChild(sc);});
   return _stripeJs;
 }
 function apriPagamentoIntegrato(plan,linkUrl,email,uid){
@@ -1049,14 +1052,15 @@ function apriPagamentoIntegrato(plan,linkUrl,email,uid){
   var checkout=null,stopWatch=null,chiuso=false;
   function chiudi(){if(chiuso)return;chiuso=true;try{checkout&&checkout.destroy();}catch(e){}if(stopWatch)stopWatch();ov.remove();}
   x.onclick=chiudi;
-  caricaStripeJs().then(function(){
+  var sessione=null;
+  fbAuth.currentUser.getIdToken().then(function(tok){
+    return fetch(PAY_WORKER_URL.replace(/\/$/,'')+'/checkout',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({plan:plan})});
+  }).then(function(r){return r.json().then(function(d){if(!r.ok||!d.clientSecret) throw new Error(d.error||'checkout');sessione=d;});})
+  .then(function(){return caricaStripeJs(sessione.uiMode);}).then(function(){
     var stripe=window.Stripe(STRIPE_PK);
-    return stripe.initEmbeddedCheckout({
-      fetchClientSecret:function(){
-        return fbAuth.currentUser.getIdToken().then(function(tok){
-          return fetch(PAY_WORKER_URL.replace(/\/$/,'')+'/checkout',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({plan:plan})});
-        }).then(function(r){return r.json().then(function(d){if(!r.ok||!d.clientSecret) throw new Error(d.error||'checkout');return d.clientSecret;});});
-      },
+    var crea=stripe.createEmbeddedCheckoutPage||stripe.initEmbeddedCheckout;
+    return crea.call(stripe,{
+      fetchClientSecret:function(){return Promise.resolve(sessione.clientSecret);},
       onComplete:function(){
         try{checkout&&checkout.destroy();}catch(e){}box.innerHTML='';
         msg.style.fontSize='16px';msg.style.color='#0f172a';msg.textContent=tx('payDone','✅ Pagamento riuscito! Attivazione del piano in corso…');
