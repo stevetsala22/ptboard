@@ -112,9 +112,13 @@ Avant de déposer un script : **le montrer à Steve dans le chat et attendre son
   → page Montage : coupes des silences, sous-titres, textes à l'écran, **schémas animés**, musique, **style**
   → « Lancer le montage » ou **« 🎞 Créer les 5 styles »** → onglet Montages : voir, télécharger MP4 + .srt,
   copier titre/description.
-- **6 styles de montage** : Classique, Impact (gros mots, zooms, flash), Propre (pastille blanche, carte sur fond flou),
+- **7 styles de montage** : Classique, Impact (gros mots, zooms, flash), Propre (pastille blanche, carte sur fond flou),
   Science (écran partagé schéma en haut / Steve en bas), Cinéma (étalonnage, bandes noires, carton « 01 »),
-  TikTok dynamique (barre de progression, compteur « 1/5 », karaoké). Steve n'a pas encore choisi son style préféré.
+  TikTok dynamique (barre de progression, compteur « 1/5 », karaoké), **Cartes** (ajouté le 25/12 d'après un TikTok
+  modèle choisi par Steve : Steve plus bas, carte sombre en haut avec étiquette violette « Conseil n », titre avec
+  dernier mot en jaune, points qui apparaissent un à un, sous-titres mot à mot avec le mot dit en violet, barre violette).
+  Pour le style Cartes, chaque `textesEcran` peut avoir `"points": ["...", "..."]` (3 max, 60 caractères) : ce sont les
+  lignes qui apparaissent dans la carte. Titre court (≤ 22 caractères).
 - Les **textes à l'écran** (`textesEcran`) servent de titres des conseils (carton « 01 » en Cinéma, « 1/5 » en TikTok).
 - Steve ajoute la **musique lui-même dans TikTok** (pas dans le Studio).
 - Conseil donné à Steve : **filmer à la verticale** (sinon le Studio zoome dans une image horizontale → moins net).
