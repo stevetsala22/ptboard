@@ -27,7 +27,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:transparent;font
 const E=x=>x<0?0:x>1?1:x*x*(3-2*x), R=(t,a,b)=>E((t-a)/(b-a));
 const PH=(imgs)=>`<div class="stage"><div class="phone" id="ph"><div class="inner"><div class="scr"><div class="bar"></div>${imgs.map((s,i)=>`<img id="i${i}" src="${s}">`).join('')}<div class="isl"></div><div class="tap" id="tap"></div><div class="ref"></div></div></div></div></div>`;
 const S={
-hook:{html:`<div class="shade" style="background:rgba(0,0,0,.55)"></div>
+hook:{html:`<div class="shade" style="background:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.55) 40%,rgba(0,0,0,.55) 60%,rgba(0,0,0,.2))"></div>
  <div class="big" id="a" style="top:560px;font-size:84px">Fai ancora le schede</div>
  <div class="big" id="b" style="top:690px;font-size:170px">su <span class="strike" id="st">Excel</span>?</div>
  <div class="big" id="c" style="top:990px;font-size:80px;color:#60a5fa">Guarda cosa fa PT Board 👇</div>`,
