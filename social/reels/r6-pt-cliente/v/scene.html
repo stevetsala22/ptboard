@@ -1,0 +1,72 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:transparent;font-family:'Inter Display','Inter',sans-serif;color:#fff}
+.shade{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.82) 0%,rgba(0,0,0,.35) 28%,rgba(0,0,0,.25) 60%,rgba(0,0,0,.8) 100%)}
+.pill{position:absolute;top:150px;left:50%;transform:translateX(-50%);padding:10px 26px;border-radius:40px;background:#2563eb;font-weight:700;font-size:34px;letter-spacing:1px}
+.h{position:absolute;left:60px;right:60px;top:225px;text-align:center;font-weight:800;font-size:84px;line-height:1.05;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+.h b{color:#60a5fa}
+.stage{position:absolute;left:0;right:0;top:520px;height:1380px;perspective:2200px;display:flex;justify-content:center}
+.phone{position:relative;width:600px;height:1236px;border-radius:96px;background:linear-gradient(135deg,#9aa0a8 0%,#3c4048 18%,#1a1c20 50%,#4a4e56 82%,#b7bcc4 100%);padding:10px;box-shadow:0 80px 140px rgba(0,0,0,.75)}
+.inner{width:100%;height:100%;border-radius:87px;background:#000;padding:14px}
+.scr{position:relative;width:100%;height:100%;border-radius:74px;overflow:hidden;background:#fff}
+.scr img{position:absolute;left:0;top:58px;width:100%}
+.bar{position:absolute;top:0;left:0;right:0;height:62px;background:#fff;z-index:2}
+.isl{position:absolute;top:20px;left:50%;transform:translateX(-50%);width:170px;height:50px;border-radius:30px;background:#000;z-index:3}
+.ref{position:absolute;inset:0;border-radius:74px;background:linear-gradient(115deg,rgba(255,255,255,.18),rgba(255,255,255,0) 32%);z-index:4}
+.tap{position:absolute;width:110px;height:110px;border-radius:50%;border:6px solid rgba(37,99,235,.9);background:rgba(96,165,250,.25);z-index:5;opacity:0}
+.card{position:absolute;border-radius:28px;overflow:hidden;box-shadow:0 60px 120px rgba(0,0,0,.7);background:#fff}
+.card img{display:block;width:100%}
+.big{position:absolute;left:40px;right:40px;text-align:center;font-weight:800}
+.strike{position:relative;display:inline-block}
+.strike:after{content:'';position:absolute;left:-4%;top:52%;height:16px;width:calc(var(--k)*108%);background:#ef4444;border-radius:8px;transform:rotate(-4deg)}
+.btn{display:inline-block;padding:34px 70px;border-radius:70px;background:#2563eb;font-weight:800;font-size:62px;box-shadow:0 0 0 calc(var(--p)*30px) rgba(37,99,235,calc(.45 - var(--p)*.45)),0 30px 60px rgba(0,0,0,.5)}
+.chips{position:absolute;left:60px;right:60px;display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.chip{padding:14px 26px;border-radius:40px;font-size:36px;font-weight:700;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25)}
+.sub{position:absolute;left:70px;right:70px;text-align:center;font-weight:700;font-size:50px;line-height:1.2;text-shadow:0 3px 14px #000,0 0 4px #000}
+.sub i{font-style:normal;color:#93c5fd;font-size:36px;display:block;margin-bottom:6px}
+.chat{position:absolute;left:90px;right:90px;top:640px;border-radius:40px;background:#0b141a;padding:40px 34px 50px;box-shadow:0 60px 120px rgba(0,0,0,.7)}
+.ch-h{display:flex;align-items:center;gap:20px;color:#e9edef;font-size:38px;font-weight:700;padding-bottom:28px;border-bottom:2px solid #1f2c33;margin-bottom:34px}
+.av{width:76px;height:76px;border-radius:50%;background:#2563eb;display:flex;align-items:center;justify-content:center;font-size:36px}
+.bub{margin-left:auto;max-width:86%;background:#005c4b;color:#e9edef;border-radius:30px 30px 6px 30px;padding:24px 30px;font-size:38px;line-height:1.3}
+.bub u{color:#53bdeb;text-decoration:none}.tk{display:block;text-align:right;font-size:26px;color:#8696a0;margin-top:8px}
+.notif{position:absolute;left:70px;right:70px;top:1380px;border-radius:36px;background:rgba(245,245,247,.96);color:#111;padding:28px 34px;font-size:34px;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.notif b{display:block;font-size:30px;color:#555;margin-bottom:6px}
+.hl{position:absolute;border:7px solid #22c55e;border-radius:26px;z-index:6;box-shadow:0 0 40px rgba(34,197,94,.7);opacity:0}
+</style></head><body><div id="root"></div>
+<script>
+const E=x=>x<0?0:x>1?1:x*x*(3-2*x), R=(t,a,b)=>E((t-a)/(b-a));
+const PH=(imgs)=>`<div class="stage"><div class="phone" id="ph"><div class="inner"><div class="scr"><div class="bar"></div>${imgs.map((s,i)=>`<img id="i${i}" src="${s}">`).join('')}<div class="isl"></div><div class="hl" id="hl"></div><div class="tap" id="tap"></div><div class="ref"></div></div></div></div></div>`;
+const SUB=(id,top,who,txt)=>`<div class="sub" id="${id}" style="top:${top}px"><i>${who}</i>${txt}</div>`;
+const S={
+d1:{html:`<div class="shade" style="background:linear-gradient(rgba(0,0,0,0) 55%,rgba(0,0,0,.6) 85%)"></div>${SUB('a',1450,'Giulia','«E quando mi alleno da sola?»')}${SUB('b',1450,'Marco','«Ti mando tutto sul telefono.»')}`,
+ f(t,T){a.style.opacity=R(T,.1,.25)*(1-R(T,2.0,2.15));b.style.opacity=R(T,2.15,2.3);}},
+link:{html:`<div class="shade"></div><div class="pill">1 · LA SCHEDA</div><div class="h">Con un <b>link</b>,<br>sul suo telefono</div>
+ <div class="chat" id="cc"><div class="ch-h"><div class="av">G</div>Giulia</div>
+ <div class="bub" id="bb">Ecco la tua scheda 💪<br><u>personaltrainerboard.com/s/giulia</u><span class="tk" id="tk">10:32 ✓</span></div></div>`,
+ f(t,T){cc.style.opacity=R(T,0,.2);cc.style.transform=`translateY(${120-120*R(T,0,.35)}px)`;bb.style.opacity=R(T,.4,.55);bb.style.transform=`scale(${.8+.2*R(T,.4,.6)})`;
+  tk.innerHTML=T>1.1?'10:32 <span style="color:#53bdeb">✓✓</span>':'10:32 ✓';}},
+ultima:{html:`<div class="shade"></div><div class="pill">2 · DA SOLA, MA SEGUITA</div><div class="h">Vede <b>l'ultima volta</b>.<br>Oggi prova di più.</div>${PH(['c-ultima.png'])}`,
+ f(t,T){ph.style.transform=`translateY(${150-150*R(T,0,.35)}px) scale(${1+.1*R(t,.3,1)})`;ph.style.transformOrigin='50% 40%';
+  hl.style.left='72px';hl.style.top='570px';hl.style.width='358px';hl.style.height='76px';hl.style.opacity=R(t,.35,.5);}},
+kg:{html:`<div class="shade"></div><div class="pill">3 · SERIE PER SERIE</div><div class="h">Segna i kg<br><b>mentre si allena</b></div>${PH(['c-timer.png'])}`,
+ f(t,T){ph.style.transform=`translateY(${150-150*R(T,0,.35)}px)`;
+  hl.style.left='108px';hl.style.top='678px';hl.style.width='88px';hl.style.height='56px';hl.style.opacity=R(t,.3,.45);}},
+salva:{html:`<div class="shade"></div><div class="pill">4 · SALVA</div><div class="h">Un tocco:<br><b>seduta salvata</b></div>${PH(['c-salva.png'])}`,
+ f(t,T){ph.style.transform=`translateY(${150-150*R(T,0,.35)}px)`;
+  tap.style.left='190px';tap.style.top='959px';tap.style.opacity=(t>.45&&t<.8)?1:0;tap.style.transform=`scale(${.6+R(t,.45,.65)*.6})`;}},
+ptlog:{html:`<div class="shade"></div><div class="pill">5 · IL PT</div><div class="h">E tu vedi<br><b>i suoi progressi</b></div>
+ <div class="card" id="cd" style="left:90px;top:640px;width:900px;border-radius:30px"><img src="ptlog.png"></div>`,
+ f(t,T){cd.style.opacity=R(T,0,.25);cd.style.transform=`translateY(${120-120*R(T,0,.4)}px) scale(${1+.05*t})`;}},
+d4:{html:`<div class="shade" style="background:linear-gradient(rgba(0,0,0,0) 55%,rgba(0,0,0,.6) 85%)"></div>${SUB('a',1450,'Marco','«Brava Giulia. Si sale.»')}`,
+ f(t,T){a.style.opacity=R(T,.25,.4);}},
+fine:{html:`<div class="shade" style="background:rgba(3,6,14,.82)"></div>
+ <div class="big" id="a" style="top:420px;font-size:92px;line-height:1.1">Tu programmi.<br><span style="color:#60a5fa">Il cliente si allena.</span></div>
+ <div class="big" id="b" style="top:720px;font-size:60px;color:#e2e8f0">Tutto su <b>PT Board</b>.</div>
+ <div class="big" id="c" style="top:930px;font-size:112px;line-height:1">Prova gratis<br>15 giorni</div>
+ <div class="big" id="d" style="top:1210px;font-size:44px;color:#cbd5e1">Senza carta di credito</div>
+ <div class="big" id="e" style="top:1360px"><span class="btn" id="bt" style="font-size:56px;padding:30px 64px">🔗 Link in bio 👇</span></div>`,
+ f(t,T){a.style.opacity=R(T,0,.3);b.style.opacity=R(T,.5,.8);c.style.opacity=R(T,1.0,1.3);c.style.transform=`scale(${1.2-.2*R(T,1.0,1.35)})`;d.style.opacity=R(T,1.4,1.6);e.style.opacity=R(T,1.7,1.9);bt.style.setProperty('--p',(T*1.2)%1);}}
+};
+const q=new URLSearchParams(location.search), sc=S[q.get('s')]; root.innerHTML=sc.html;
+window.setT=(t,T)=>sc.f(t,T);
+</script></body></html>
