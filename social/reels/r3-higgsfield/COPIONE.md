@@ -1,41 +1,45 @@
-# Reel r3 — «Dalla valutazione al telefono del cliente» (Higgsfield + schermate vere)
+# Reel r3 — «Valuta. Programma. Consegna.» (film da prodotto, Higgsfield + schermate vere)
 
-Stato: COPIONE DA APPROVARE — nessun credito speso.
-Formato: verticale 9:16, ~26 secondi, testi in sovrimpressione in italiano, musica senza voce.
-Regole: persone generate = attori fittizi (nessun «cliente vero», nessuna testimonianza),
-nessuna promessa di risultati fisici, le funzioni dell'app solo con schermate reali.
+Stato: COPIONE DA APPROVARE — nessun credito speso. (Sostituisce la prima versione «PT stanco».)
+Formato: verticale 9:16, ~22 secondi, senza voce.
+Tono: spot da prodotto. Palestra scura, luce di taglio calda, slow motion, primi piani, pochissimo testo.
+Regole: persone generate = attori fittizi, nessuna testimonianza, nessuna promessa di risultati fisici;
+le funzioni dell'app solo con schermate vere, dentro un telefono disegnato e animato da me (nessuna UI inventata dall'AI).
 
-| # | Durata | Immagine | Fonte | Testo a schermo |
+## Scene
+| # | Secondi | Immagine | Fonte | Testo a schermo |
 |---|---|---|---|---|
-| 1 | 0–4 s | PT a fine giornata, palestra quasi vuota, fogli e quaderno sul bancone, sospira | **Higgsfield** (clip A) | «Ancora schede su carta e Excel?» |
-| 2 | 4–8 s | Lo stesso PT prende il telefono e sorride | **Higgsfield** (clip B) | «Prova così 👇» |
-| 3 | 8–11 s | Test guidato 6MWT | Schermata `s1.png` | «1. Valuti il cliente con test guidati» |
-| 4 | 11–14 s | Risultato «Buona Forma 78/100» | Schermata `s2.png` | «2. Il punteggio si calcola da solo» |
-| 5 | 14–17 s | «Scegli attrezzatura → Genera scheda» | Schermata `s3.png` | «3. La scheda è pronta in un clic» |
-| 6 | 17–20 s | Report PDF con il logo del PT | Schermata `bilan.png` (scorrimento) | «PDF con il tuo logo» |
-| 7 | 20–24 s | Cliente in palestra guarda il telefono e parte con l'esercizio | **Higgsfield** (clip C), poi schermata `share-it-emom.png` | «Il cliente la apre dal link, con i timer» |
-| 8 | 24–26 s | Logo PT Board su fondo chiaro | Grafica (come i caroselli) | «Prova gratis 15 giorni · personaltrainerboard.com» |
+| 1 | 0–3 | Macro: mani che passano il gesso, polvere in controluce | Higgsfield A | «Il tuo metodo.» |
+| 2 | 3–6 | PT che fa partire il cronometro mentre una cliente cammina (test), slow motion | Higgsfield B | **VALUTA** |
+| 3 | 6–8 | Telefono: test guidato → «Buona Forma 78/100» | Schermate `s1` → `s2` | «Test guidati, punteggio automatico» |
+| 4 | 8–11 | Disco che si appoggia sul bilanciere, mano che stringe il fermo | Higgsfield C | **PROGRAMMA** |
+| 5 | 11–13 | Telefono: «Genera scheda» → scheda con superset e piramidale | Schermate `s3` → `editor` | «La scheda come la imposti tu» |
+| 6 | 13–16 | Cliente che si allena da sola, telefono appoggiato sulla panca | Higgsfield D | **CONSEGNA** |
+| 7 | 16–19 | Telefono: link del cliente, timer EMOM che scorre, poi PDF col logo | Schermate `share-it-emom` → `bilan` | «Link con timer. PDF con il tuo logo.» |
+| 8 | 19–22 | Logo PT Board su nero, linea blu | Grafica | «PT Board. Il tuo metodo, in un'app.» + «Prova gratis · personaltrainerboard.com» |
 
-## Le 3 clip Higgsfield (prompt per il modello, in inglese)
-- **A (4 s)** — «Tired male personal trainer in his 30s at the end of the day in a bright modern gym, almost empty, leaning on the front desk covered with paper workout sheets and a notebook, he sighs and rubs his forehead. Natural light, handheld phone-style camera, realistic, vertical 9:16. No text, no logos.»
-- **B (4 s)** — «Same personal trainer, same gym and clothes, picks up his smartphone from the desk, looks at the screen and smiles, relieved. Close-up, handheld, realistic, vertical 9:16. Screen not readable. No text, no logos.»
-- **C (4 s)** — «Woman in her 30s in gym clothes, in a bright gym, looks at her smartphone resting on a bench, nods and starts a set of goblet squats with a dumbbell. Realistic, handheld, vertical 9:16. Screen not readable. No text, no logos.»
+Montaggio: tagli a tempo di musica, il telefono entra con un movimento morbido (zoom/scorrimento delle schermate vere),
+titoli in bianco, carattere della marca, parole chiave grandi in maiuscolo. Musica: base strumentale cinematica
+dalla libreria Higgsfield (o senza musica e la aggiungi tu da Instagram).
 
-Gli schermi dei telefoni nelle clip restano illeggibili: le funzioni si vedono solo nelle schermate vere.
-Il montaggio (testi, musica, passaggi) lo faccio dopo, con le clip approvate.
+## Le 4 clip Higgsfield (5 s ciascuna, prompt in inglese)
+- **A** — «Extreme close-up of an athlete's hands rubbing white chalk, chalk dust floating in a single warm backlight beam, dark moody gym, slow motion, shallow depth of field, cinematic commercial look, vertical 9:16. No text, no logos.»
+- **B** — «A professional personal trainer in a black polo starts a stopwatch while a woman in her 40s walks briskly past in a dark gym corridor lit by warm side light, slow motion, shallow depth of field, cinematic commercial look, vertical 9:16. No text, no logos.»
+- **C** — «Close-up of a hand sliding a black weight plate onto a barbell and locking the collar, chalk dust, warm rim light in a dark gym, slow motion, cinematic commercial look, vertical 9:16. No text, no logos.»
+- **D** — «A woman in her 30s training alone in a dark modern gym, smartphone resting face-up on a bench beside her, screen glow not readable, she finishes a set of goblet squats and glances at the phone, warm side light, cinematic commercial look, vertical 9:16. No text, no logos.»
 
-## Costo stimato (Higgsfield, prova Ultra, 480p)
-- 3 clip × ~24 crediti (prezzo citato per 8 s; per 4 s probabilmente meno) = **circa 72 crediti su 118**.
-- Restano ~46 crediti per rifare una clip che non va.
+## Costo (Higgsfield, prova Ultra, 480p)
+4 clip × 15 crediti (5 s) = **60 crediti su 118**. Restano 58 per rifare 1-2 clip o passare la migliore in qualità più alta.
 
 ## Testo del post (Instagram e Facebook)
-Dalla valutazione al telefono del cliente, in pochi minuti 📲
+Valuta. Programma. Consegna.
 
-1️⃣ Test guidati e punteggio calcolato da solo
-2️⃣ Scheda generata in base a obiettivo, attrezzatura e durata
-3️⃣ PDF con il tuo logo
-4️⃣ Il cliente la apre da un link, con timer e registro dei carichi
+Il tuo metodo, in un'unica app:
+🎯 Test guidati e punteggio automatico
+📋 La scheda come la imposti tu, con superset, circuiti, EMOM e AMRAP
+📲 Il cliente la apre da un link, con i timer
+📄 PDF con il tuo logo
 
 Prova gratis 15 giorni, senza carta di credito 👉 personaltrainerboard.com
 
-#personaltrainer #schedadiallenamento #valutazionefunzionale #softwarepersonaltrainer #coachitaliani
+#personaltrainer #coachitaliani #schedadiallenamento #valutazionefunzionale #softwarepersonaltrainer
