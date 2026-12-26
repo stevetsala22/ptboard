@@ -50,6 +50,17 @@ link:{html:`<div class="shade"></div><div class="pill">4 · CONSEGNA</div><div c
 pdf:{html:`<div class="shade"></div><div class="pill">5 · PDF</div><div class="h">PDF pronto, <b>con il tuo logo</b></div>
  <div class="card" id="cd" style="left:150px;top:600px;width:780px;border-radius:14px"><img src="pdf-it.jpg"></div>`,
  f(t,T){cd.style.transform=`perspective(2000px) rotateY(${-10+14*t}deg) rotateZ(${-2+2*t}deg) translateY(${160-160*R(T,0,.4)}px) scale(${.96+.06*t})`;cd.style.opacity=R(T,0,.25);}},
+hookT:{html:`<div class="shade" style="background:linear-gradient(rgba(0,0,0,0) 45%,rgba(0,0,0,.65) 75%,rgba(0,0,0,.75))"></div>
+ <div class="big" id="a" style="top:1240px;font-size:70px;text-shadow:0 4px 24px #000">Fai ancora le schede</div>
+ <div class="big" id="b" style="top:1330px;font-size:150px;text-shadow:0 4px 24px #000">su <span class="strike" id="st">Excel</span>?</div>
+ <div class="big" id="c" style="top:1560px;font-size:110px;color:#60a5fa;text-shadow:0 4px 24px #000">Fermati ✋</div>`,
+ f(t,T){a.style.opacity=R(T,.1,.25);a.style.transform=`scale(${1.2-.2*R(T,.1,.3)})`;b.style.opacity=R(T,.9,1.05);b.style.transform=`scale(${1.4-.4*R(T,.9,1.15)})`;
+  st.style.setProperty('--k',R(T,2.5,2.8));c.style.opacity=R(T,3.75,3.9);c.style.transform=`scale(${1.5-.5*R(T,3.75,4.0)})`;}},
+ctaT:{html:`<div class="shade" style="background:linear-gradient(rgba(0,0,0,0) 50%,rgba(0,0,0,.7) 80%,rgba(0,0,0,.85))"></div>
+ <div class="big" id="a" style="top:1260px;font-size:104px;line-height:1;text-shadow:0 4px 24px #000">Prova gratis<br><span style="color:#60a5fa">15 giorni</span></div>
+ <div class="big" id="c" style="top:1500px;font-size:42px;color:#e2e8f0">Senza carta di credito</div>
+ <div class="big" id="d" style="top:1600px"><span class="btn" id="bt" style="font-size:54px;padding:28px 60px">🔗 Link in bio 👇</span></div>`,
+ f(t,T){a.style.opacity=R(T,.1,.35);a.style.transform=`scale(${1.2-.2*R(T,.1,.4)})`;c.style.opacity=R(T,.6,.8);d.style.opacity=R(T,2.4,2.6);bt.style.setProperty('--p',(T*1.2)%1);}},
 cta:{html:`<div class="shade" style="background:rgba(3,6,14,.8)"></div>
  <div class="big" id="a" style="top:430px;font-size:76px">Tutto il tuo lavoro,<br><span style="color:#60a5fa">in un'unica app.</span></div>
  <div class="big" id="b" style="top:760px;font-size:120px;line-height:1">Prova gratis<br>15 giorni</div>
