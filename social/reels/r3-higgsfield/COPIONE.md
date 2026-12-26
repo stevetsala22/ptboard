@@ -43,3 +43,9 @@ Il tuo metodo, in un'unica app:
 Prova gratis 15 giorni, senza carta di credito 👉 personaltrainerboard.com
 
 #personaltrainer #coachitaliani #schedadiallenamento #valutazionefunzionale #softwarepersonaltrainer
+
+---
+## ✅ Versione finale scelta (26/12/2026)
+`REEL-FINALE-trainer.mp4` — trainer che parla in camera (Seedance 2.6, 1080p), schermate dell'app al centro,
+voce clonata + lip-sync (Sync Lipsync 3), pronuncia verificata con Whisper, musica ElevenLabs.
+Non ancora pubblicato.
