@@ -38,8 +38,8 @@ const E=x=>x<0?0:x>1?1:x*x*(3-2*x), R=(t,a,b)=>E((t-a)/(b-a));
 const PH=(imgs)=>`<div class="stage"><div class="phone" id="ph"><div class="inner"><div class="scr"><div class="bar"></div>${imgs.map((s,i)=>`<img id="i${i}" src="${s}">`).join('')}<div class="isl"></div><div class="hl" id="hl"></div><div class="tap" id="tap"></div><div class="ref"></div></div></div></div></div>`;
 const SUB=(id,top,who,txt)=>`<div class="sub" id="${id}" style="top:${top}px"><i>${who}</i>${txt}</div>`;
 const S={
-d1:{html:`<div class="shade" style="background:linear-gradient(rgba(0,0,0,0) 55%,rgba(0,0,0,.6) 85%)"></div>${SUB('a',1450,'Giulia','«E quando mi alleno da sola?»')}${SUB('b',1450,'Marco','«Ti mando tutto sul telefono.»')}`,
- f(t,T){a.style.opacity=R(T,.1,.25)*(1-R(T,2.0,2.15));b.style.opacity=R(T,2.15,2.3);}},
+d1:{html:`<div class="shade" style="background:linear-gradient(rgba(0,0,0,0) 55%,rgba(0,0,0,.6) 85%)"></div>${SUB('a',1450,'Giulia','«E quando mi alleno da sola, come faccio?»')}${SUB('b',1450,'Marco','«Tranquilla, ti mando tutto sul telefono.»')}`,
+ f(t,T){a.style.opacity=R(T,.05,.2)*(1-R(T,2.5,2.65));b.style.opacity=R(T,2.65,2.8);}},
 link:{html:`<div class="shade"></div><div class="pill">1 · LA SCHEDA</div><div class="h">Con un <b>link</b>,<br>sul suo telefono</div>
  <div class="chat" id="cc"><div class="ch-h"><div class="av">G</div>Giulia</div>
  <div class="bub" id="bb">Ecco la tua scheda 💪<br><u>personaltrainerboard.com/s/giulia</u><span class="tk" id="tk">10:32 ✓</span></div></div>`,
@@ -57,7 +57,7 @@ salva:{html:`<div class="shade"></div><div class="pill">4 · SALVA</div><div cla
 ptlog:{html:`<div class="shade"></div><div class="pill">5 · IL PT</div><div class="h">E tu vedi<br><b>i suoi progressi</b></div>
  <div class="card" id="cd" style="left:90px;top:640px;width:900px;border-radius:30px"><img src="ptlog.png"></div>`,
  f(t,T){cd.style.opacity=R(T,0,.25);cd.style.transform=`translateY(${120-120*R(T,0,.4)}px) scale(${1+.05*t})`;}},
-d4:{html:`<div class="shade" style="background:linear-gradient(rgba(0,0,0,0) 55%,rgba(0,0,0,.6) 85%)"></div>${SUB('a',1450,'Marco','«Brava Giulia. Si sale.»')}`,
+d4:{html:`<div class="shade" style="background:linear-gradient(rgba(0,0,0,0) 55%,rgba(0,0,0,.6) 85%)"></div>${SUB('a',1450,'Marco','«Eh, brava Giulia… si sale.»')}`,
  f(t,T){a.style.opacity=R(T,.25,.4);}},
 fine:{html:`<div class="shade" style="background:rgba(3,6,14,.82)"></div>
  <div class="big" id="a" style="top:420px;font-size:92px;line-height:1.1">Tu programmi.<br><span style="color:#60a5fa">Il cliente si allena.</span></div>
