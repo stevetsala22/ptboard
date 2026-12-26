@@ -1,0 +1,64 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:transparent;font-family:'Inter Display','Inter',sans-serif;color:#fff}
+.shade{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.82) 0%,rgba(0,0,0,.35) 28%,rgba(0,0,0,.25) 60%,rgba(0,0,0,.8) 100%)}
+.pill{position:absolute;top:150px;left:50%;transform:translateX(-50%);padding:10px 26px;border-radius:40px;background:#2563eb;font-weight:700;font-size:34px;letter-spacing:1px}
+.h{position:absolute;left:60px;right:60px;top:225px;text-align:center;font-weight:800;font-size:84px;line-height:1.05;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+.h b{color:#60a5fa}
+.stage{position:absolute;left:0;right:0;top:520px;height:1380px;perspective:2200px;display:flex;justify-content:center}
+.phone{position:relative;width:600px;height:1236px;border-radius:96px;background:linear-gradient(135deg,#9aa0a8 0%,#3c4048 18%,#1a1c20 50%,#4a4e56 82%,#b7bcc4 100%);padding:10px;box-shadow:0 80px 140px rgba(0,0,0,.75)}
+.inner{width:100%;height:100%;border-radius:87px;background:#000;padding:14px}
+.scr{position:relative;width:100%;height:100%;border-radius:74px;overflow:hidden;background:#fff}
+.scr img{position:absolute;left:0;top:58px;width:100%}
+.bar{position:absolute;top:0;left:0;right:0;height:62px;background:#fff;z-index:2}
+.isl{position:absolute;top:20px;left:50%;transform:translateX(-50%);width:170px;height:50px;border-radius:30px;background:#000;z-index:3}
+.ref{position:absolute;inset:0;border-radius:74px;background:linear-gradient(115deg,rgba(255,255,255,.18),rgba(255,255,255,0) 32%);z-index:4}
+.tap{position:absolute;width:110px;height:110px;border-radius:50%;border:6px solid rgba(37,99,235,.9);background:rgba(96,165,250,.25);z-index:5;opacity:0}
+.card{position:absolute;border-radius:28px;overflow:hidden;box-shadow:0 60px 120px rgba(0,0,0,.7);background:#fff}
+.card img{display:block;width:100%}
+.big{position:absolute;left:40px;right:40px;text-align:center;font-weight:800}
+.strike{position:relative;display:inline-block}
+.strike:after{content:'';position:absolute;left:-4%;top:52%;height:16px;width:calc(var(--k)*108%);background:#ef4444;border-radius:8px;transform:rotate(-4deg)}
+.btn{display:inline-block;padding:34px 70px;border-radius:70px;background:#2563eb;font-weight:800;font-size:62px;box-shadow:0 0 0 calc(var(--p)*30px) rgba(37,99,235,calc(.45 - var(--p)*.45)),0 30px 60px rgba(0,0,0,.5)}
+.chips{position:absolute;left:60px;right:60px;display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.chip{padding:14px 26px;border-radius:40px;font-size:36px;font-weight:700;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25)}
+</style></head><body><div id="root"></div>
+<script>
+const E=x=>x<0?0:x>1?1:x*x*(3-2*x), R=(t,a,b)=>E((t-a)/(b-a));
+const PH=(imgs)=>`<div class="stage"><div class="phone" id="ph"><div class="inner"><div class="scr"><div class="bar"></div>${imgs.map((s,i)=>`<img id="i${i}" src="${s}">`).join('')}<div class="isl"></div><div class="tap" id="tap"></div><div class="ref"></div></div></div></div></div>`;
+const S={
+hook:{html:`<div class="shade" style="background:rgba(0,0,0,.55)"></div>
+ <div class="big" id="a" style="top:560px;font-size:84px">Fai ancora le schede</div>
+ <div class="big" id="b" style="top:690px;font-size:170px">su <span class="strike" id="st">Excel</span>?</div>
+ <div class="big" id="c" style="top:990px;font-size:80px;color:#60a5fa">Guarda cosa fa PT Board 👇</div>`,
+ f(t,T){a.style.opacity=R(T,0,.15);a.style.transform=`scale(${1.3-.3*R(T,0,.25)})`;
+  b.style.opacity=R(T,.2,.35);b.style.transform=`scale(${1.5-.5*R(T,.2,.45)})`;
+  st.style.setProperty('--k',R(T,.85,1.15));
+  c.style.opacity=R(T,1.3,1.5);c.style.transform=`translateY(${40-40*R(T,1.3,1.6)}px)`;}},
+valuta:{html:`<div class="shade"></div><div class="pill">1 · VALUTA</div><div class="h">Test guidati e <b>punteggio automatico</b></div>${PH(['s1.png','s2.png'])}`,
+ f(t,T){ph.style.transform=`rotateY(${-14+22*t}deg) translateY(${150-150*R(T,0,.4)}px)`;i1.style.opacity=R(t,.45,.55);
+  tap.style.left='420px';tap.style.top='1050px';tap.style.opacity=(t>.33&&t<.45)?1:0;tap.style.transform=`scale(${.6+R(t,.33,.45)*.6})`;}},
+scheda:{html:`<div class="shade"></div><div class="pill">2 · PROGRAMMA</div><div class="h">La scheda si crea <b>in pochi tocchi</b></div>${PH(['s3.png'])}`,
+ f(t,T){ph.style.transform=`rotateY(${12-22*t}deg) translateY(${150-150*R(T,0,.4)}px) scale(${1+.08*R(t,.4,1)})`;
+  tap.style.left='420px';tap.style.top='1095px';tap.style.opacity=(t>.5&&t<.75)?1:0;tap.style.transform=`scale(${.6+R(t,.5,.7)*.6})`;}},
+editor:{html:`<div class="shade"></div><div class="pill">3 · PERSONALIZZA</div><div class="h">Superset, piramidi, <b>EMOM, AMRAP</b></div>
+ <div class="card" id="cd" style="left:-260px;top:640px;width:1600px"><img src="editor.png"></div>
+ <div class="chips" id="ch" style="top:1720px"><span class="chip">🔥 Drop set</span><span class="chip">🔁 Circuiti</span><span class="chip">⏱ Recuperi</span></div>`,
+ f(t,T){cd.style.transform=`perspective(2000px) rotateX(8deg) translateX(${120-260*t}px) translateY(${120-120*R(T,0,.4)}px)`;cd.style.opacity=R(T,0,.25);ch.style.opacity=R(T,.6,.9);}},
+link:{html:`<div class="shade"></div><div class="pill">4 · CONSEGNA</div><div class="h">Il cliente la apre da un link, <b>con i timer</b></div>${PH(['cliente-top.jpg','share-it-emom.png'])}`,
+ f(t,T){ph.style.transform=`rotateY(${-12+20*t}deg) translateY(${150-150*R(T,0,.4)}px)`;i1.style.opacity=R(t,.5,.6);}},
+pdf:{html:`<div class="shade"></div><div class="pill">5 · PDF</div><div class="h">PDF pronto, <b>con il tuo logo</b></div>
+ <div class="card" id="cd" style="left:150px;top:600px;width:780px;border-radius:14px"><img src="pdf-it.jpg"></div>`,
+ f(t,T){cd.style.transform=`perspective(2000px) rotateY(${-10+14*t}deg) rotateZ(${-2+2*t}deg) translateY(${160-160*R(T,0,.4)}px) scale(${.96+.06*t})`;cd.style.opacity=R(T,0,.25);}},
+cta:{html:`<div class="shade" style="background:rgba(3,6,14,.8)"></div>
+ <div class="big" id="a" style="top:430px;font-size:76px">Tutto il tuo lavoro,<br><span style="color:#60a5fa">in un'unica app.</span></div>
+ <div class="big" id="b" style="top:760px;font-size:120px;line-height:1">Prova gratis<br>15 giorni</div>
+ <div class="big" id="c" style="top:1060px;font-size:44px;color:#cbd5e1">Senza carta di credito</div>
+ <div class="big" id="d" style="top:1230px"><span class="btn" id="bt">Inizia ora →</span></div>
+ <div class="big" id="e" style="top:1480px;font-size:46px;color:#93c5fd">personaltrainerboard.com<br><span style="color:#fff;font-size:40px">🔗 Link in bio</span></div>`,
+ f(t,T){a.style.opacity=R(T,0,.25);b.style.opacity=R(T,.35,.6);b.style.transform=`scale(${1.25-.25*R(T,.35,.65)})`;c.style.opacity=R(T,.8,1);
+  d.style.opacity=R(T,1.1,1.3);bt.style.setProperty('--p',(T*1.2)%1);e.style.opacity=R(T,1.4,1.7);}}
+};
+const q=new URLSearchParams(location.search), sc=S[q.get('s')]; root.innerHTML=sc.html;
+window.setT=(t,T)=>sc.f(t,T);
+</script></body></html>
