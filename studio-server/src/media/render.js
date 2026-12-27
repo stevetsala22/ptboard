@@ -74,7 +74,7 @@ async function renderMontage(o) {
   const cx = Math.max(0, Math.min(1, style.cadrageX == null ? 0.5 : Number(style.cadrageX)));
   const vparts = segments.map((s, i) => `[0:v]trim=start=${n(s.start)}:end=${n(s.end)},setpts=PTS-STARTPTS[v${i}]`);
   let g = vparts.join(';') + ';' + segments.map((_, i) => `[v${i}]`).join('') + `concat=n=${N}:v=1:a=0,` +
-    (look === 'cartes'
+    (look === 'cartes' || look === 'objets'
       // Style Cartes : toi plus bas (image 3:4 en bas), le haut prolongé par le haut du mur flouté, raccord en fondu.
       ? `crop=w='min(iw,ih*3/4)':h='min(ih,iw*4/3)':x='(iw-ow)*${cx}':y='(ih-oh)/2',fps=30,setsar=1,split[cta][ctb];` +
         `[cta]crop=iw:ih*0.185:0:0,scale=1080:640,boxblur=30:3,pad=1080:1920:0:0[ctbg];[ctb]scale=1080:1440:flags=lanczos,format=rgba[ctfg0];` +
@@ -90,11 +90,13 @@ async function renderMontage(o) {
   if (look === 'tiktok') g += zoom((i, a) => `if(lt(in-${a},4),1.08-0.02*(in-${a}),1.0)`);
   if (outroDur > 0) g += `,tpad=stop_mode=clone:stop_duration=${n(outroDur)}`;
   if (introDur > 0) g += `,drawbox=x=0:y=0:w=iw:h=ih:color=black@0.45:t=fill:enable='lt(t,${n(introDur)})'`;
-  if (outroDur > 0) g += `,boxblur=18:2:enable='gte(t,${n(speech)})',drawbox=x=0:y=0:w=iw:h=ih:color=black@0.6:t=fill:enable='gte(t,${n(speech)})'`;
+  if (outroDur > 0) g += look === 'objets'
+    ? `,drawbox=x=0:y=0:w=iw:h=ih:color=0xECE7DE:t=fill:enable='gte(t,${n(speech)})'`
+    : `,boxblur=18:2:enable='gte(t,${n(speech)})',drawbox=x=0:y=0:w=iw:h=ih:color=black@0.6:t=fill:enable='gte(t,${n(speech)})'`;
   g += '[base]';
   let last = '[base]';
   const inputs = ['-i', src, '-i', f('final.wav')];
-  if (look === 'cartes') {
+  if (look === 'cartes' || look === 'objets') {
     // Masque de fondu (une image) pour raccorder ton image au haut flouté.
     await ffmpeg(['-f', 'lavfi', '-i', 'color=c=white:s=1080x1440', '-vf', "format=gray,geq=lum='255*min(1,pow(Y/160,1.5))'", '-frames:v', '1', f('masque.png')]);
     inputs.push('-loop', '1', '-i', f('masque.png'));
@@ -125,6 +127,9 @@ async function renderMontage(o) {
     } else if (look === 'impact') {
       g += `;${clip}format=yuva420p,fade=out:st=${n(w.end - w.start - 0.25)}:d=0.25:alpha=1${pts}`;
       g += `;${last}[il${i}]overlay=x='if(lt(t-${a},0.22),1080*(1-(t-${a})/0.22),0)':y=0:eof_action=pass:enable='${on}'[ov${i}]`;
+    } else if (look === 'objets') {
+      // Scène plein écran, coupe franche (fondu très court).
+      g += `;${clip}format=yuva420p,fade=in:st=0:d=0.08:alpha=1,fade=out:st=${n(w.end - w.start - 0.08)}:d=0.08:alpha=1${pts};${last}[il${i}]overlay=0:0:eof_action=pass:enable='${on}'[ov${i}]`;
     } else {
       g += `;${clip}${fade}${pts};${last}[il${i}]overlay=0:0:eof_action=pass:enable='${on}'[ov${i}]`;
     }

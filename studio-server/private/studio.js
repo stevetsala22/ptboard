@@ -536,7 +536,7 @@
       } catch (e) { toast(errMsg(e), 5000); } finally { btn.disabled = false; }
     }
     var launch = h('button', { class: 'primary', type: 'button', text: '🎬 Lancer le montage', onclick: function () { lancer([style.modele], launch); } });
-    var launch5 = h('button', { type: 'button', text: '🎞 Créer les 6 styles', onclick: function () { lancer(['impact', 'propre', 'science', 'cinema', 'tiktok', 'cartes'], launch5); } });
+    var launch5 = h('button', { type: 'button', text: '🎞 Créer les 7 styles', onclick: function () { lancer(['impact', 'propre', 'science', 'cinema', 'tiktok', 'cartes', 'objets'], launch5); } });
 
     var colorInp = h('input', { type: 'color', value: style.couleur, oninput: function (e) { style.couleur = e.target.value; } });
     view.replaceChildren(h('div', { class: 'editor' },
@@ -566,7 +566,7 @@
           h('p', { class: 'hint', text: 'Selon le style, ces textes deviennent les titres des conseils (carton « 01 » en Cinéma, compteur « 1/5 » en TikTok).' }),
           h('b', { text: 'Schémas animés' }), schemaBox),
         h('section', { class: 'panel stack' }, h('h2', { text: 'Style de montage' }), field('Style', lookSel), lookDesc,
-          h('p', { class: 'hint', text: '« Créer les 6 styles » prépare 6 versions de la même vidéo (Impact, Propre, Science, Cinéma, TikTok, Cartes) : regardez-les et gardez la meilleure.' })),
+          h('p', { class: 'hint', text: '« Créer les 7 styles » prépare 7 versions de la même vidéo (Impact, Propre, Science, Cinéma, TikTok, Cartes, Objets) : regardez-les et gardez la meilleure.' })),
         h('section', { class: 'panel stack' }, h('h2', { text: '4. Musique de fond' }),
           field('Musique', musSel, musiques.length ? 'Le volume baisse automatiquement quand vous parlez.' : 'Ajoutez des musiques libres de droits dans Réglages.'), musAudio,
           slider('Volume de la musique', 0.05, 1, 0.05, musVol, function (v) { return Math.round(v * 100) + ' %'; }, function (v) { musVol = v; })),

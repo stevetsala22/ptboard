@@ -58,6 +58,7 @@ const LOOKS = {
   cinema: { nom: 'Cinéma', desc: 'Couleurs étalonnées, bandes noires, zoom lent, carton « 01 » avant chaque conseil.' },
   tiktok: { nom: 'TikTok dynamique', desc: 'Barre de progression, compteur « 1/5 », karaoké mot à mot, schéma qui tombe d\'en haut.' },
   cartes: { nom: 'Cartes', desc: 'Toi plus bas, carte sombre en haut (étiquette violette, titre avec mot clé en jaune, points qui apparaissent), sous-titres mot à mot, barre violette.' },
+  objets: { nom: 'Objets', desc: 'Scènes photo sur fond crème avec gros chiffres orange (fournies avec le script), toi plus bas, texte foncé en deux lignes en haut, mot dit en orange, fin crème.' },
 };
 function lookOf(style) { return LOOKS[style && style.modele] ? style.modele : 'classique'; }
 const RECT = (w, h) => `m 0 0 l ${w} 0 ${w} ${h} 0 ${h}`;
@@ -153,6 +154,30 @@ function lookEvents(look, { groups, style, overlays, duration, illus, cutsAt, up
         }
       }
     });
+  } else if (look === 'objets') {
+    // Texte en haut sur deux lignes : petite ligne grise + grande ligne foncée. Phrases de 6 mots max.
+    // Mots déjà dits foncés, mot dit en orange, mots à venir transparents.
+    const all = groups.flatMap(g => g.words.filter(w => w.w).map(w => ({ ...w, gEnd: g.end })));
+    const chunks = []; let c = [];
+    all.forEach((w, i) => {
+      c.push(w);
+      const nx = all[i + 1];
+      if (/[.,!?…:;]$/.test(w.w) || c.length >= 6 || !nx || nx.start - w.end > 0.8) { chunks.push(c); c = []; }
+    });
+    chunks.forEach((c, k) => {
+      const n1 = c.length < 3 ? 0 : Math.floor((c.length * 2 + 4) / 5);
+      const nextStart = k + 1 < chunks.length ? chunks[k + 1][0].start : speechEnd;
+      c.forEach((w, j) => {
+        const end = j + 1 < c.length ? c[j + 1].start : Math.min(w.end + 0.35, nextStart);
+        const word = (x, i, past) => {
+          const t = esc(x.w.replace(/[,.]$/, ''));
+          if (i === j) return `{\\c&H0074E8&\\alpha&H00&}${t}`;
+          return `{\\c${past}\\alpha&H${i < j ? '00' : 'A0'}&}${t}`;
+        };
+        if (n1) ev(1, w.start, end, 'OL1', c.slice(0, n1).map((x, i) => word(x, i, '&H555555&')).join(' '));
+        ev(1, w.start, end, 'OL2', c.slice(n1).map((x, i) => word(x, i + n1, '&H222222&')).join(' '));
+      });
+    });
   }
   return L;
 }
@@ -187,9 +212,17 @@ function buildAss({ groups = [], style = {}, intro, outro, overlays = [], durati
   }
   if (outro && outro.duree > 0 && duration) {
     const s = duration - outro.duree;
+    const dk = look === 'objets' ? '\\c&H222222&\\4a&HFF&\\bord0' : '';
+    const dk2 = look === 'objets' ? '\\c&H555555&\\4a&HFF&\\bord0' : '';
+    if (look === 'objets') {
+      if (outro.texte) lines.push(`Dialogue: 2,${ts(s + 0.1)},${ts(duration)},Big,,0,0,0,,{\\fad(200,0)\\pos(540,1180)${dk}}${esc(outro.texte)}`);
+      if (outro.sousTexte) lines.push(`Dialogue: 2,${ts(s + 0.3)},${ts(duration)},Sub,,0,0,0,,{\\fad(200,0)\\pos(540,1380)${dk2}}${esc(outro.sousTexte)}`);
+      if (outro.mention) lines.push(`Dialogue: 2,${ts(s + 0.6)},${ts(duration)},Chip,,0,0,0,,{\\fad(200,0)\\pos(540,1600)} ${esc(outro.mention)} `);
+    } else {
     if (outro.texte) lines.push(`Dialogue: 2,${ts(s + 0.1)},${ts(duration)},Big,,0,0,0,,{\\fad(200,0)\\pos(540,1180)}${esc(outro.texte)}`);
     if (outro.sousTexte) lines.push(`Dialogue: 2,${ts(s + 0.3)},${ts(duration)},Sub,,0,0,0,,{\\fad(200,0)\\pos(540,1380)}${esc(outro.sousTexte)}`);
     if (outro.mention) lines.push(`Dialogue: 2,${ts(s + 0.6)},${ts(duration)},Chip,,0,0,0,,{\\fad(200,0)\\pos(540,1600)} ${esc(outro.mention)} `);
+    }
   }
   return `[Script Info]
 ScriptType: v4.00+
@@ -217,6 +250,8 @@ Style: CSub,Inter Display,72,&H00FFFFFF,&H00FFFFFF,&H40000000,&H80000000,-1,0,0,
 Style: CTitle,Inter Display Black,50,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,4,0,0,0,1
 Style: CPill,Inter Display,28,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1
 Style: CBul,Inter Display,33,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,0,0,4,0,0,0,1
+Style: OL1,Inter Display,52,&H00555555,&H00555555,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,8,60,60,210,1
+Style: OL2,Inter Display Black,80,&H00222222,&H00222222,&H00000000,&H00000000,0,0,0,0,100,100,-1,0,1,0,0,8,60,60,275,1
 Style: Tag,Inter Display Black,50,&H00000000,&H00FFFFFF,${hl},${hl},0,0,0,0,100,100,0,0,3,14,0,7,0,0,0,1
 
 [Events]

@@ -50,3 +50,11 @@ test('style cartes : carte avec étiquette, titre, points un à un, barre violet
   assert.ok(l.some(x => x.includes('\\c&HF65C8B&\\fscx0')), 'barre de progression');
   assert.strictEqual(subs.LOOKS.cartes.nom, 'Cartes');
 });
+
+test('style objets : deux lignes en haut, mot dit en orange, fin foncée sur crème', () => {
+  const l = subs.buildAss({ ...base, style: { modele: 'objets' }, outro: { duree: 2, texte: 'PT Board' }, duration: 12 }).split('\n').filter(x => x.startsWith('Dialogue'));
+  assert.ok(l.some(x => x.includes(',OL2,') && x.includes('{\\c&H0074E8&\\alpha&H00&}')), 'mot dit en orange');
+  assert.ok(l.some(x => x.includes(',OL2,') && x.includes('\\alpha&HA0&')), 'mots à venir transparents');
+  assert.ok(l.some(x => x.includes(',Big,') && x.includes('\\c&H222222&')), 'fin en foncé');
+  assert.strictEqual(subs.LOOKS.objets.nom, 'Objets');
+});
