@@ -98,3 +98,9 @@ Google Ads Editor : `social/ads-google/campagna-google-ads-editor.csv` (en pause
 - **En attente** : voix off des reels avec Google Text-to-Speech (il faut une clé pour
   `texttospeech.googleapis.com`).
 - La clé Meta « PT Board Ads » dure 60 jours (jusqu'à mi-février 2027 environ) : me prévenir 1 semaine avant.
+
+## Studio vidéo : ajouter un script (boîte à scripts)
+Quand Steve demande un script pour le Studio vidéo (🎬, sur son PC) : ajouter un objet à `studio-inbox/scripts.json`
+de la branche **`studio-scripts`** (tableau `[{id, brief, script:{accroche, phrases, cta, titre, description, hashtags, textesEcran, illustrations}}]`,
+`id` en minuscules-tirets, jamais réutilisé), commit + push sur `studio-scripts`. Le studio l'importe en brouillon
+(au démarrage, toutes les 15 min, à l'ouverture de l'onglet Scripts). Code : `studio-server/src/inbox.js` (branche feature/studio-video).
