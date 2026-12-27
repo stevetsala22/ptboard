@@ -19,7 +19,8 @@ if key in res: print('GIA FATTO',res[key]); sys.exit(0)
 if where=='fb':
     ts=int(datetime.datetime.fromisoformat(o['date']+"T18:30").replace(tzinfo=ZoneInfo("Europe/Rome")).timestamp())
     cap=o['caption'].replace("👉 link in bio","👉 https://personaltrainerboard.com")
-    r=call(PAGE+"/videos",{"file_url":o['video'],"description":cap,"published":"false","scheduled_publish_time":str(ts)},tok)
+    if ts>time.time()+900: r=call(PAGE+"/videos",{"file_url":o['video'],"description":cap,"published":"false","scheduled_publish_time":str(ts)},tok)
+    else: r=call(PAGE+"/videos",{"file_url":o['video'],"description":cap,"published":"true"},tok)  # data passata: subito
 else:
     c=call(IG+"/media",{"media_type":"REELS","video_url":o['video'],"caption":o['caption'],"share_to_feed":"true"},tok)
     if 'id' not in c: print('ERR',c); sys.exit(1)
