@@ -1,0 +1,46 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:var(--h);font-family:'DM Sans',sans-serif;color:#0f172a;overflow:hidden;
+ background:#fff radial-gradient(#d7dde8 1.6px,transparent 1.6px);background-size:30px 30px;position:relative}
+.wrap{position:absolute;inset:0;padding:var(--pt) 72px 0}
+.brand{display:flex;align-items:center;gap:14px;font-size:40px;font-weight:800;color:#2563eb;letter-spacing:-.5px}
+.brand img{width:56px;height:56px;border-radius:14px}
+h1{font-size:96px;line-height:1.0;font-weight:900;letter-spacing:-4px;margin-top:var(--gh)}
+h1 span{color:#2563eb}
+.sub{font-size:38px;line-height:1.35;color:#334155;margin-top:30px;font-weight:500}
+.stage{position:relative;margin:var(--gs) auto 0;width:860px;height:var(--sh)}
+.card{position:absolute;left:30px;right:30px;top:40px;bottom:0;background:#fff;border-radius:26px;
+ box-shadow:0 24px 70px rgba(15,23,42,.14);border:1px solid #e2e8f0;overflow:hidden}
+.bar{height:58px;border-bottom:1px solid #eef2f7;display:flex;align-items:center;padding:0 24px;gap:12px;font-size:21px;color:#475569;font-weight:700}
+.bar i{width:22px;height:22px;border-radius:6px;background:#2563eb;display:inline-block}
+.card img{width:150%;display:block;margin-left:-2%}
+.pill{position:absolute;display:flex;align-items:center;gap:14px;background:#fff;border-radius:999px;
+ padding:14px 30px 14px 14px;font-size:34px;font-weight:800;box-shadow:0 14px 40px rgba(15,23,42,.16);white-space:nowrap}
+.pill b{width:56px;height:56px;border-radius:50%;background:#e8f0fe;display:flex;align-items:center;justify-content:center;font-size:28px}
+.bottom{position:absolute;left:72px;right:72px;bottom:var(--pb);display:flex;align-items:center;justify-content:space-between}
+.cta{background:#2563eb;color:#fff;font-size:40px;font-weight:800;padding:30px 52px;border-radius:24px;box-shadow:0 14px 34px rgba(37,99,235,.35)}
+.proof{display:flex;align-items:center;gap:16px;font-size:30px;color:#334155;line-height:1.25;font-weight:500}
+.proof b{font-weight:800;color:#0f172a}
+.proof svg{width:52px;height:52px;flex:none}
+</style></head><body><div class="wrap">
+<div class="brand"><img src="../../brand/ptboard-icon-1024.png">PT Board</div>
+<h1>Più di un'app di schede<br><span>per il personal trainer.</span></h1>
+<div class="sub">Valutazione, scheda, link per il cliente<br>e PDF con il tuo logo.</div>
+<div class="stage">
+ <div class="card"><div class="bar"><i></i>Scheda di Giulia · Upper / Ipertrofia</div><img src="img/editor.png"></div>
+ <div class="pill" style="right:60px;top:0"><b>📋</b>Valutazione</div>
+ <div class="pill" style="right:-40px;top:var(--p2)"><b>🏋️</b>Schede</div>
+ <div class="pill" style="left:-50px;top:var(--p3)"><b>📱</b>Link cliente</div>
+ <div class="pill" style="right:-30px;top:var(--p4)"><b>📄</b>PDF col tuo logo</div>
+</div>
+</div>
+<div class="bottom"><div class="cta">Registrati gratis</div>
+<div class="proof"><svg viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M4 4l16 16" stroke="#ef4444"/></svg><div>Nessuna carta<br><b>di credito richiesta</b></div></div></div>
+<script>
+const f=new URLSearchParams(location.search).get('fmt')||'45';
+const V=f==='916'?{h:'1920px',pt:'150px',gh:'56px',gs:'60px',sh:'720px',p2:'200px',p3:'380px',p4:'560px',pb:'330px'}
+                 :{h:'1350px',pt:'64px',gh:'40px',gs:'34px',sh:'560px',p2:'150px',p3:'300px',p4:'450px',pb:'70px'};
+for(const k in V) document.documentElement.style.setProperty('--'+k,V[k]);
+</script></body></html>
