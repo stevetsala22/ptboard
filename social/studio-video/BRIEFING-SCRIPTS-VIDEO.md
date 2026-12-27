@@ -112,13 +112,16 @@ Avant de déposer un script : **le montrer à Steve dans le chat et attendre son
   → page Montage : coupes des silences, sous-titres, textes à l'écran, **schémas animés**, musique, **style**
   → « Lancer le montage » ou **« 🎞 Créer les 5 styles »** → onglet Montages : voir, télécharger MP4 + .srt,
   copier titre/description.
-- **7 styles de montage** : Classique, Impact (gros mots, zooms, flash), Propre (pastille blanche, carte sur fond flou),
+- **8 styles de montage** : Classique, Impact (gros mots, zooms, flash), Propre (pastille blanche, carte sur fond flou),
   Science (écran partagé schéma en haut / Steve en bas), Cinéma (étalonnage, bandes noires, carton « 01 »),
   TikTok dynamique (barre de progression, compteur « 1/5 », karaoké), **Cartes** (ajouté le 25/12 d'après un TikTok
   modèle choisi par Steve : Steve plus bas, carte sombre en haut avec étiquette violette « Conseil n », titre avec
   dernier mot en jaune, points qui apparaissent un à un, sous-titres mot à mot avec le mot dit en violet, barre violette).
   Pour le style Cartes, chaque `textesEcran` peut avoir `"points": ["...", "..."]` (3 max, 60 caractères) : ce sont les
   lignes qui apparaissent dans la carte. Titre court (≤ 22 caractères).
+  **Objets** (ajouté le 27/12, validé par Steve) : scènes photo réalistes plein écran sur fond crème avec gros chiffre
+  orange, texte foncé en deux lignes en haut, fin crème. Les scènes sont des `schemas` à fabriquer avec chaque script
+  (voir `schemas-outils/objets/LISEZMOI.md`) ; sans scènes, le style montre seulement Steve et le texte.
 - Les **textes à l'écran** (`textesEcran`) servent de titres des conseils (carton « 01 » en Cinéma, « 1/5 » en TikTok).
 - Steve ajoute la **musique lui-même dans TikTok** (pas dans le Studio).
 - Conseil donné à Steve : **filmer à la verticale** (sinon le Studio zoome dans une image horizontale → moins net).
