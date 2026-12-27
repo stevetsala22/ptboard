@@ -20,7 +20,7 @@ def build(name,segs,caps,vo,tempo,ambient):
     dt=[]
     for i,(t0,t1,txt) in enumerate(caps):
         tf=f'{name}_c{i}.txt'; open(tf,'w').write(txt)
-        dt.append(f"drawtext=fontfile={FONT}:textfile={tf}:fontsize=62:fontcolor=0x0f172a:line_spacing=14:box=1:boxcolor=white@0.94:boxborderw=26:x=(w-text_w)/2:y=1490:text_align=center:enable='between(t,{t0},{t1})'")
+        dt.append(f"drawtext=fontfile={FONT}:textfile={tf}:fontsize=62:fontcolor=white:line_spacing=14:box=1:boxcolor=0x0f172a@0.88:boxborderw=26:x=(w-text_w)/2:y=1490:text_align=center:enable='between(t,{t0},{t1})'")
     total=sum(s[3] for s in segs)
     # audio: ambient from clips at their timeline positions, + voice
     ins=['-i',f'{name}_v.mp4','-i',vo]; fl=[]; mix=[]
