@@ -1,0 +1,71 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:transparent;font-family:'Inter Display','Inter',sans-serif;color:#fff}
+.shade{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.82) 0%,rgba(0,0,0,.35) 28%,rgba(0,0,0,.25) 60%,rgba(0,0,0,.8) 100%)}
+.pill{position:absolute;top:150px;left:50%;transform:translateX(-50%);padding:10px 26px;border-radius:40px;background:#2563eb;font-weight:700;font-size:34px;letter-spacing:1px}
+.h{position:absolute;left:60px;right:60px;top:225px;text-align:center;font-weight:800;font-size:84px;line-height:1.05;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+.h b{color:#60a5fa}
+.stage{position:absolute;left:0;right:0;top:520px;height:1380px;perspective:2200px;display:flex;justify-content:center}
+.phone{position:relative;width:600px;height:1236px;border-radius:96px;background:linear-gradient(135deg,#9aa0a8 0%,#3c4048 18%,#1a1c20 50%,#4a4e56 82%,#b7bcc4 100%);padding:10px;box-shadow:0 80px 140px rgba(0,0,0,.75)}
+.inner{width:100%;height:100%;border-radius:87px;background:#000;padding:14px}
+.scr{position:relative;width:100%;height:100%;border-radius:74px;overflow:hidden;background:#fff}
+.scr img{position:absolute;left:0;top:58px;width:100%}
+.bar{position:absolute;top:0;left:0;right:0;height:62px;background:#fff;z-index:2}
+.isl{position:absolute;top:20px;left:50%;transform:translateX(-50%);width:170px;height:50px;border-radius:30px;background:#000;z-index:3}
+.ref{position:absolute;inset:0;border-radius:74px;background:linear-gradient(115deg,rgba(255,255,255,.18),rgba(255,255,255,0) 32%);z-index:4}
+.tap{position:absolute;width:110px;height:110px;border-radius:50%;border:6px solid rgba(37,99,235,.9);background:rgba(96,165,250,.25);z-index:5;opacity:0}
+.card{position:absolute;border-radius:28px;overflow:hidden;box-shadow:0 60px 120px rgba(0,0,0,.7);background:#fff}
+.card img{display:block;width:100%}
+.big{position:absolute;left:40px;right:40px;text-align:center;font-weight:800}
+.strike{position:relative;display:inline-block}
+.strike:after{content:'';position:absolute;left:-4%;top:52%;height:16px;width:calc(var(--k)*108%);background:#ef4444;border-radius:8px;transform:rotate(-4deg)}
+.btn{display:inline-block;padding:34px 70px;border-radius:70px;background:#2563eb;font-weight:800;font-size:62px;box-shadow:0 0 0 calc(var(--p)*30px) rgba(37,99,235,calc(.45 - var(--p)*.45)),0 30px 60px rgba(0,0,0,.5)}
+.chips{position:absolute;left:60px;right:60px;display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.chip{padding:14px 26px;border-radius:40px;font-size:36px;font-weight:700;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25)}
+.sub{position:absolute;left:70px;right:70px;text-align:center;font-weight:700;font-size:50px;line-height:1.2;text-shadow:0 3px 14px #000,0 0 4px #000}
+.sub i{font-style:normal;color:#93c5fd;font-size:36px;display:block;margin-bottom:6px}
+.chat{position:absolute;left:90px;right:90px;top:640px;border-radius:40px;background:#0b141a;padding:40px 34px 50px;box-shadow:0 60px 120px rgba(0,0,0,.7)}
+.ch-h{display:flex;align-items:center;gap:20px;color:#e9edef;font-size:38px;font-weight:700;padding-bottom:28px;border-bottom:2px solid #1f2c33;margin-bottom:34px}
+.av{width:76px;height:76px;border-radius:50%;background:#2563eb;display:flex;align-items:center;justify-content:center;font-size:36px}
+.bub{margin-left:auto;max-width:86%;background:#005c4b;color:#e9edef;border-radius:30px 30px 6px 30px;padding:24px 30px;font-size:38px;line-height:1.3}
+.bub u{color:#53bdeb;text-decoration:none}.tk{display:block;text-align:right;font-size:26px;color:#8696a0;margin-top:8px}
+.notif{position:absolute;left:70px;right:70px;top:1380px;border-radius:36px;background:rgba(245,245,247,.96);color:#111;padding:28px 34px;font-size:34px;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.notif b{display:block;font-size:30px;color:#555;margin-bottom:6px}
+.hl{position:absolute;border:7px solid #22c55e;border-radius:26px;z-index:6;box-shadow:0 0 40px rgba(34,197,94,.7);opacity:0}
+</style></head><body><div id="root"></div>
+<script>
+const E=x=>x<0?0:x>1?1:x*x*(3-2*x), R=(t,a,b)=>E((t-a)/(b-a));
+const PH=(imgs)=>`<div class="stage"><div class="phone" id="ph"><div class="inner"><div class="scr"><div class="bar"></div>${imgs.map((s,i)=>`<img id="i${i}" src="${s}">`).join('')}<div class="isl"></div><div class="hl" id="hl"></div><div class="tap" id="tap"></div><div class="ref"></div></div></div></div></div>`;
+const SUB=(id,top,who,txt)=>`<div class="sub" id="${id}" style="top:${top}px"><i>${who}</i>${txt}</div>`;
+const S={
+hook:{html:`<div class="shade" style="background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 62%,rgba(0,0,0,.6) 85%)"></div>
+ <div class="big" id="a" style="top:190px;font-size:72px;line-height:1.08;text-shadow:0 4px 24px #000">Il cliente nuovo<br>vuole subito la scheda.</div>
+ <div class="big" id="b" style="top:390px;font-size:76px;color:#60a5fa;text-shadow:0 4px 24px #000">Tu prima lo valuti.</div>
+ ${SUB('s1',1450,'Luca','«Allora, mi dai subito una scheda?»')}${SUB('s2',1450,'Marco','«Eh, no. Prima ti valuto.»')}`,
+ f(t,T){a.style.opacity=R(T,.1,.3);a.style.transform=`scale(${1.12-.12*R(T,.1,.4)})`;b.style.opacity=R(T,W[2],W[2]+.2);b.style.transform=`scale(${1.3-.3*R(T,W[2],W[2]+.3)})`;s1.style.opacity=R(T,W[0],W[0]+.15)*(1-R(T,W[1],W[1]+.15));s2.style.opacity=R(T,W[2],W[2]+.15)*(1-R(T,W[3],W[3]+.2));}},
+test:{html:`<div class="shade" style="background:linear-gradient(rgba(0,0,0,.8),rgba(0,0,0,.2) 26%,rgba(0,0,0,0) 50%,rgba(0,0,0,.2) 80%,rgba(0,0,0,.8))"></div><div class="pill">VALUTAZIONE</div><div class="h">Test guidati,<br><b>passo per passo</b></div>
+ <img id="i0" src="k2-6mwt.png" style="position:absolute;left:264px;top:544px;width:552px;height:1188px;object-fit:cover;object-position:top;border-radius:70px;opacity:1"><img id="i1" src="k3-sts.png" style="position:absolute;left:264px;top:544px;width:552px;height:1188px;object-fit:cover;object-position:top;border-radius:70px;opacity:0"><img src="phone.png" style="position:absolute;left:0;top:0;width:1080px;height:1920px"><div class="big" id="c" style="top:1770px;font-size:44px;color:#e2e8f0">6MWT · Sit-to-Stand · Push-up · Plank</div>`,
+ f(t,T){i1.style.opacity=R(T,1.6,1.9);c.style.opacity=R(T,.5,.8);}},
+sB:{html:`<div class="shade" style="background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,0) 20%,rgba(0,0,0,0) 55%,rgba(0,0,0,.6) 85%)"></div><div class="pill" id="pl" style="top:150px">SIT-TO-STAND 30 S</div>${SUB('s',1450,'Marco','«Dai, ancora qualcuna… e stop! Ottimo.»')}`,
+ f(t,T){pl.style.opacity=R(T,.2,.5);s.style.opacity=SO(T);}},
+score:{html:`<div class="shade" style="background:linear-gradient(rgba(0,0,0,.8),rgba(0,0,0,.2) 26%,rgba(0,0,0,0) 50%,rgba(0,0,0,.2) 80%,rgba(0,0,0,.8))"></div><div class="pill">RISULTATO</div><div class="h">Il punteggio<br><b>si calcola da solo</b></div>
+ <img id="i0" src="k5-score.png" style="position:absolute;left:264px;top:544px;width:552px;height:1188px;object-fit:cover;object-position:top;border-radius:70px;opacity:1"><img id="i1" src="k6-breakdown.png" style="position:absolute;left:264px;top:544px;width:552px;height:1188px;object-fit:cover;object-position:top;border-radius:70px;opacity:0"><img src="phone.png" style="position:absolute;left:0;top:0;width:1080px;height:1920px"><div class="big" id="c" style="top:1770px;font-size:44px;color:#e2e8f0">Ogni test con il suo livello</div>`,
+ f(t,T){i1.style.opacity=R(T,1.5,1.8);c.style.opacity=R(T,1.5,1.8);}},
+prog:{html:`<div class="shade" style="background:linear-gradient(rgba(0,0,0,.8),rgba(0,0,0,.2) 26%,rgba(0,0,0,0) 50%,rgba(0,0,0,.2) 80%,rgba(0,0,0,.8))"></div><div class="pill">PROGRAMMA</div><div class="h">4 settimane,<br><b>pronte da usare</b></div>
+ <img id="i0" src="k7-programma.png" style="position:absolute;left:264px;top:544px;width:552px;height:1188px;object-fit:cover;object-position:top;border-radius:70px;opacity:1"><img src="phone.png" style="position:absolute;left:0;top:0;width:1080px;height:1920px"><div class="big" id="c" style="top:1770px;font-size:44px;color:#e2e8f0">Cardio e forza, settimana per settimana</div>`,
+ f(t,T){c.style.opacity=R(T,.5,.8);}},
+sC:{html:`<div class="shade" style="background:linear-gradient(rgba(0,0,0,0) 55%,rgba(0,0,0,.6) 85%)"></div>${SUB('s',1450,'Luca','«Quindi è fatta proprio su di me?»')}`,
+ f(t,T){s.style.opacity=SO(T);}},
+fine:{html:`<div class="shade" style="background:rgba(3,6,14,.82)"></div>
+ <div class="big" id="a" style="top:420px;font-size:96px;line-height:1.1">Prima valuti.<br><span style="color:#60a5fa">Poi alleni.</span></div>
+ <div class="big" id="b" style="top:720px;font-size:56px;color:#e2e8f0">Valutazione, punteggio e programma<br>su <b>PT Board</b>.</div>
+ <div class="big" id="c" style="top:960px;font-size:112px;line-height:1">Prova gratis<br>15 giorni</div>
+ <div class="big" id="d" style="top:1240px;font-size:44px;color:#cbd5e1">Senza carta di credito</div>
+ <div class="big" id="e" style="top:1390px"><span class="btn" id="bt" style="font-size:56px;padding:30px 64px">🔗 Link in bio 👇</span></div>`,
+ f(t,T){a.style.opacity=R(T,0,.3);b.style.opacity=R(T,.5,.8);c.style.opacity=R(T,1.0,1.3);c.style.transform=`scale(${1.2-.2*R(T,1.0,1.35)})`;d.style.opacity=R(T,1.4,1.6);e.style.opacity=R(T,1.7,1.9);bt.style.setProperty('--p',(T*1.2)%1);}}
+};
+let W=[0,0,0,0];
+let SUBW=[0,0];const SO=T=>R(T,SUBW[0],SUBW[0]+.15)*(1-R(T,SUBW[1],SUBW[1]+.2));
+const q=new URLSearchParams(location.search), sc=S[q.get('s')]; if(q.get('w')){SUBW=q.get('w').split(',').map(Number);W=SUBW.slice();} root.innerHTML=sc.html;
+window.setT=(t,T)=>sc.f(t,T);
+</script></body></html>

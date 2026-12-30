@@ -1,0 +1,23 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();
+const p=await b.newPage({viewport:{width:430,height:932},deviceScaleFactor:2,locale:'it-IT'});
+p.on('pageerror',e=>console.log('E:',e.message.slice(0,200)));
+await p.route(/gstatic\.com\/firebasejs\/.*/,r=>r.fulfill({contentType:'text/javascript',body:''}));
+await p.route(/gstatic\.com\/firebasejs\/.*app-compat\.js/,r=>r.fulfill({contentType:'text/javascript',path:__dirname+'/appstub.js'}));
+await p.route(/(googletagmanager|sentry|crisp|facebook\.net|emailjs|ptboard-webhook)/,r=>r.fulfill({body:''}));
+await p.route(/unpkg\.com\/react@18/,r=>r.fulfill({contentType:'text/javascript',path:'/tmp/claude-0/s/985372562239/scratchpad/libs/react-18.3.1/package/umd/react.production.min.js'}));
+await p.route(/unpkg\.com\/react-dom@18/,r=>r.fulfill({contentType:'text/javascript',path:'/tmp/claude-0/s/985372562239/scratchpad/libs/react-dom-18.3.1/package/umd/react-dom.production.min.js'}));
+await p.route(/unpkg\.com\/@babel/,r=>r.fulfill({contentType:'text/javascript',path:'/tmp/claude-0/s/985372562239/scratchpad/libs/babel-standalone-7.23.9/package/babel.min.js'}));
+await p.route(/jsdelivr\.net\/npm\/chart/,r=>r.fulfill({contentType:'text/javascript',path:'/tmp/claude-0/s/985372562239/scratchpad/libs/chart.js-4.4.0/package/dist/chart.umd.js'}));
+await p.route('http://pt.local/**',r=>{const u=new URL(r.request().url());const f='/home/user/ptboard'+(u.pathname==='/'?'/index.html':u.pathname);r.fulfill({path:f}).catch(()=>r.fulfill({status:404,body:''}));});
+await p.addInitScript(()=>{localStorage.setItem('ptboard_uid','demo-pt');localStorage.setItem('ptboard_cookies_consent','necessary');localStorage.setItem('ptb_tema','light');localStorage.setItem('ptb_lang','it');});
+await p.goto('http://pt.local/?login=1');await p.waitForTimeout(9000);
+await p.getByText('Crea un nuovo cliente con il wizard guidato').click();await p.waitForTimeout(1500);
+const dump=async(k)=>{await p.mouse.move(5,500);await p.waitForTimeout(300);await p.screenshot({path:__dirname+'/s'+k+'.png'});
+ const info=await p.evaluate(()=>[...document.querySelectorAll('input,select,textarea')].filter(x=>x.offsetParent).map((x,i)=>{let l=x.closest('div')&&x.closest('div').parentElement?x.closest('div').parentElement.innerText.split('\n')[0].slice(0,40):'';return i+':'+x.tagName+':'+(x.type||'')+':'+(x.placeholder||'')+':'+l+'='+x.value}));console.log('STEP',k,JSON.stringify(info));};
+const next=async()=>{await p.getByRole('button',{name:/Avanti/}).first().click();await p.waitForTimeout(1000);};
+let v=await p.$$('input:visible,select:visible');await v[1].fill('Bianchi');await v[2].fill('Luca');await v[3].fill('12/04/1981');
+await v[4].selectOption({label:'Uomo'}).catch(async()=>{const o=await v[4].$$eval('option',os=>os.map(o=>o.textContent));console.log('opts',o)});
+await dump(0);await next();await dump(1);
+await p.getByText('Smart',{exact:true}).click();await p.waitForTimeout(600);await dump(2);
+for(let k=3;k<9;k++){const nb=p.getByRole('button',{name:/Avanti/});if(await nb.count()===0)break;await next();await dump(k);}
+await b.close();})();
