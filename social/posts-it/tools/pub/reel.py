@@ -20,6 +20,11 @@ if where=='fb':
     ts=int(datetime.datetime.fromisoformat(o['date']+"T18:30").replace(tzinfo=ZoneInfo("Europe/Rome")).timestamp())
     cap=o['caption'].replace("👉 link in bio","👉 https://personaltrainerboard.com")
     if ts>time.time()+900: r=call(PAGE+"/videos",{"file_url":o['video'],"description":cap,"published":"false","scheduled_publish_time":str(ts)},tok)
+    elif o.get('file'):  # caricamento diretto del file (Facebook non sempre scarica da raw.githubusercontent)
+        import subprocess
+        out=subprocess.run(['curl','-s','-X','POST',G+PAGE+'/videos','--form-string','access_token='+tok,'--form-string','description='+cap,'--form-string','published=true','-F','source=@'+o['file']+';type=video/mp4'],capture_output=True,text=True,timeout=600).stdout
+        r=json.loads(out)
+        if 'id' in r: time.sleep(5); r=call(r['id']+"?fields=permalink_url,created_time",None,tok)
     else: r=call(PAGE+"/videos",{"file_url":o['video'],"description":cap,"published":"true"},tok)  # data passata: subito
 else:
     c=call(IG+"/media",{"media_type":"REELS","video_url":o['video'],"caption":o['caption'],"share_to_feed":"true"},tok)
