@@ -16486,7 +16486,8 @@ function AuthScreen({onProfileReady}){
   // per sopravvivere al redirect OAuth). Vedi docs/GYM_PLAN.md v2 §Signup.
   const [showGymSignup]=useState(function(){return readGymSignupFlag();});
   // Modalita' signup scelta dall'utente: 'pt' (default, invariato) o 'gym'.
-  const [signupMode,setSignupMode]=useState('pt');
+  // Con ?gym=1 (link corto /gym delle email alle palestre) "Palestra" e' gia' scelta.
+  const [signupMode,setSignupMode]=useState(function(){try{return new URLSearchParams(window.location.search).get('gym')==='1'?'gym':'pt';}catch(e){return 'pt';}});
   const [showPw2,setShowPw2]=useState(false);
 
   const errMap=(code)=>{
