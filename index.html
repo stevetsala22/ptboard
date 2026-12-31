@@ -11012,21 +11012,36 @@ function AppInner({user,profile,setProfile,trialLeft,gratuito}){
   // Voto all'app: null = chiuso, 0-5 = finestra aperta con le stelle gia' scelte.
   const [votoAperto,setVotoAperto]=useState(null);
   const [votoInvito,setVotoInvito]=useState(false);
+  const haVotato=useRef(false);haVotato.current=!!(profile&&profile.votoApp);
   useEffect(function(){
     if(!user||!user.uid) return;
     let daLink=0;try{daLink=parseInt(localStorage.getItem('ptb_voto')||'0',10);localStorage.removeItem('ptb_voto');}catch(e){}
     if(daLink&&Date.now()-daLink<24*3600*1000){setVotoAperto(0);return;}
-    // Riquadro discreto: almeno 2 giorni dopo l'iscrizione, mai dopo un voto; "Più tardi" lo rimanda di 30 giorni.
-    if(user.email===ADMIN_EMAIL||(profile&&profile.votoApp)) return;
-    const nato=profile&&profile.createdAt?new Date(profile.createdAt).getTime():0;
+    // Riquadro del voto: a OGNI apertura dell'app finche' il PT non vota, poi mai piu'. "Più tardi" lo chiude solo fino
+    // alla prossima apertura. Parte 2 giorni dopo l'iscrizione (prima il PT non ha ancora provato l'app); mai per l'admin.
+    if(user.email===ADMIN_EMAIL||!profile||haVotato.current) return;
+    const nato=profile.createdAt?new Date(profile.createdAt).getTime():0;
     if(nato&&Date.now()-nato<2*24*3600*1000) return;
-    if(profile&&profile.votoRimandato&&Date.now()-profile.votoRimandato<30*24*3600*1000) return;
-    // Aspetta che non ci siano finestre aperte, il banner dei cookie o l'avviso di aggiornamento.
-    const t=setInterval(function(){
-      if(document.querySelector('#pt-cookie,#pt-update-banner,[role="dialog"]')) return;
-      clearInterval(t);setVotoInvito(true);
-    },6000);
-    return function(){clearInterval(t);};
+    let t=null;
+    const mostra=function(){
+      clearInterval(t);
+      // Aspetta che non ci siano finestre aperte, il banner dei cookie o l'avviso di aggiornamento.
+      t=setInterval(function(){
+        if(haVotato.current){clearInterval(t);return;}
+        if(document.querySelector('#pt-cookie,#pt-update-banner,[role="dialog"]')) return;
+        clearInterval(t);setVotoInvito(true);
+      },2500);
+    };
+    mostra();
+    // App installata: riaprirla spesso non ricarica la pagina. Dopo 30 minuti in secondo piano vale come nuova apertura.
+    let nascosta=0;
+    const vis=function(){
+      if(document.visibilityState==='hidden'){nascosta=Date.now();return;}
+      if(nascosta&&Date.now()-nascosta>=30*60*1000&&!haVotato.current) mostra();
+      nascosta=0;
+    };
+    document.addEventListener('visibilitychange',vis);
+    return function(){clearInterval(t);document.removeEventListener('visibilitychange',vis);};
   // eslint-disable-next-line
   },[user&&user.uid]);
   const [showEntraPalestra,setShowEntraPalestra]=useState(false);
@@ -12234,7 +12249,7 @@ function AppInner({user,profile,setProfile,trialLeft,gratuito}){
       {votoInvito&&votoAperto===null&&user&&<div role="region" aria-label={T.votoTitle} style={{position:'fixed',right:isMobile?12:20,left:isMobile?12:'auto',bottom:'calc(88px + env(safe-area-inset-bottom,0px))',width:isMobile?'auto':320,zIndex:150,background:C.card,border:'1px solid '+C.border2,borderRadius:14,padding:'14px 16px',boxShadow:'0 10px 30px rgba(0,0,0,.25)',textAlign:'center'}}>
         <div style={{fontSize:14,fontWeight:800,color:C.strong,marginBottom:6}}>{T.votoTitle}</div>
         <Stelle T={T} voto={0} onVota={function(n){setVotoInvito(false);setVotoAperto(n);}}/>
-        <button type="button" onClick={function(){setVotoInvito(false);fbSaveUserProfile(user.uid,{votoRimandato:Date.now()});}} style={{background:'none',border:'none',color:C.muted,fontSize:12,fontWeight:700,padding:'8px 12px',cursor:'pointer',fontFamily:'inherit'}}>{T.updLater}</button>
+        <button type="button" onClick={function(){setVotoInvito(false);}} style={{background:'none',border:'none',color:C.muted,fontSize:12,fontWeight:700,padding:'8px 12px',cursor:'pointer',fontFamily:'inherit'}}>{T.updLater}</button>
       </div>}
       {votoAperto!==null&&user&&<VotoModal T={T} lang={lang} uid={user.uid} iniziale={votoAperto} precedente={profile&&profile.votoApp} onClose={function(){setVotoAperto(null);}}
         onSaved={function(d){setVotoInvito(false);if(typeof setProfile==='function') setProfile(function(pr){return pr?Object.assign({},pr,{votoApp:d}):pr;});}}/>}
