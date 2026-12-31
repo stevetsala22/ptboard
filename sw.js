@@ -1,4 +1,4 @@
-const CACHE='ptboard-v70';
+const CACHE='ptboard-v71';
 const ASSETS=[
   '/',
   '/index.html',
