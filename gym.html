@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="robots" content="noindex"/>
+<title>PT Board</title>
+<!-- Link corto per le palestre (email): personaltrainerboard.com/gym -> iscrizione con "Palestra" gia' scelto. -->
+<script>
+(function(){
+  try{
+    localStorage.setItem('ptb_utm',JSON.stringify({s:'palestre',m:'',c:'',a:'',t:Date.now()}));
+    if(!localStorage.getItem('ptboard_lang')){
+      var l=String(navigator.language||'').slice(0,2).toLowerCase();
+      localStorage.setItem('ptboard_lang',l==='it'||l==='fr'?l:'en');
+    }
+  }catch(e){}
+  location.replace('/?gym=1');
+})();
+</script>
+</head>
+<body style="font-family:system-ui,sans-serif;text-align:center;padding:60px 20px;background:#f4f6fb">
+<a href="/?gym=1" style="color:#2563eb;font-weight:700;font-size:20px">PT Board</a>
+</body>
+</html>
