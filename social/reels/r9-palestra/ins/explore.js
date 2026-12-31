@@ -1,0 +1,16 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();
+const p=await b.newPage({viewport:{width:430,height:932},deviceScaleFactor:2,locale:'it-IT'});
+p.on('pageerror',e=>console.log('E:',e.message.slice(0,200)));
+await p.route(/gstatic\.com\/firebasejs\/.*/,r=>r.fulfill({contentType:'text/javascript',body:''}));
+await p.route(/gstatic\.com\/firebasejs\/.*app-compat\.js/,r=>r.fulfill({contentType:'text/javascript',path:'/home/user/ptboard/social/reels/r9-palestra/ins/gymstub.js'}));
+await p.route(/(googletagmanager|sentry|crisp|facebook\.net|emailjs|ptboard-webhook)/,r=>r.fulfill({body:''}));
+await p.route(/unpkg\.com\/react@18/,r=>r.fulfill({contentType:'text/javascript',path:'/tmp/claude-0/s/985372562239/scratchpad/libs/react-18.3.1/package/umd/react.production.min.js'}));
+await p.route(/unpkg\.com\/react-dom@18/,r=>r.fulfill({contentType:'text/javascript',path:'/tmp/claude-0/s/985372562239/scratchpad/libs/react-dom-18.3.1/package/umd/react-dom.production.min.js'}));
+await p.route(/unpkg\.com\/@babel/,r=>r.fulfill({contentType:'text/javascript',path:'/tmp/claude-0/s/985372562239/scratchpad/libs/babel-standalone-7.23.9/package/babel.min.js'}));
+await p.route(/jsdelivr\.net\/npm\/chart/,r=>r.fulfill({contentType:'text/javascript',path:'/tmp/claude-0/s/985372562239/scratchpad/libs/chart.js-4.4.0/package/dist/chart.umd.js'}));
+await p.route('http://pt.local/**',r=>{const u=new URL(r.request().url());const f='/home/user/ptboard'+(u.pathname==='/'?'/index.html':u.pathname);r.fulfill({path:f}).catch(()=>r.fulfill({status:404,body:''}));});
+await p.addInitScript(()=>{localStorage.setItem('ptboard_uid','demo-owner');localStorage.setItem('ptboard_cookies_consent','necessary');localStorage.setItem('ptb_tema','light');localStorage.setItem('ptb_lang','it');});
+await p.goto('http://pt.local/?login=1');await p.waitForTimeout(9000);
+const btns=await p.$$eval('button',bs=>bs.map(b=>b.innerText.trim()).filter(Boolean));console.log(JSON.stringify(btns.slice(0,60)));
+await p.screenshot({path:'/home/user/ptboard/social/reels/r9-palestra/ins/a0.png'});
+await b.close();})();
