@@ -17,7 +17,7 @@ anonima in `share.html` (link `/s/xxx`). Hosting GitHub Pages dal repo
 - **Firebase compat 10.7.0**, progetto `ptboard-1`. Firestore + Auth (Google login).
 - **Pagamenti**: Stripe tramite 4 Payment Links in `const PLANS` (`index.html:136-141`). Si aprono SOLO con `openCheckout(plan)` (aggiunge `prefilled_email` e `client_reference_id=uid|piano`, che il Worker usa per attivare il piano). Senza account collegato `openCheckout` salva il piano in `localStorage.ptb_paga` e manda al login; dopo l'accesso AppInner riapre Stripe con l'identificativo. **Pagamento integrato** (`pagamenti-worker/`, Worker Cloudflare `ptboard-pagamenti` + `apriPagamentoIntegrato` in `index.html`): se `STRIPE_PK` (chiave pubblicabile) e `PAY_WORKER_URL` sono valorizzate, `openCheckout` apre Stripe Embedded Checkout in una finestra nel sito; il Worker verifica l'ID token Firebase e crea la sessione con `client_reference_id=uid|piano`; l'attivazione resta al webhook di `ptboard-webhook`; la finestra ascolta `users/{uid}` e ricarica quando il piano e' pro/team; in caso di errore ripiega sul link con identificativo. Vuote = solo link. Guida: `pagamenti-worker/README.md`. **Mai condividere un link `buy.stripe.com` diretto** (email, WhatsApp, landing): usare `https://personaltrainerboard.com/?login=1&action=login&paga=proMonthly` (o proYearly, teamMonthly, teamYearly).
 - **Email transazionali e attivazione piani**: Cloudflare Worker `ptboard-webhook.ptboard-info.workers.dev`, codice in `webhook-worker/worker.js` (da incollare a mano in Cloudflare, guida `webhook-worker/README.md`). `POST /` = avvisi Stripe (firma `STRIPE_WEBHOOK_SECRET`): `checkout.session.completed` scrive `plan` pro/team, `planType`, `planExpiresAt` via Firestore REST con l'account di servizio (`GOOGLE_SERVICE_ACCOUNT`), `invoice.paid` proroga i rinnovi. `POST /send-email` (Brevo, `BREVO_API_KEY`) richiede l'ID token Firebase: `sendBrevoEmail` lo manda; solo verso la propria email, l'admin anche verso altri. Dic 2026: il vecchio codice usava la password admin (Auth failed), campi sbagliati (`plan:'proMonthly'`, `planExpiry`) e non aveva `/send-email`.
-- **PWA**: `sw.js` (cache `ptboard-v76`) + `manifest.json`.
+- **PWA**: `sw.js` (cache `ptboard-v77`) + `manifest.json`.
 - **Hosting**: GitHub Pages via `.nojekyll` + `CNAME`.
 
 ## ⚠️ REGOLE CRITICHE — non violare mai
@@ -48,7 +48,7 @@ anonima in `share.html` (link `/s/xxx`). Hosting GitHub Pages dal repo
 - `privacy.html`, `terms.html` — pagine legali.
 - `cookie-consent.js` — banner cookie e caricamento di Analytics/Pixel dopo il consenso.
 - `firestore.rules` — fonte di verità delle regole (poi copiata a mano in Console).
-- `sw.js` — service worker PWA (cache `ptboard-v76`).
+- `sw.js` — service worker PWA (cache `ptboard-v77`).
 - `manifest.json`, `icon192.png`, `icon512.png`, `favicon.*` — PWA assets.
 - `sitemap.xml`, `robots.txt`, `CNAME`, `.nojekyll` — hosting/SEO.
 - `og-image.jpg` — anteprima social di `landing.html` (1200×630). `dashboard.jpg`, `mobile.jpg` — vecchie anteprime, da tenere.
@@ -169,6 +169,7 @@ anonima in `share.html` (link `/s/xxx`). Hosting GitHub Pages dal repo
 - Tempi e recuperi: salvati sempre in secondi, mostrati con `fmtSec(n)` ("45s", "1min", "1min 30s", "2min") in tendine, blocchi, PDF; `share.html` ha la sua `fmtSec`/`fmtT` e formatta solo in visualizzazione (i dati nel link restano "90s": `isTimed` li legge cosi'). Valori della tendina Tempo: `TEMPO_OPZIONI` (5s→55s ogni 5s, 1→5min ogni 15s, 6→60min ogni minuto). Esercizio a tempo: selettore `RepsTimeToggle` ("Rip | Tempo", testi `modeReps/modeTime`) nella scheda espansa e nell'editor.
 - Spazio Palestra (`isGymLite` in PatientDetail, `isGym` in AppInner): nei documenti per il cliente NIENTE profilo "Forma Bassa/Media/Buona/Ottima" ne' punteggio: PDF scheda, PDF valutazione, report del wizard di valutazione, email di valutazione. Il PT lo vede comunque nell'app. Per i PT normali invariato.
 - Ricerca esercizi (modal di ricerca e pagina Esercizi): `matchEsercizio(ex, query)` nello script globale. Cerca su nome IT/EN/FR + `kw` + muscoli, senza accenti/trattini (`normTesto`), parole in qualsiasi ordine, singolare/plurale (`radiceParola`), parole attaccate o staccate, sinonimi da palestra (`SINONIMI_RICERCA`); un codice tipo `E23` trova solo quell'esercizio.
+- Tab Programma del cliente: le "Schede allenamento" stanno IN CIMA e gia' aperte (`openSchede` parte da `true`), prima di riquadri, contenuto sedute e razionale: in fondo e chiuse i PT non le trovavano (gen 2027).
 - Riuso schede: `copiaScheda` (copia indipendente, nuovo codice, senza `_sid`/metadati) usata da "Assegna ad altri clienti" (`assignSchedaToClients` in AppInner) e "Salva come modello". "Modifica scheda" apre `SchedaModal` con `initial` (stesso codice/`_sid`, sostituisce la scheda) e aggiorna `sharedClients/{shareId}.schedaAttuale` se il link esiste (`aggiornaLinkCliente`). `tipoDaScheda` sceglie il tipo editor solo se le sezioni coincidono, altrimenti `Custom` con le sezioni della scheda.
 
 ## ⚠️ Trappole note (NON ripeterle)

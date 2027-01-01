@@ -6153,8 +6153,8 @@ function PatientDetail({patient,exercises,T,onBack,onEdit,onDelete,onUpdate,onUp
   const [openProssime,setOpenProssime]=useState(false);
   const [openStorico,setOpenStorico]=useState(false);
   const [openClientLog,setOpenClientLog]=useState(false);
-  // In gym mode l'accordion schede e' aperto di default (unica sezione utile).
-  const [openSchede,setOpenSchede]=useState(!!(trainerProfile&&trainerProfile.gymId&&typeof userLastSpace==='function'&&userLastSpace(trainerProfile)==='gym'));
+  // Accordion schede aperto di default per tutti (PT e palestra).
+  const [openSchede,setOpenSchede]=useState(true);
   const [expandedScheda,setExpandedScheda]=useState(null);
   const [expandedWeek,setExpandedWeek]=useState(0);
   const [exTimer,setExTimer]=React.useState(null);
@@ -7332,79 +7332,8 @@ footer .center b{color:#3b82f6;font-weight:700}
 
       {tab==='programma'&&(
         <div style={{display:'flex',flexDirection:'column',gap:14}}>
-          {/* UI RIDOTTA (gym mode): in palestra il PT vede SOLO l'accordion schede
-              in fondo. StatCard programma, settimane 4-fasi e razionale derivano
-              dalla valutazione funzionale completa (test 6MWT/STS/HG/TUG) e
-              non hanno senso in gym mode senza quei dati. */}
-          {!isGymLite && <div style={S.grid(4)}>
-            <StatCard label={T.pdfProgStart} value={p.programma?.dataInizio||'—'} color={C.blue}/>
-            <StatCard label={T.pdfProgSessions} value={p.programma?.sedute||'—'} color={C.purple}/>
-            <StatCard label={T.pdfProgCardioMin} value={`${p.programma?.minCardio||0} min`} color={C.green}/>
-            <StatCard label={T.pdfProgForzaMin} value={`${p.programma?.minForza||0} min`} color={C.orange}/>
-          </div>}
-          {!isGymLite && <div style={S.card}>
-            <div style={S.st}>{T.secTrainingContent}</div>
-            {p.programma?.settimane&&p.programma.settimane.length>0?(
-              p.programma.settimane.map((w,wi)=>{
-                var wLabels=[T.weekAdapt,T.weekProgress,T.weekPeak,T.weekDeload];
-                var isOpen=expandedWeek===wi;
-                return(<div key={wi} style={{marginBottom:6}}>
-                  <div onClick={()=>setExpandedWeek(wi===expandedWeek?null:wi)} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'10px 14px',background:isOpen?C.blue+'10':C.bg,border:'1px solid '+(isOpen?C.blue+'40':C.border2),borderRadius:10,cursor:'pointer'}}>
-                    <div style={{display:'flex',alignItems:'center',gap:8}}>
-                      <span style={{fontSize:13,fontWeight:700,color:isOpen?C.blue:C.strong}}>{T.lblWeek} {w.num} — {w.fase||wLabels[wi]||''}</span>
-                    </div>
-                    <span style={{fontSize:12,color:C.muted}}>{isOpen?'▲':'▼'}</span>
-                  </div>
-                  {isOpen&&<div style={{padding:'12px 14px',borderLeft:'3px solid '+C.blue+'40'}}>
-                    {[[T.pdfCardio,w.cardio,C.cyan],[T.pdfForza,w.forza,C.green],[T.fProgNote,w.note,C.yellow]].map(([k,v,c])=>(
-                      <div key={k} style={{display:'flex',gap:10,marginBottom:10}}>
-                        <div style={{width:3,borderRadius:3,background:c,flexShrink:0}}/>
-                        <div><div style={{...S.label,color:c}}>{k}</div><div style={{fontSize:13,color:C.text,lineHeight:1.6,fontStyle:k===T.fProgNote?'italic':'normal'}}>{v||'—'}</div></div>
-                      </div>
-                    ))}
-                  </div>}
-                </div>);
-              })
-            ):(
-              [[T.pdfCardio,p.programma?.cardio,C.cyan],[T.pdfForza,p.programma?.forza,C.green],[T.fProgNote,p.programma?.note,C.yellow]].map(([k,v,c])=>(
-                <div key={k} style={{display:'flex',gap:10,marginBottom:12}}>
-                  <div style={{width:3,borderRadius:3,background:c,flexShrink:0}}/>
-                  <div><div style={{...S.label,color:c}}>{k}</div><div style={{fontSize:13,color:C.text,lineHeight:1.6}}>{v||'—'}</div></div>
-                </div>
-              ))
-            )}
-          </div>}
-          {/* Razionale scientifico — nascosto in gym mode */}
-          {!isGymLite && p.programma?.razionale&&(
-            <div style={{background:C.bg,border:'1px solid '+C.blue+'30',borderLeft:'4px solid '+C.blue,borderRadius:10,padding:'14px 16px'}}>
-              <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:10}}>
-                <span style={{fontSize:13}}>📐</span>
-                <span style={{fontSize:12,fontWeight:800,color:C.blue,textTransform:'uppercase',letterSpacing:.5}}>{T.progRazionale}</span>
-              </div>
-              {[
-                [T.progSplit,p.programma.razionale.split],
-                [T.progDurata,p.programma.razionale.durata],
-                [T.progFrequenza,p.programma.razionale.frequenza],
-                [T.progIntensita,p.programma.razionale.intensita],
-              ].map(([k,v])=>v?(
-                <div key={k} style={{display:'flex',gap:8,marginBottom:6}}>
-                  <span style={{fontSize:11,fontWeight:700,color:C.muted,minWidth:68,flexShrink:0,paddingTop:1}}>{k}</span>
-                  <span style={{fontSize:12,color:C.text,lineHeight:1.5}}>{v}</span>
-                </div>
-              ):null)}
-              {p.programma.razionale.modulatori&&(
-                <div style={{display:'flex',gap:8,marginBottom:6}}>
-                  <span style={{fontSize:11,fontWeight:700,color:C.orange,minWidth:68,flexShrink:0,paddingTop:1}}>{T.progModulatori}</span>
-                  <span style={{fontSize:12,color:C.orange,lineHeight:1.5}}>{p.programma.razionale.modulatori}</span>
-                </div>
-              )}
-              <div style={{marginTop:8,paddingTop:8,borderTop:'1px solid '+C.border2}}>
-                <span style={{fontSize:10,color:C.muted,fontStyle:'italic'}}>{p.programma.razionale.riferimenti||p.programma.riferimenti}</span>
-              </div>
-            </div>
-          )}
-          {/* Schede allenamento (accordion) */}
-          <div style={{marginTop:20}}>
+          {/* Schede allenamento (accordion): in cima alla tab e gia' aperte, prima non si trovavano */}
+          <div>
             <div onClick={()=>setOpenSchede(v=>!v)} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'10px 14px',background:C.card,border:'1px solid '+C.border2,borderRadius:10,cursor:'pointer',marginBottom:8}}>
               <div style={{display:'flex',alignItems:'center',gap:8}}>
                 <span>📋</span>
@@ -7805,6 +7734,77 @@ footer .center b{color:#3b82f6;font-weight:700}
               })}
             </div>}
           </div>
+          {/* UI RIDOTTA (gym mode): in palestra il PT vede SOLO l'accordion schede
+              in cima. StatCard programma, settimane 4-fasi e razionale derivano
+              dalla valutazione funzionale completa (test 6MWT/STS/HG/TUG) e
+              non hanno senso in gym mode senza quei dati. */}
+          {!isGymLite && <div style={S.grid(4)}>
+            <StatCard label={T.pdfProgStart} value={p.programma?.dataInizio||'—'} color={C.blue}/>
+            <StatCard label={T.pdfProgSessions} value={p.programma?.sedute||'—'} color={C.purple}/>
+            <StatCard label={T.pdfProgCardioMin} value={`${p.programma?.minCardio||0} min`} color={C.green}/>
+            <StatCard label={T.pdfProgForzaMin} value={`${p.programma?.minForza||0} min`} color={C.orange}/>
+          </div>}
+          {!isGymLite && <div style={S.card}>
+            <div style={S.st}>{T.secTrainingContent}</div>
+            {p.programma?.settimane&&p.programma.settimane.length>0?(
+              p.programma.settimane.map((w,wi)=>{
+                var wLabels=[T.weekAdapt,T.weekProgress,T.weekPeak,T.weekDeload];
+                var isOpen=expandedWeek===wi;
+                return(<div key={wi} style={{marginBottom:6}}>
+                  <div onClick={()=>setExpandedWeek(wi===expandedWeek?null:wi)} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'10px 14px',background:isOpen?C.blue+'10':C.bg,border:'1px solid '+(isOpen?C.blue+'40':C.border2),borderRadius:10,cursor:'pointer'}}>
+                    <div style={{display:'flex',alignItems:'center',gap:8}}>
+                      <span style={{fontSize:13,fontWeight:700,color:isOpen?C.blue:C.strong}}>{T.lblWeek} {w.num} — {w.fase||wLabels[wi]||''}</span>
+                    </div>
+                    <span style={{fontSize:12,color:C.muted}}>{isOpen?'▲':'▼'}</span>
+                  </div>
+                  {isOpen&&<div style={{padding:'12px 14px',borderLeft:'3px solid '+C.blue+'40'}}>
+                    {[[T.pdfCardio,w.cardio,C.cyan],[T.pdfForza,w.forza,C.green],[T.fProgNote,w.note,C.yellow]].map(([k,v,c])=>(
+                      <div key={k} style={{display:'flex',gap:10,marginBottom:10}}>
+                        <div style={{width:3,borderRadius:3,background:c,flexShrink:0}}/>
+                        <div><div style={{...S.label,color:c}}>{k}</div><div style={{fontSize:13,color:C.text,lineHeight:1.6,fontStyle:k===T.fProgNote?'italic':'normal'}}>{v||'—'}</div></div>
+                      </div>
+                    ))}
+                  </div>}
+                </div>);
+              })
+            ):(
+              [[T.pdfCardio,p.programma?.cardio,C.cyan],[T.pdfForza,p.programma?.forza,C.green],[T.fProgNote,p.programma?.note,C.yellow]].map(([k,v,c])=>(
+                <div key={k} style={{display:'flex',gap:10,marginBottom:12}}>
+                  <div style={{width:3,borderRadius:3,background:c,flexShrink:0}}/>
+                  <div><div style={{...S.label,color:c}}>{k}</div><div style={{fontSize:13,color:C.text,lineHeight:1.6}}>{v||'—'}</div></div>
+                </div>
+              ))
+            )}
+          </div>}
+          {/* Razionale scientifico — nascosto in gym mode */}
+          {!isGymLite && p.programma?.razionale&&(
+            <div style={{background:C.bg,border:'1px solid '+C.blue+'30',borderLeft:'4px solid '+C.blue,borderRadius:10,padding:'14px 16px'}}>
+              <div style={{display:'flex',alignItems:'center',gap:6,marginBottom:10}}>
+                <span style={{fontSize:13}}>📐</span>
+                <span style={{fontSize:12,fontWeight:800,color:C.blue,textTransform:'uppercase',letterSpacing:.5}}>{T.progRazionale}</span>
+              </div>
+              {[
+                [T.progSplit,p.programma.razionale.split],
+                [T.progDurata,p.programma.razionale.durata],
+                [T.progFrequenza,p.programma.razionale.frequenza],
+                [T.progIntensita,p.programma.razionale.intensita],
+              ].map(([k,v])=>v?(
+                <div key={k} style={{display:'flex',gap:8,marginBottom:6}}>
+                  <span style={{fontSize:11,fontWeight:700,color:C.muted,minWidth:68,flexShrink:0,paddingTop:1}}>{k}</span>
+                  <span style={{fontSize:12,color:C.text,lineHeight:1.5}}>{v}</span>
+                </div>
+              ):null)}
+              {p.programma.razionale.modulatori&&(
+                <div style={{display:'flex',gap:8,marginBottom:6}}>
+                  <span style={{fontSize:11,fontWeight:700,color:C.orange,minWidth:68,flexShrink:0,paddingTop:1}}>{T.progModulatori}</span>
+                  <span style={{fontSize:12,color:C.orange,lineHeight:1.5}}>{p.programma.razionale.modulatori}</span>
+                </div>
+              )}
+              <div style={{marginTop:8,paddingTop:8,borderTop:'1px solid '+C.border2}}>
+                <span style={{fontSize:10,color:C.muted,fontStyle:'italic'}}>{p.programma.razionale.riferimenti||p.programma.riferimenti}</span>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
