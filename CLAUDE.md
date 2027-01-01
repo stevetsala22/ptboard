@@ -17,7 +17,7 @@ anonima in `share.html` (link `/s/xxx`). Hosting GitHub Pages dal repo
 - **Firebase compat 10.7.0**, progetto `ptboard-1`. Firestore + Auth (Google login).
 - **Pagamenti**: Stripe tramite 4 Payment Links in `const PLANS` (`index.html:136-141`). Si aprono SOLO con `openCheckout(plan)` (aggiunge `prefilled_email` e `client_reference_id=uid|piano`, che il Worker usa per attivare il piano). Senza account collegato `openCheckout` salva il piano in `localStorage.ptb_paga` e manda al login; dopo l'accesso AppInner riapre Stripe con l'identificativo. **Pagamento integrato** (`pagamenti-worker/`, Worker Cloudflare `ptboard-pagamenti` + `apriPagamentoIntegrato` in `index.html`): se `STRIPE_PK` (chiave pubblicabile) e `PAY_WORKER_URL` sono valorizzate, `openCheckout` apre Stripe Embedded Checkout in una finestra nel sito; il Worker verifica l'ID token Firebase e crea la sessione con `client_reference_id=uid|piano`; l'attivazione resta al webhook di `ptboard-webhook`; la finestra ascolta `users/{uid}` e ricarica quando il piano e' pro/team; in caso di errore ripiega sul link con identificativo. Vuote = solo link. Guida: `pagamenti-worker/README.md`. **Mai condividere un link `buy.stripe.com` diretto** (email, WhatsApp, landing): usare `https://personaltrainerboard.com/?login=1&action=login&paga=proMonthly` (o proYearly, teamMonthly, teamYearly).
 - **Email transazionali e attivazione piani**: Cloudflare Worker `ptboard-webhook.ptboard-info.workers.dev`, codice in `webhook-worker/worker.js` (da incollare a mano in Cloudflare, guida `webhook-worker/README.md`). `POST /` = avvisi Stripe (firma `STRIPE_WEBHOOK_SECRET`): `checkout.session.completed` scrive `plan` pro/team, `planType`, `planExpiresAt` via Firestore REST con l'account di servizio (`GOOGLE_SERVICE_ACCOUNT`), `invoice.paid` proroga i rinnovi. `POST /send-email` (Brevo, `BREVO_API_KEY`) richiede l'ID token Firebase: `sendBrevoEmail` lo manda; solo verso la propria email, l'admin anche verso altri. Dic 2026: il vecchio codice usava la password admin (Auth failed), campi sbagliati (`plan:'proMonthly'`, `planExpiry`) e non aveva `/send-email`.
-- **PWA**: `sw.js` (cache `ptboard-v76`) + `manifest.json`.
+- **PWA**: `sw.js` (cache `ptboard-v77`) + `manifest.json`.
 - **Hosting**: GitHub Pages via `.nojekyll` + `CNAME`.
 
 ## ⚠️ REGOLE CRITICHE — non violare mai
@@ -48,7 +48,7 @@ anonima in `share.html` (link `/s/xxx`). Hosting GitHub Pages dal repo
 - `privacy.html`, `terms.html` — pagine legali.
 - `cookie-consent.js` — banner cookie e caricamento di Analytics/Pixel dopo il consenso.
 - `firestore.rules` — fonte di verità delle regole (poi copiata a mano in Console).
-- `sw.js` — service worker PWA (cache `ptboard-v76`).
+- `sw.js` — service worker PWA (cache `ptboard-v77`).
 - `manifest.json`, `icon192.png`, `icon512.png`, `favicon.*` — PWA assets.
 - `sitemap.xml`, `robots.txt`, `CNAME`, `.nojekyll` — hosting/SEO.
 - `og-image.jpg` — anteprima social di `landing.html` (1200×630). `dashboard.jpg`, `mobile.jpg` — vecchie anteprime, da tenere.

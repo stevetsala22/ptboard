@@ -72,6 +72,9 @@ try{
   (function(){try{var pg=new URLSearchParams(location.search).get('paga');if(/^(pro|team)(Monthly|Yearly)$/.test(pg||''))localStorage.setItem('ptb_paga',JSON.stringify({plan:pg,at:Date.now()}));}catch(e){}})();
   // Link per chiedere un voto a chi ha provato l'app: /?login=1&action=login&voto=1 -> dopo l'accesso si apre la finestra del voto.
   (function(){try{if(_q.get('voto')==='1')localStorage.setItem('ptb_voto',String(Date.now()));}catch(e){}})();
+  // voto e paga si leggono UNA volta: poi si tolgono dall'indirizzo, altrimenti ogni "aggiorna la pagina"
+  // riapriva la finestra del voto (o Stripe) anche a chi aveva gia' votato o pagato.
+  (function(){try{var u=new URL(location.href);if(u.searchParams.has('voto')||u.searchParams.has('paga')){u.searchParams.delete('voto');u.searchParams.delete('paga');history.replaceState(history.state,'',u.pathname+(u.searchParams.toString()?'?'+u.searchParams.toString():'')+u.hash);}}catch(e){}})();
   // Origine dell'iscrizione (pubblicita'): stessi parametri utm della landing, scritti nel profilo alla registrazione.
   (function(){try{var q=new URLSearchParams(location.search);var p=function(k){return String(q.get(k)||'').replace(/[^\w\s\-.\u2013\u00C0-\u017F{}()]/g,'').slice(0,80);};var s=p('utm_source');if(s){localStorage.setItem('ptb_utm',JSON.stringify({s:s,m:p('utm_medium'),c:p('utm_campaign'),a:p('utm_content'),t:Date.now()}));}else if(q.get('fbclid')&&!localStorage.getItem('ptb_utm')){localStorage.setItem('ptb_utm',JSON.stringify({s:'meta',m:'',c:'',a:'',t:Date.now()}));}}catch(e){}})();
   var _joinCode=_q.get('join');
